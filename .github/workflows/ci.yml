@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qr
+          POSTGRES_PASSWORD: qr
+          POSTGRES_DB: qrmenu
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U qr -d qrmenu"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://qr:qr@localhost:5432/qrmenu?schema=public
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+      TZ: Asia/Tashkent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @qr-menu/shared build
+      - name: Format
+        run: pnpm exec prettier --check .
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Database
+        run: pnpm db:reset
+      - name: Test
+        run: pnpm test
+        env:
+          NODE_ENV: test
+      - name: Build
+        run: pnpm build

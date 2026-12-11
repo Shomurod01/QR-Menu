@@ -1,0 +1,362 @@
+import type { PreOrderDto, TableRefDto } from '@qr-menu/shared';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, CalendarClock, CheckCircle2, Copy, QrCode, Users } from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { toast } from 'sonner';
+import { LanguageSwitcher } from '@/components/domain';
+import { Badge, type Tone } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field, Input, Select, Textarea } from '@/components/ui/Field';
+import { EmptyState, PageLoader } from '@/components/ui/misc';
+import { Sheet } from '@/components/ui/Sheet';
+import { useMoney, useRestaurant } from '@/hooks/useRestaurant';
+import { useLocalized, useT } from '@/i18n';
+import { api } from '@/lib/api';
+import { useErrorMessage } from '@/lib/errors';
+import { CartBar, CartSheet } from './Cart';
+import { MenuBrowser } from './MenuBrowser';
+import { useGuestStore, usePreorderCart } from './store';
+import { formatTime, useFormatDate } from '@/lib/dates';
+
+function defaultArrival(): string {
+  const d = new Date(Date.now() + 60 * 60_000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Section 5.4: browse the menu and order before arriving. */
+export function PreorderPage() {
+  const t = useT();
+  const { data: restaurant } = useRestaurant();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-28">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
+        <Link to="/" className="flex min-w-0 items-center gap-2">
+          <ArrowLeft className="size-5 shrink-0" aria-hidden />
+          <span className="truncate font-display text-lg font-semibold">{restaurant?.name}</span>
+        </Link>
+        <LanguageSwitcher />
+      </header>
+      <div className="px-4 pt-4">
+        <div className="relative overflow-hidden rounded-[1.5rem] bg-ink p-5 text-white">
+          <div
+            className="absolute -top-10 -right-10 size-40 rounded-full bg-brand-500/30 blur-2xl"
+            aria-hidden
+          />
+          <Badge tone="brand" className="bg-white/10 text-brand-200 ring-white/10">
+            <CalendarClock className="size-3" />
+            {t('preorder.badge')}
+          </Badge>
+          <h1 className="mt-3 font-display text-[26px] leading-tight font-semibold">
+            {t('preorder.heroTitle')}
+          </h1>
+          <p className="mt-1.5 text-sm text-white/70">{t('preorder.heroText')}</p>
+        </div>
+      </div>
+      <MenuBrowser cart={usePreorderCart} stickyTop={64} />
+      <CartBar
+        cart={usePreorderCart}
+        onOpen={() => setCartOpen(true)}
+        className="bottom-[max(1rem,env(safe-area-inset-bottom))]"
+      />
+      <CartSheet
+        cart={usePreorderCart}
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        serviceChargePercent={restaurant?.serviceChargePercent ?? 0}
+        title={t('preorder.cartTitle')}
+        footer={({ hasUnavailable }) => (
+          <Button
+            block
+            size="xl"
+            variant="brand"
+            disabled={hasUnavailable}
+            onClick={() => {
+              setCartOpen(false);
+              setCheckoutOpen(true);
+            }}
+          >
+            {t('preorder.continue')}
+          </Button>
+        )}
+      />
+      <CheckoutSheet open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+    </div>
+  );
+}
+
+function CheckoutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT();
+  const navigate = useNavigate();
+  const errorMessage = useErrorMessage();
+  const lines = usePreorderCart((s) => s.lines);
+  const clear = usePreorderCart((s) => s.clear);
+  const remember = useGuestStore((s) => s.rememberPreorder);
+  const { data: tables } = useQuery({
+    queryKey: ['tables', 'public'],
+    queryFn: () => api.get<TableRefDto[]>('/public/tables'),
+    enabled: open,
+  });
+  const [form, setForm] = useState({
+    customerName: '',
+    phone: '+998 ',
+    partySize: 2,
+    arrival: defaultArrival(),
+    tableId: '',
+    note: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await api.post<PreOrderDto>('/public/preorders', {
+        customerName: form.customerName,
+        phone: form.phone,
+        partySize: form.partySize,
+        arrivalAt: new Date(form.arrival).toISOString(),
+        tableId: form.tableId || undefined,
+        note: form.note || undefined,
+        items: lines.map((l) => ({
+          menuItemId: l.menuItemId,
+          quantity: l.quantity,
+          note: l.note || undefined,
+        })),
+      });
+      remember(res.code);
+      clear();
+      onClose();
+      navigate(`/preorder/${res.code}`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t('preorder.checkoutTitle')}
+      description={t('preorder.checkoutSubtitle')}
+      footer={
+        <Button
+          block
+          size="xl"
+          variant="brand"
+          type="submit"
+          form="preorder-form"
+          loading={submitting}
+        >
+          {t('preorder.submit')}
+        </Button>
+      }
+    >
+      <form id="preorder-form" onSubmit={submit} className="grid gap-4 pb-2">
+        <Field label={t('preorder.name')}>
+          {(id) => (
+            <Input
+              id={id}
+              required
+              minLength={2}
+              autoComplete="name"
+              value={form.customerName}
+              onChange={(e) => set('customerName', e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t('preorder.phone')}>
+          {(id) => (
+            <Input
+              id={id}
+              required
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              value={form.phone}
+              onChange={(e) => set('phone', e.target.value)}
+            />
+          )}
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t('preorder.arrival')}>
+            {(id) => (
+              <Input
+                id={id}
+                required
+                type="datetime-local"
+                value={form.arrival}
+                onChange={(e) => set('arrival', e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label={t('preorder.partySize')}>
+            {(id) => (
+              <Input
+                id={id}
+                required
+                type="number"
+                min={1}
+                max={100}
+                value={form.partySize}
+                onChange={(e) => set('partySize', Number(e.target.value))}
+              />
+            )}
+          </Field>
+        </div>
+        <Field label={t('preorder.table')} hint={t('preorder.tableHint')}>
+          {(id) => (
+            <Select id={id} value={form.tableId} onChange={(e) => set('tableId', e.target.value)}>
+              <option value="">{t('preorder.anyTable')}</option>
+              {tables?.map((tb) => (
+                <option key={tb.id} value={tb.id}>
+                  {t('common.tableN', { n: tb.number })} · {tb.zone} ·{' '}
+                  {t('preorder.seats', { n: tb.seats })}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label={t('preorder.note')}>
+          {(id) => (
+            <Textarea
+              id={id}
+              rows={2}
+              maxLength={200}
+              value={form.note}
+              onChange={(e) => set('note', e.target.value)}
+              placeholder={t('preorder.notePlaceholder')}
+            />
+          )}
+        </Field>
+      </form>
+    </Sheet>
+  );
+}
+
+const PREORDER_TONE: Record<PreOrderDto['status'], Tone> = {
+  PENDING: 'brand',
+  CONFIRMED: 'ok',
+  SEATED: 'lapis',
+  CANCELLED: 'late',
+};
+
+export function PreorderStatusPage() {
+  const { code = '' } = useParams();
+  const fmtDate = useFormatDate();
+  const t = useT();
+  const loc = useLocalized();
+  const money = useMoney();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['preorders', 'public', code],
+    queryFn: () => api.get<PreOrderDto>(`/public/preorders/${code}`),
+    refetchInterval: 30_000,
+  });
+  const arrival = useMemo(() => (data ? new Date(data.arrivalAt) : null), [data]);
+
+  if (isLoading) return <PageLoader />;
+  if (isError || !data || !arrival) {
+    return (
+      <EmptyState
+        className="pt-24"
+        icon="🔎"
+        title={t('errors.PREORDER_NOT_FOUND')}
+        action={
+          <Link to="/preorder">
+            <Button>{t('preorder.new')}</Button>
+          </Link>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-xl bg-paper px-4 pt-6 pb-12">
+      <div className="flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
+          <ArrowLeft className="size-4" />
+          {t('common.home')}
+        </Link>
+        <LanguageSwitcher />
+      </div>
+
+      <div className="mt-8 text-center">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-ok">
+          <CheckCircle2 className="size-8" />
+        </div>
+        <h1 className="mt-4 font-display text-[28px] font-semibold">{t('preorder.doneTitle')}</h1>
+        <p className="mt-1 text-muted">{t('preorder.doneText')}</p>
+        <button
+          type="button"
+          onClick={() => {
+            void navigator.clipboard?.writeText(data.code);
+            toast.success(t('common.copied'));
+          }}
+          className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-dashed border-ink/30 bg-white px-5 py-3 font-mono text-2xl font-bold tracking-[0.3em]"
+        >
+          {data.code}
+          <Copy className="size-4 text-muted" />
+        </button>
+        <div className="mt-3">
+          <Badge tone={PREORDER_TONE[data.status]} dot>
+            {t(`status.preorder.${data.status}`)}
+          </Badge>
+        </div>
+      </div>
+
+      <Card className="mt-8 divide-y divide-line/60">
+        <div className="grid grid-cols-2 gap-4 p-5 text-sm">
+          <div>
+            <p className="text-muted">{t('preorder.arrival')}</p>
+            <p className="mt-0.5 font-bold">
+              {fmtDate(arrival, 'short')}, {formatTime(arrival)}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted">{t('preorder.partySize')}</p>
+            <p className="mt-0.5 inline-flex items-center gap-1 font-bold">
+              <Users className="size-4" /> {data.partySize}
+            </p>
+          </div>
+          <div className="col-span-2">
+            <p className="text-muted">{t('preorder.table')}</p>
+            <p className="mt-0.5 font-bold">
+              {data.table
+                ? `${t('common.tableN', { n: data.table.number })} · ${data.table.zone}`
+                : t('preorder.anyTable')}
+            </p>
+          </div>
+        </div>
+        <ul className="px-5 py-2">
+          {data.order.items.map((i) => (
+            <li key={i.id} className="flex justify-between py-2 text-sm">
+              <span>
+                <b className="tabular">{i.quantity}×</b> {loc(i.name)}
+              </span>
+              <span className="font-semibold tabular">{money(i.unitPrice * i.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex justify-between px-5 py-4">
+          <span className="font-bold">{t('common.subtotal')}</span>
+          <span className="font-extrabold tabular">{money(data.order.total)}</span>
+        </div>
+      </Card>
+
+      <div className="mt-5 flex gap-3 rounded-2xl bg-lapis-50 p-4 text-sm text-lapis-700">
+        <QrCode className="size-5 shrink-0" />
+        <p>{t('preorder.scanHint')}</p>
+      </div>
+    </div>
+  );
+}

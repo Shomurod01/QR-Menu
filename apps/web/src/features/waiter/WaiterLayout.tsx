@@ -1,0 +1,122 @@
+import { ClipboardList, LayoutGrid, PlayCircle, StopCircle } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/Button';
+import { LanguageSwitcher } from '@/components/domain';
+import { useT } from '@/i18n';
+import { api } from '@/lib/api';
+import { cn } from '@/lib/cn';
+import { useRealtime } from '@/lib/realtime';
+import type { MeDto } from '@qr-menu/shared';
+import { useMe } from '../auth/auth';
+import { useStaffAlerts } from '../staff/alerts';
+import { useActiveOrders } from '../staff/api';
+import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
+import { formatTime } from '@/lib/dates';
+
+/** Waiter phone app shell (section 6): shift control, live connection, bottom navigation. */
+export function WaiterLayout() {
+  const t = useT();
+  const qc = useQueryClient();
+  const { data: me } = useMe();
+  const onAlert = useStaffAlerts();
+  const { connected } = useRealtime({ onAlert });
+  const { data: orders } = useActiveOrders();
+  const pending = orders?.filter((o) => o.status === 'NEW' || o.status === 'READY').length ?? 0;
+
+  const toggleShift = async () => {
+    const updated = await api.post<MeDto>(me?.shift ? '/auth/shift/end' : '/auth/shift/start');
+    qc.setQueryData(['me'], updated);
+  };
+
+  if (me && me.role === 'WAITER' && !me.shift) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-8 text-center">
+        <p className="text-5xl">👋</p>
+        <h1 className="mt-4 text-2xl font-extrabold">{t('waiter.hello', { name: me.name })}</h1>
+        <p className="mt-2 text-muted">{t('waiter.startShiftHint')}</p>
+        <Button
+          className="mt-8"
+          size="xl"
+          variant="brand"
+          icon={<PlayCircle className="size-5" />}
+          onClick={toggleShift}
+        >
+          {t('waiter.startShift')}
+        </Button>
+        <div className="mt-6 flex items-center gap-2">
+          <LanguageSwitcher />
+          <LogoutButton />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-2xl bg-paper pb-24">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-extrabold">{me?.name}</p>
+          <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+            <ConnectionDot connected={connected} />
+            {me?.shift && (
+              <span className="truncate text-xs text-muted">
+                · {t('waiter.onShiftSince', { time: formatTime(new Date(me.shift.startedAt)) })}
+              </span>
+            )}
+          </div>
+        </div>
+        <NotificationToggle />
+        {me?.role === 'WAITER' && (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<StopCircle className="size-4" />}
+            onClick={toggleShift}
+            className="text-muted"
+          >
+            {t('waiter.endShift')}
+          </Button>
+        )}
+        <LogoutButton />
+      </header>
+
+      <Outlet />
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-white/95 backdrop-blur safe-bottom">
+        <div className="mx-auto grid max-w-2xl grid-cols-2 px-2 pt-1.5">
+          {[
+            { to: '/waiter', end: true, icon: LayoutGrid, label: t('waiter.nav.tables') },
+            {
+              to: '/waiter/orders',
+              end: false,
+              icon: ClipboardList,
+              label: t('waiter.nav.orders'),
+              badge: pending,
+            },
+          ].map(({ to, end, icon: Icon, label, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                cn(
+                  'relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold',
+                  isActive ? 'text-brand-700' : 'text-muted',
+                )
+              }
+            >
+              <Icon className="size-5" />
+              {label}
+              {!!badge && (
+                <span className="absolute top-0.5 left-1/2 ml-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] text-white tabular">
+                  {badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}

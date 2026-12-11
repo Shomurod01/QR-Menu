@@ -1,0 +1,11 @@
+{
+  "name": "QR Menu — Ofitsiant",
+  "short_name": "QR Menu",
+  "start_url": "/waiter",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#1c1917",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

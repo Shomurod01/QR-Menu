@@ -1,0 +1,430 @@
+import { formatAmount, type ItemRankRow, type Period } from '@qr-menu/shared';
+import { useState } from 'react';
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Field';
+import { EmptyState, Segmented, Skeleton } from '@/components/ui/misc';
+import { useMoney } from '@/hooks/useRestaurant';
+import { useLocalized, useT } from '@/i18n';
+import { cn } from '@/lib/cn';
+import { PageHeader } from './AdminLayout';
+import { useDailySummary, useItemRanking, useTrend } from './api';
+
+const BRAND = '#ea580c';
+const LAPIS = '#3b63d8';
+const GRID = '#e7e0d5';
+const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
+const compact = (n: number) =>
+  n >= 1_000_000
+    ? `${(n / 1_000_000).toFixed(1)}M`
+    : n >= 1000
+      ? `${Math.round(n / 1000)}k`
+      : String(n);
+
+/** Sales reports (sections 7.3 and 7.4). */
+export function ReportsPage() {
+  const t = useT();
+  const money = useMoney();
+  const [date, setDate] = useState(today());
+  const { data: d, isLoading } = useDailySummary(date);
+  const { data: trend } = useTrend(14);
+
+  return (
+    <>
+      <PageHeader
+        title={t('admin.reports.title')}
+        subtitle={t('admin.reports.subtitle')}
+        actions={
+          <Input
+            type="date"
+            value={date}
+            max={today()}
+            onChange={(e) => setDate(e.target.value || today())}
+            className="w-44"
+            aria-label={t('common.date')}
+          />
+        }
+      />
+
+      {isLoading || !d ? (
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <Stat label={t('admin.reports.revenue')} value={money(d.revenue)} strong />
+            <Stat
+              label={t('admin.reports.orders')}
+              value={String(d.ordersCount)}
+              hint={t('admin.reports.cancelled', { n: d.cancelledOrders })}
+            />
+            <Stat
+              label={t('admin.reports.tables')}
+              value={String(d.sessionsCount)}
+              hint={t('admin.reports.guests', { n: d.guestsCount })}
+            />
+            <Stat label={t('admin.reports.avgCheck')} value={money(d.avgCheck)} />
+            <Stat label={t('admin.reports.avgPerGuest')} value={money(d.avgCheckPerGuest)} />
+            <Stat
+              label={t('admin.reports.onTime')}
+              value={d.service.onTimeRate == null ? '—' : `${d.service.onTimeRate}%`}
+              hint={t('admin.reports.lateN', { n: d.service.lateOrders })}
+            />
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader
+                title={t('admin.reports.byHour')}
+                subtitle={t('admin.reports.byHourHint')}
+              />
+              <div className="h-64 p-3 pr-5">
+                <ResponsiveContainer>
+                  <BarChart data={d.hourly.filter((h) => h.hour >= 8)} margin={{ left: 0, top: 8 }}>
+                    <CartesianGrid vertical={false} stroke={GRID} />
+                    <XAxis
+                      dataKey="hour"
+                      tickFormatter={(h: number) => `${h}:00`}
+                      tickLine={false}
+                      axisLine={false}
+                      fontSize={12}
+                    />
+                    <YAxis
+                      tickFormatter={compact}
+                      tickLine={false}
+                      axisLine={false}
+                      fontSize={12}
+                      width={44}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(28,25,23,0.04)' }}
+                      formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
+                      labelFormatter={(h) => `${h}:00–${Number(h) + 1}:00`}
+                      contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
+                    />
+                    <Bar dataKey="revenue" fill={BRAND} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader title={t('admin.reports.payments')} />
+              <div className="space-y-4 p-5">
+                {d.payments.map((p) => {
+                  const total = d.payments.reduce((s, x) => s + x.amount, 0) || 1;
+                  const pct = Math.round((p.amount / total) * 100);
+                  return (
+                    <div key={p.method}>
+                      <div className="flex justify-between text-sm">
+                        <span className="font-semibold">{t(`payment.${p.method}`)}</span>
+                        <span className="text-muted tabular">
+                          {money(p.amount)} · {pct}%
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-paper-2">
+                        <div
+                          className={cn(
+                            'h-full rounded-full',
+                            p.method === 'CASH'
+                              ? 'bg-ok'
+                              : p.method === 'CARD'
+                                ? 'bg-lapis-500'
+                                : 'bg-brand-500',
+                          )}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader
+                title={t('admin.reports.waiters')}
+                subtitle={t('admin.reports.waitersHint')}
+              />
+              <div className="overflow-x-auto p-2">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-muted">
+                      <th className="px-3 py-2 font-semibold">{t('admin.reports.waiter')}</th>
+                      <th className="px-3 py-2 text-right font-semibold">
+                        {t('admin.reports.tables')}
+                      </th>
+                      <th className="px-3 py-2 text-right font-semibold">
+                        {t('admin.reports.revenue')}
+                      </th>
+                      <th className="px-3 py-2 text-right font-semibold">
+                        {t('admin.reports.avgDelivery')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/60">
+                    {d.waiters.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-8 text-center text-muted">
+                          {t('admin.reports.noData')}
+                        </td>
+                      </tr>
+                    ) : (
+                      d.waiters.map((w) => (
+                        <tr key={w.waiterId}>
+                          <td className="px-3 py-2.5 font-semibold">{w.name}</td>
+                          <td className="px-3 py-2.5 text-right tabular">{w.tables}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular">
+                            {money(w.revenue)}
+                          </td>
+                          <td className="px-3 py-2.5 text-right tabular">
+                            {w.avgDeliveryMinutes == null
+                              ? '—'
+                              : t('common.minutesShort', { n: w.avgDeliveryMinutes })}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card>
+              <CardHeader title={t('admin.service.title')} subtitle={t('admin.service.subtitle')} />
+              <dl className="space-y-3 p-5 text-sm">
+                {[
+                  [t('admin.service.accept'), d.service.avgAcceptMinutes],
+                  [t('admin.service.kitchen'), d.service.avgKitchenMinutes],
+                  [t('admin.service.delivery'), d.service.avgDeliveryMinutes],
+                  [t('admin.service.total'), d.service.avgTotalMinutes],
+                ].map(([label, v]) => (
+                  <div key={String(label)} className="flex justify-between">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="font-bold tabular">
+                      {v == null ? '—' : t('common.minutesShort', { n: v as number })}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          </div>
+        </>
+      )}
+
+      {trend && (
+        <Card className="mt-6">
+          <CardHeader title={t('admin.reports.trend')} subtitle={t('admin.reports.trendHint')} />
+          <div className="h-64 p-3 pr-5">
+            <ResponsiveContainer>
+              <AreaChart data={trend.days} margin={{ left: 0, top: 8 }}>
+                <defs>
+                  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={BRAND} stopOpacity={0.25} />
+                    <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(v: string) => v.slice(5).replace('-', '.')}
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={12}
+                />
+                <YAxis
+                  tickFormatter={compact}
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={12}
+                  width={44}
+                />
+                <Tooltip
+                  formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
+                  contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke={BRAND}
+                  strokeWidth={2.5}
+                  fill="url(#rev)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      )}
+
+      <Rankings date={date} />
+    </>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  hint,
+  strong,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  strong?: boolean;
+}) {
+  return (
+    <Card className={cn('p-4', strong && 'bg-ink text-white')}>
+      <p className={cn('text-xs font-semibold', strong ? 'text-white/60' : 'text-muted')}>
+        {label}
+      </p>
+      <p className="mt-2 text-lg font-extrabold tracking-tight tabular">{value}</p>
+      {hint && <p className={cn('text-xs', strong ? 'text-white/60' : 'text-muted')}>{hint}</p>}
+    </Card>
+  );
+}
+
+function Rankings({ date }: { date: string }) {
+  const t = useT();
+  const loc = useLocalized();
+  const money = useMoney();
+  const [period, setPeriod] = useState<Period>('week');
+  const { data } = useItemRanking(period, date);
+
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader
+          title={t('admin.reports.top')}
+          subtitle={data ? `${data.from} — ${data.to}` : undefined}
+          action={
+            <Segmented
+              size="sm"
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { value: 'day', label: t('admin.reports.day') },
+                { value: 'week', label: t('admin.reports.week') },
+                { value: 'month', label: t('admin.reports.month') },
+              ]}
+            />
+          }
+        />
+        <div className="p-5">
+          {!data ? (
+            <Skeleton className="h-64" />
+          ) : data.top.every((r) => r.quantity === 0) ? (
+            <EmptyState title={t('admin.reports.noData')} />
+          ) : (
+            <RankList rows={data.top} max={data.top[0]?.quantity ?? 1} tone="brand" />
+          )}
+        </div>
+      </Card>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader title={t('admin.reports.categories')} />
+          <div className="h-64 p-3 pr-5">
+            {data && (
+              <ResponsiveContainer>
+                <BarChart
+                  data={data.categories.map((c) => ({
+                    name: `${c.icon} ${loc(c.name)}`,
+                    revenue: c.revenue,
+                  }))}
+                  layout="vertical"
+                  margin={{ left: 8 }}
+                >
+                  <XAxis type="number" hide />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={120}
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={12}
+                  />
+                  <Tooltip
+                    formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
+                    contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
+                  />
+                  <Bar dataKey="revenue" fill={LAPIS} radius={[0, 6, 6, 0]} maxBarSize={22} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t('admin.reports.bottom')} subtitle={t('admin.reports.bottomHint')} />
+          <div className="p-5">
+            {data && (
+              <RankList
+                rows={data.bottom.slice(0, 5)}
+                max={data.top[0]?.quantity ?? 1}
+                tone="muted"
+              />
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function RankList({
+  rows,
+  max,
+  tone,
+}: {
+  rows: ItemRankRow[];
+  max: number;
+  tone: 'brand' | 'muted';
+}) {
+  const loc = useLocalized();
+  const money = useMoney();
+  return (
+    <ol className="space-y-3">
+      {rows.map((r, i) => (
+        <li key={r.menuItemId} className="flex items-center gap-3">
+          <span
+            className={cn(
+              'flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold tabular',
+              tone === 'brand' && i < 3 ? 'bg-brand-600 text-white' : 'bg-paper-2 text-ink-2',
+            )}
+          >
+            {i + 1}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="truncate font-semibold">{loc(r.name)}</span>
+              <span className="whitespace-nowrap text-muted tabular">
+                {formatAmount(r.quantity)} · {money(r.revenue)}
+              </span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper-2">
+              <div
+                className={cn(
+                  'h-full rounded-full',
+                  tone === 'brand' ? 'bg-brand-500' : 'bg-stone-400',
+                )}
+                style={{ width: `${Math.max(2, (r.quantity / Math.max(1, max)) * 100)}%` }}
+              />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}

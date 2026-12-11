@@ -1,0 +1,32 @@
+{
+  "name": "qr-menu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QR-code table ordering system for restaurants: guest menu, waiter app, kitchen display and admin panel.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @qr-menu/shared build && pnpm -r --parallel --filter ./apps/* dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @qr-menu/api db:migrate",
+    "db:seed": "pnpm --filter @qr-menu/api db:seed",
+    "db:reset": "pnpm --filter @qr-menu/api db:reset",
+    "start": "pnpm --filter @qr-menu/api start"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "type": "module"
+}

@@ -1,0 +1,325 @@
+// Data model for the QR ordering system (section 9 of the plan):
+// tables, waiters, menu, orders, order items, guests (bill splitting) and payments.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  WAITER
+  KITCHEN
+}
+
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  READY
+  DELIVERED
+  PAID
+  CANCELLED
+}
+
+enum OrderSource {
+  GUEST
+  WAITER
+  PREORDER
+}
+
+enum SessionStatus {
+  OPEN
+  BILL_REQUESTED
+  CLOSED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  ONLINE
+}
+
+enum ServiceCallType {
+  WAITER
+  BILL
+}
+
+enum PreOrderStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  CANCELLED
+}
+
+enum OrderGuardMode {
+  WAITER_CONFIRMS
+  WAITER_OPENS_TABLE
+}
+
+enum DelayLevel {
+  ON_TIME
+  WARNING
+  LATE
+}
+
+/// Singleton row (id = 1) with restaurant-wide settings.
+model Settings {
+  id                   Int            @id @default(1)
+  restaurantName       String
+  currency             String         @default("so'm")
+  serviceChargePercent Decimal        @default(0) @db.Decimal(5, 2)
+  orderGuardMode       OrderGuardMode @default(WAITER_CONFIRMS)
+  /// Order turns red after target × latePercent / 100.
+  latePercent          Int            @default(150)
+  publicBaseUrl        String         @default("http://localhost:5173")
+  updatedAt            DateTime       @updatedAt
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  role         Role
+  phone        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  tables          Table[]
+  shifts          Shift[]
+  orders          Order[]        @relation("OrderWaiter")
+  openedSessions  TableSession[] @relation("SessionOpenedBy")
+  closedSessions  TableSession[] @relation("SessionClosedBy")
+  sessionsServed  TableSession[] @relation("SessionWaiter")
+  resolvedCalls   ServiceCall[]
+}
+
+model Shift {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([userId, endedAt])
+}
+
+model Zone {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  sortOrder Int     @default(0)
+  tables    Table[]
+}
+
+model Table {
+  id        String   @id @default(cuid())
+  number    Int      @unique
+  seats     Int      @default(4)
+  /// Unguessable slug printed in the QR code: /t/<code>
+  code      String   @unique
+  active    Boolean  @default(true)
+  zoneId    String
+  zone      Zone     @relation(fields: [zoneId], references: [id])
+  waiterId  String?
+  waiter    User?    @relation(fields: [waiterId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  sessions  TableSession[]
+  orders    Order[]
+  calls     ServiceCall[]
+  preOrders PreOrder[]
+}
+
+/// One visit of a party to a table, from the first scan until the bill is closed.
+model TableSession {
+  id                   String        @id @default(cuid())
+  tableId              String
+  table                Table         @relation(fields: [tableId], references: [id])
+  status               SessionStatus @default(OPEN)
+  /// Shared secret handed to every phone that joined this table.
+  guestToken           String        @unique
+  serviceChargePercent Decimal       @default(0) @db.Decimal(5, 2)
+  openedAt             DateTime      @default(now())
+  closedAt             DateTime?
+  openedById           String?
+  openedBy             User?         @relation("SessionOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
+  closedById           String?
+  closedBy             User?         @relation("SessionClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  /// Waiter responsible for the table when the session was opened (for per-waiter reports).
+  waiterId             String?
+  waiter               User?         @relation("SessionWaiter", fields: [waiterId], references: [id], onDelete: SetNull)
+  subtotal             Int           @default(0)
+  serviceCharge        Int           @default(0)
+  total                Int           @default(0)
+
+  orders   Order[]
+  guests   SessionGuest[]
+  payments Payment[]
+  calls    ServiceCall[]
+
+  @@index([tableId, status])
+  @@index([closedAt])
+}
+
+model SessionGuest {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  label     String
+  position  Int
+  createdAt DateTime     @default(now())
+
+  assignments OrderItemGuest[]
+  payments    Payment[]
+}
+
+model Category {
+  id            String     @id @default(cuid())
+  name          Json
+  icon          String     @default("🍽️")
+  /// Standard ("me'yoriy") time to serve dishes of this category, in minutes.
+  targetMinutes Int        @default(20)
+  sortOrder     Int        @default(0)
+  active        Boolean    @default(true)
+  items         MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  name        Json
+  description Json
+  ingredients Json
+  price       Int
+  portion     String      @default("")
+  prepMinutes Int         @default(10)
+  imageUrl    String?
+  tags        String[]    @default([])
+  /// false = temporarily sold out (stop-list).
+  available   Boolean     @default(true)
+  /// false = hidden from the menu (soft delete).
+  active      Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([categoryId, sortOrder])
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  /// Human-friendly running number.
+  number        Int           @default(autoincrement())
+  sessionId     String?
+  session       TableSession? @relation(fields: [sessionId], references: [id])
+  tableId       String?
+  table         Table?        @relation(fields: [tableId], references: [id])
+  waiterId      String?
+  waiter        User?         @relation("OrderWaiter", fields: [waiterId], references: [id], onDelete: SetNull)
+  status        OrderStatus   @default(NEW)
+  source        OrderSource   @default(GUEST)
+  note          String?
+  targetMinutes Int           @default(20)
+  /// Highest delay alert already sent, so alerts are not repeated.
+  alertLevel    DelayLevel    @default(ON_TIME)
+  scheduledFor  DateTime?
+  createdAt     DateTime      @default(now())
+  acceptedAt    DateTime?
+  preparingAt   DateTime?
+  readyAt       DateTime?
+  deliveredAt   DateTime?
+  paidAt        DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?
+
+  items    OrderItem[]
+  preOrder PreOrder?
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([sessionId])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId   String
+  menuItem     MenuItem @relation(fields: [menuItemId], references: [id])
+  /// Name and price are snapshotted so later menu edits never change history.
+  name         Json
+  unitPrice    Int
+  quantity     Int
+  note         String?
+  cancelled    Boolean  @default(false)
+  cancelReason String?
+
+  guests OrderItemGuest[]
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+/// Which guest(s) an item belongs to. Several rows = shared equally.
+model OrderItemGuest {
+  orderItemId String
+  orderItem   OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  guestId     String
+  guest       SessionGuest @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@id([orderItemId, guestId])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   TableSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  guestId   String?
+  guest     SessionGuest? @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  method    PaymentMethod
+  amount    Int
+  createdAt DateTime      @default(now())
+
+  @@index([createdAt])
+}
+
+model ServiceCall {
+  id           String          @id @default(cuid())
+  sessionId    String
+  session      TableSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tableId      String
+  table        Table           @relation(fields: [tableId], references: [id])
+  type         ServiceCallType
+  createdAt    DateTime        @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+  resolvedBy   User?           @relation(fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([tableId, resolvedAt])
+}
+
+model PreOrder {
+  id           String         @id @default(cuid())
+  /// Short code the guest can use to check the status.
+  code         String         @unique
+  customerName String
+  phone        String
+  partySize    Int
+  arrivalAt    DateTime
+  status       PreOrderStatus @default(PENDING)
+  note         String?
+  tableId      String?
+  table        Table?         @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  orderId      String         @unique
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+
+  @@index([arrivalAt])
+}

@@ -1,0 +1,166 @@
+import {
+  BarChart3,
+  CalendarClock,
+  ChefHat,
+  LayoutDashboard,
+  ListOrdered,
+  Menu as MenuIcon,
+  QrCode,
+  Settings,
+  UsersRound,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
+import { useEffect } from 'react';
+import { LanguageSwitcher, Logo } from '@/components/domain';
+import { IconButton } from '@/components/ui/Button';
+import { useRestaurant } from '@/hooks/useRestaurant';
+import { useT, type TKey } from '@/i18n';
+import { cn } from '@/lib/cn';
+import { useRealtime } from '@/lib/realtime';
+import { useMe } from '../auth/auth';
+import { useStaffAlerts } from '../staff/alerts';
+import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
+import { useAlertFeed } from './alertsStore';
+
+const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean }[] = [
+  { to: '/admin', icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
+  { to: '/admin/orders', icon: ListOrdered, label: 'admin.nav.orders' },
+  { to: '/admin/preorders', icon: CalendarClock, label: 'admin.nav.preorders' },
+  { to: '/admin/reports', icon: BarChart3, label: 'admin.nav.reports' },
+  { to: '/admin/menu', icon: UtensilsCrossed, label: 'admin.nav.menu' },
+  { to: '/admin/tables', icon: QrCode, label: 'admin.nav.tables' },
+  { to: '/admin/staff', icon: UsersRound, label: 'admin.nav.staff' },
+  { to: '/admin/settings', icon: Settings, label: 'admin.nav.settings' },
+];
+
+/** Admin "control room" shell (section 7): sidebar on desktop, drawer on tablet/phone. */
+export function AdminLayout() {
+  const t = useT();
+  const location = useLocation();
+  const { data: me } = useMe();
+  const { data: restaurant } = useRestaurant();
+  const notify = useStaffAlerts();
+  const push = useAlertFeed((s) => s.push);
+  const { connected } = useRealtime({
+    onAlert: (a) => {
+      push(a);
+      if (a.kind !== 'NEW_ORDER') notify(a);
+    },
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  const nav = (
+    <nav className="flex flex-col gap-0.5" aria-label={t('admin.nav.label')}>
+      {NAV.map(({ to, icon: Icon, label, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
+              isActive
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-white/65 hover:bg-white/5 hover:text-white',
+            )
+          }
+        >
+          <Icon className="size-[18px]" />
+          {t(label)}
+        </NavLink>
+      ))}
+      <a
+        href="/kitchen"
+        target="_blank"
+        rel="noreferrer"
+        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 hover:bg-white/5 hover:text-white"
+      >
+        <ChefHat className="size-[18px]" />
+        {t('admin.nav.kitchen')}
+      </a>
+    </nav>
+  );
+
+  const sidebarFooter = (
+    <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold">
+          {me?.name.slice(0, 1)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold">{me?.name}</p>
+          <ConnectionDot connected={connected} />
+        </div>
+        <LogoutButton className="text-white/70 hover:bg-white/10" />
+      </div>
+      <LanguageSwitcher tone="dark" />
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh bg-paper lg:pl-64">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-ink p-4 text-white lg:flex">
+        <Logo name={restaurant?.name} className="mb-6 px-2 text-white" />
+        {nav}
+        {sidebarFooter}
+      </aside>
+
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line/60 bg-paper/95 px-3 backdrop-blur lg:hidden">
+        <IconButton label={t('admin.nav.label')} onClick={() => setMobileOpen(true)}>
+          <MenuIcon className="size-5" />
+        </IconButton>
+        <Logo name={restaurant?.name} />
+        <ConnectionDot connected={connected} className="ml-auto" />
+        <NotificationToggle />
+      </header>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-ink/50" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink p-4 text-white animate-fade-in">
+            <div className="mb-6 flex items-center justify-between">
+              <Logo name={restaurant?.name} className="text-white" />
+              <IconButton
+                label={t('common.close')}
+                className="text-white hover:bg-white/10"
+                onClick={() => setMobileOpen(false)}
+              >
+                <X className="size-5" />
+              </IconButton>
+            </div>
+            {nav}
+            {sidebarFooter}
+          </aside>
+        </div>
+      )}
+
+      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
