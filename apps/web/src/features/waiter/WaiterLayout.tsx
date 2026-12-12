@@ -53,10 +53,15 @@ export function WaiterLayout() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl bg-paper pb-24">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
+    <div className="mx-auto min-h-dvh max-w-2xl bg-paper pb-28">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line/60 px-4 glass">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold text-white shadow-glow">
+          {me?.name?.[0] ?? '?'}
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-extrabold">{me?.name}</p>
+          <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
+            {me?.name}
+          </p>
           <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
             <ConnectionDot connected={connected} />
             {me?.shift && (
@@ -83,8 +88,8 @@ export function WaiterLayout() {
 
       <Outlet />
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-white/95 backdrop-blur safe-bottom">
-        <div className="mx-auto grid max-w-2xl grid-cols-2 px-2 pt-1.5">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-4 safe-bottom">
+        <div className="mx-auto grid max-w-xs grid-cols-2 gap-1 rounded-[1.6rem] border border-line/70 p-1.5 shadow-float glass">
           {[
             { to: '/waiter', end: true, icon: LayoutGrid, label: t('waiter.nav.tables') },
             {
@@ -101,15 +106,15 @@ export function WaiterLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold',
-                  isActive ? 'text-brand-700' : 'text-muted',
+                  'relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all',
+                  isActive ? 'bg-ink text-paper shadow-lg' : 'text-muted hover:text-ink',
                 )
               }
             >
               <Icon className="size-5" />
               {label}
               {!!badge && (
-                <span className="absolute top-0.5 left-1/2 ml-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] text-white tabular">
+                <span className="absolute top-0.5 left-1/2 ml-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-grad px-1 text-[10px] font-extrabold text-white ring-2 ring-surface tabular">
                   {badge}
                 </span>
               )}

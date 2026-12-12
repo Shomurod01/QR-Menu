@@ -31,7 +31,32 @@ interface SeedItem {
   prepMinutes: number;
   tags?: string[];
   available?: boolean;
+  emoji?: string;
 }
+
+/** 3D illustration per dish (bundled in apps/web/public/art) until real photos are uploaded. */
+const EMOJI: Record<string, string> = {
+  'Achchiq-chuchuk': '🍅',
+  'Toshkent salati': '🥗',
+  'Grek salati': '🫒',
+  Mastava: '🍲',
+  "Sho'rva": '🥣',
+  Chuchvara: '🫕',
+  'Toshkent oshi': '🍛',
+  "Lag'mon": '🍜',
+  Manti: '🥟',
+  Dimlama: '🥘',
+  "Qo'y go'shti shashlik": '🍢',
+  'Jigar shashlik': '🍖',
+  'Tovuq qanoti': '🍗',
+  "Ko'k choy": '🍵',
+  Kola: '🥤',
+  Kompot: '🧃',
+  Ayron: '🥛',
+  'Chak-chak': '🍯',
+  Medovik: '🍰',
+  Muzqaymoq: '🍨',
+};
 
 const MENU: { name: L; icon: string; targetMinutes: number; items: SeedItem[] }[] = [
   {
@@ -481,6 +506,7 @@ async function main() {
             portion: item.portion,
             prepMinutes: item.prepMinutes,
             tags: item.tags ?? [],
+            emoji: item.emoji ?? EMOJI[item.name.uz] ?? null,
             available: item.available ?? true,
             sortOrder: ii,
           },

@@ -1,16 +1,8 @@
-import {
-  BellRing,
-  CheckCircle2,
-  MapPin,
-  ReceiptText,
-  UtensilsCrossed,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { BellRing, CheckCircle2, ReceiptText, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useOutletContext } from 'react-router';
 import { toast } from 'sonner';
-import { LanguageSwitcher } from '@/components/domain';
+import { artUrl, LanguageSwitcher } from '@/components/domain';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, PageLoader } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
@@ -21,6 +13,7 @@ import { useErrorMessage } from '@/lib/errors';
 import { useRealtime } from '@/lib/realtime';
 import { guestApi, useGuestSession } from './api';
 import { useGuestStore } from './store';
+import { useNightTheme } from '@/lib/hooks';
 
 export interface GuestOutletContext {
   openService: () => void;
@@ -30,6 +23,7 @@ export const useGuestOutlet = () => useOutletContext<GuestOutletContext>();
 
 /** Shell for a guest seated at a table: header with table info, content, bottom navigation. */
 export function GuestLayout() {
+  useNightTheme();
   const t = useT();
   const token = useGuestStore((s) => s.sessionToken);
   const { data: restaurant } = useRestaurant();
@@ -62,34 +56,42 @@ export function GuestLayout() {
   ).length;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-24">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
-        <div className="min-w-0">
-          <p className="truncate font-display text-lg leading-tight font-semibold">
-            {restaurant?.name}
-          </p>
-          <p className="flex items-center gap-1 text-xs font-semibold text-muted">
-            <MapPin className="size-3" aria-hidden />
-            {t('guest.header.table', { n: session.table.number })} · {session.table.zone}
-            <span className="ml-1" title={connected ? t('common.online') : t('common.offline')}>
-              {connected ? (
-                <Wifi className="size-3 text-ok" />
-              ) : (
-                <WifiOff className="size-3 text-late" />
-              )}
+    <div className="min-h-dvh">
+      <div className="mx-auto min-h-dvh max-w-xl pb-28">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/50 px-4 glass">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold text-white shadow-glow">
+              {restaurant?.name?.[0] ?? 'Q'}
             </span>
-          </p>
-        </div>
-        <LanguageSwitcher />
-      </header>
+            <div className="min-w-0">
+              <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
+                {restaurant?.name}
+              </p>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                <span
+                  className={cn('size-1.5 rounded-full', connected ? 'bg-ok' : 'bg-late')}
+                  aria-hidden
+                />
+                <span className="sr-only">
+                  {connected ? t('common.online') : t('common.offline')}
+                </span>
+                {t('guest.header.table', { n: session.table.number })} · {session.table.zone}
+              </p>
+            </div>
+          </div>
+          <LanguageSwitcher tone="dark" />
+        </header>
 
-      <Outlet context={{ openService: () => setServiceOpen(true) } satisfies GuestOutletContext} />
+        <Outlet
+          context={{ openService: () => setServiceOpen(true) } satisfies GuestOutletContext}
+        />
+      </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-white/95 backdrop-blur safe-bottom"
+        className="fixed inset-x-0 bottom-0 z-40 px-4 safe-bottom"
         aria-label={t('guest.nav.label')}
       >
-        <div className="mx-auto grid max-w-xl grid-cols-3 px-2 pt-1.5">
+        <div className="mx-auto grid max-w-sm grid-cols-3 gap-1 rounded-[1.6rem] border border-white/10 p-1.5 shadow-float glass">
           <TabLink
             to="/menu"
             icon={<UtensilsCrossed className="size-5" />}
@@ -104,7 +106,7 @@ export function GuestLayout() {
           <button
             type="button"
             onClick={() => setServiceOpen(true)}
-            className="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-muted"
+            className="flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold text-muted transition hover:text-ink"
           >
             <BellRing className="size-5" />
             {t('guest.nav.service')}
@@ -138,15 +140,15 @@ function TabLink({
       to={to}
       className={({ isActive }) =>
         cn(
-          'relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold transition-colors',
-          isActive ? 'text-brand-700' : 'text-muted',
+          'relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all',
+          isActive ? 'bg-brand-grad text-white shadow-glow' : 'text-muted hover:text-ink',
         )
       }
     >
       {icon}
       {label}
       {badge !== undefined && (
-        <span className="absolute top-0.5 left-1/2 ml-2 flex size-4.5 items-center justify-center rounded-full bg-brand-600 text-[10px] text-white tabular">
+        <span className="absolute top-1 left-1/2 ml-2.5 flex size-4.5 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-brand-600 ring-2 ring-paper tabular">
           {badge}
         </span>
       )}
@@ -189,14 +191,14 @@ function ServiceSheet({
   const options = [
     {
       type: 'WAITER' as const,
-      emoji: '🙋',
+      emoji: '🛎',
       title: t('guest.service.callWaiter'),
       text: t('guest.service.callWaiterHint'),
       pending: openCalls.includes('WAITER'),
     },
     {
       type: 'BILL' as const,
-      emoji: '🧾',
+      emoji: '💳',
       title: t('guest.service.requestBill'),
       text: t('guest.service.requestBillHint'),
       pending: billRequested || openCalls.includes('BILL'),
@@ -217,13 +219,13 @@ function ServiceSheet({
             type="button"
             disabled={busy !== null}
             onClick={() => call(o.type)}
-            className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 text-left transition hover:border-ink/30 active:scale-[0.99] disabled:opacity-60"
+            className="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 text-left transition hover:border-brand-500/50 active:scale-[0.99] disabled:opacity-60"
           >
             <span
-              className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-paper-2 text-2xl"
+              className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-paper-2"
               aria-hidden
             >
-              {o.emoji}
+              <img src={artUrl(o.emoji) ?? ''} alt="" className="size-10" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold">{o.title}</span>
@@ -252,7 +254,7 @@ function SessionEnded() {
   const t = useT();
   const tableCode = useGuestStore((s) => s.tableCode);
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-paper">
+    <div className="flex min-h-dvh items-center justify-center">
       <EmptyState
         icon="🙏"
         title={t('guest.ended.title')}

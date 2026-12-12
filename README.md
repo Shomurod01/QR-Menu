@@ -14,6 +14,17 @@ under [Product decisions](#product-decisions).
 | Kitchen       | `/kitchen` (TV/tab) | Dark three-column board: queue → cooking → ready, with timers against each category's target time, scheduled pre-orders.                                                             |
 | Owner / admin | `/admin` (desktop)  | Live floor map (free / on time / waiting / late), alerts, service speed by stage and waiter, reports, menu & stop-list, tables & printable QR codes, staff, order history, settings. |
 
+## Design
+
+- **Guest menu** uses a dark "night" theme: glass header and floating navigation, a gradient hero, a "most popular"
+  carousel, a two-column dish grid and bottom sheets. Every colour is a CSS variable, so `.theme-night` re-skins the
+  same components.
+- **Staff screens** are light and dense: gradient summary cards, colour-coded table tiles with a status bar, and a
+  kitchen board with a timer bar on every ticket.
+- Type: Bricolage Grotesque (headings) and Plus Jakarta Sans (UI). Brand: ember orange with a coral gradient.
+- Dishes without a photo show a 3D illustration (Microsoft Fluent Emoji 3D, MIT, bundled in `apps/web/public/art`).
+  Admins pick one per dish, or upload a real photo, which always wins.
+
 ## Quick start
 
 Requirements: Node 22+, pnpm 10 (`corepack enable`), PostgreSQL 16 (or Docker).

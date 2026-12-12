@@ -20,7 +20,7 @@ export function useMenu() {
   const itemsById = useMemo(() => {
     const map = new Map<string, MenuItemDto & { emoji: string }>();
     for (const c of query.data ?? [])
-      for (const i of c.items) map.set(i.id, { ...i, emoji: c.icon });
+      for (const i of c.items) map.set(i.id, { ...i, emoji: i.emoji ?? c.icon });
     return map;
   }, [query.data]);
   return { ...query, itemsById };

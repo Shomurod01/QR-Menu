@@ -42,11 +42,11 @@ export function CartBar({
       <button
         type="button"
         onClick={onOpen}
-        className="pointer-events-auto mx-auto flex h-14 w-full max-w-md items-center gap-3 rounded-2xl bg-brand-600 pr-5 pl-2 text-white shadow-float transition active:scale-[0.98] animate-slide-up"
+        className="pointer-events-auto mx-auto flex h-15 w-full max-w-sm items-center gap-3 rounded-[1.4rem] bg-brand-grad pr-5 pl-2 text-white shadow-glow transition active:scale-[0.98] animate-slide-up"
       >
-        <span className="relative flex size-10 items-center justify-center rounded-xl bg-white/15">
+        <span className="relative flex size-11 items-center justify-center rounded-2xl bg-white/20">
           <ShoppingBag className="size-5" aria-hidden />
-          <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-brand-700 tabular">
+          <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-brand-600 tabular">
             {count}
           </span>
         </span>
@@ -112,9 +112,8 @@ export function CartSheet({
                     alt={loc(item.name)}
                     emoji={item.emoji}
                     seed={hashSeed(item.id)}
-                    className="size-14"
-                    rounded="rounded-xl"
-                    emojiSize="text-2xl"
+                    className="size-16"
+                    rounded="rounded-2xl"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
@@ -175,7 +174,7 @@ export function CartSheet({
             <Trash2 className="size-3.5" aria-hidden />
             {t('guest.cart.clear')}
           </button>
-          <dl className="mt-4 space-y-1.5 rounded-2xl bg-paper p-4 text-sm">
+          <dl className="mt-4 space-y-1.5 rounded-3xl border border-line bg-paper-2/60 p-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">{t('common.subtotal')}</dt>
               <dd className="font-semibold tabular">{money(subtotal)}</dd>

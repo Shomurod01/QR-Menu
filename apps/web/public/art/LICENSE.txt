@@ -1,0 +1,3 @@
+Illustrations in this folder are from Microsoft Fluent Emoji 3D
+(https://github.com/microsoft/fluentui-emoji), distributed via @lobehub/fluent-emoji-3d.
+Licensed under the MIT License, Copyright (c) Microsoft Corporation.

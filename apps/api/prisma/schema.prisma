@@ -200,6 +200,8 @@ model MenuItem {
   portion     String      @default("")
   prepMinutes Int         @default(10)
   imageUrl    String?
+  /// Illustration shown when there is no photo (an emoji with bundled 3D art).
+  emoji       String?
   tags        String[]    @default([])
   /// false = temporarily sold out (stop-list).
   available   Boolean     @default(true)

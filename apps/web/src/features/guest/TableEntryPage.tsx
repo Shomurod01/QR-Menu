@@ -8,12 +8,14 @@ import { useT } from '@/i18n';
 import { ApiError } from '@/lib/api';
 import { guestApi } from './api';
 import { useGuestStore, useTableCart } from './store';
+import { useNightTheme } from '@/lib/hooks';
 
 /**
  * Landing point of the printed QR code (/t/:code). Joins (or opens) the table session —
  * the guest never types a table number — then forwards to the menu.
  */
 export function TableEntryPage() {
+  useNightTheme();
   const { code = '' } = useParams();
   const t = useT();
   const navigate = useNavigate();
@@ -71,7 +73,7 @@ export function TableEntryPage() {
             <div className="flex size-16 items-center justify-center rounded-3xl bg-brand-50 text-brand-600">
               <Hourglass className="size-8" />
             </div>
-            <h1 className="mt-5 font-display text-2xl font-semibold">
+            <h1 className="mt-5 font-display text-2xl font-bold tracking-tight">
               {t('guest.entry.notOpenTitle')}
             </h1>
             <p className="mt-2 max-w-xs text-muted">{t('guest.entry.notOpenText')}</p>
@@ -83,7 +85,7 @@ export function TableEntryPage() {
             <div className="flex size-16 items-center justify-center rounded-3xl bg-late-soft text-late">
               <QrCode className="size-8" />
             </div>
-            <h1 className="mt-5 font-display text-2xl font-semibold">
+            <h1 className="mt-5 font-display text-2xl font-bold tracking-tight">
               {state === 'invalid' ? t('guest.entry.invalidTitle') : t('errors.generic')}
             </h1>
             <p className="mt-2 max-w-xs text-muted">{t('guest.entry.invalidText')}</p>

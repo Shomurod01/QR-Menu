@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
+  'w-full rounded-xl border border-line bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
 
 export function Field({
   label,
@@ -91,7 +91,7 @@ export function Switch({
     >
       <span
         className={cn(
-          'inline-block size-5 rounded-full bg-white shadow transition-transform',
+          'inline-block size-5 rounded-full bg-surface shadow transition-transform',
           checked ? 'translate-x-5.5' : 'translate-x-0.5',
         )}
       />

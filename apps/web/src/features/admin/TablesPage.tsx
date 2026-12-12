@@ -423,7 +423,7 @@ function QrSheet({ table, onClose }: { table: FloorTableDto; onClose: () => void
       description={table.zone.name}
     >
       <div className="flex flex-col items-center">
-        <div className="rounded-3xl border border-line bg-white p-4">
+        <div className="rounded-3xl border border-line bg-surface p-4">
           <img
             src={`/api/admin/tables/${table.id}/qr?v=${version}-${table.code}`}
             alt={t('admin.tables.qr')}
@@ -475,7 +475,7 @@ export function PrintQrPage() {
   const { data: settings } = useSettings();
   if (!tables || !settings) return <PageLoader />;
   return (
-    <div className="bg-white p-6">
+    <div className="bg-surface p-6">
       <div className="no-print mb-6 flex items-center justify-between">
         <h1 className="text-xl font-bold">{t('admin.tables.printAll')}</h1>
         <Button icon={<Printer className="size-4" />} onClick={() => window.print()}>
@@ -488,7 +488,9 @@ export function PrintQrPage() {
             key={tb.id}
             className="flex break-inside-avoid flex-col items-center rounded-3xl border-2 border-dashed border-line p-6 text-center"
           >
-            <p className="font-display text-lg font-semibold">{settings.restaurantName}</p>
+            <p className="font-display text-lg font-bold tracking-tight">
+              {settings.restaurantName}
+            </p>
             <img
               src={`/api/admin/tables/${tb.id}/qr?c=${tb.code}`}
               alt=""

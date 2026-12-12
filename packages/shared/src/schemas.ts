@@ -140,6 +140,7 @@ export const menuItemSchema = z.object({
   portion: z.string().trim().max(40).default(''),
   prepMinutes: z.number().int().min(0).max(240).default(10),
   imageUrl: z.string().trim().max(500).nullable().default(null),
+  emoji: z.string().trim().max(16).nullable().default(null),
   tags: z.array(z.string().trim().max(20)).max(10).default([]),
   available: z.boolean().default(true),
   active: z.boolean().default(true),

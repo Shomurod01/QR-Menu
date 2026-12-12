@@ -1,47 +1,53 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/manrope';
-@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/bricolage-grotesque';
 
 /*
  * Design tokens.
- * Warm "paper" neutrals with a saffron accent (inspired by Uzbek ceramics) and a lapis
- * secondary. Status colours are reserved for service state so they always mean the same thing.
+ * Soft stone neutrals, an ember-orange brand with a coral gradient, and a lapis secondary.
+ * Status colours are reserved for service state so they always mean the same thing.
+ * Every colour is a CSS variable, so `.theme-night` (guest menu) re-skins whole screens.
  */
 @theme {
-  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Playfair Display Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
 
-  --color-paper: #faf7f2;
-  --color-paper-2: #f3eee6;
-  --color-line: #e7e0d5;
-  --color-ink: #1c1917;
-  --color-ink-2: #44403c;
-  --color-muted: #78716c;
+  --color-paper: #f6f5f2;
+  --color-paper-2: #eeece7;
+  --color-surface: #ffffff;
+  --color-line: #e7e4de;
+  --color-ink: #121115;
+  --color-ink-2: #3b3842;
+  --color-muted: #7a7681;
 
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-200: #fed7aa;
-  --color-brand-400: #fb923c;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
+  --color-brand-50: #fff4ed;
+  --color-brand-100: #ffe6d5;
+  --color-brand-200: #ffc8a8;
+  --color-brand-400: #ff8a4c;
+  --color-brand-500: #ff6a1a;
+  --color-brand-600: #f0520c;
+  --color-brand-700: #c63f07;
 
-  --color-lapis-50: #eff4ff;
-  --color-lapis-100: #dbe5fe;
-  --color-lapis-500: #3b63d8;
-  --color-lapis-600: #2b4fbf;
-  --color-lapis-700: #213f99;
+  --color-lapis-50: #eef3ff;
+  --color-lapis-100: #dbe5ff;
+  --color-lapis-500: #4467f0;
+  --color-lapis-600: #3150d6;
+  --color-lapis-700: #263fa8;
 
-  --color-ok: #059669;
-  --color-ok-soft: #d1fae5;
-  --color-warn: #d97706;
-  --color-warn-soft: #fef3c7;
-  --color-late: #e11d48;
-  --color-late-soft: #ffe4e6;
+  --color-ok: #10a36e;
+  --color-ok-soft: #d6f7e8;
+  --color-warn: #e08a00;
+  --color-warn-soft: #fff1cc;
+  --color-late: #e5284f;
+  --color-late-soft: #ffe3e8;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px -4px rgb(28 25 23 / 0.08);
-  --shadow-float: 0 12px 40px -8px rgb(28 25 23 / 0.28);
+  --radius-card: 1.5rem;
+  --shadow-card:
+    0 1px 1px rgb(18 17 21 / 0.03), 0 2px 6px -1px rgb(18 17 21 / 0.04),
+    0 12px 32px -12px rgb(18 17 21 / 0.1);
+  --shadow-float: 0 20px 50px -12px rgb(18 17 21 / 0.35);
+  --shadow-glow: 0 12px 32px -8px rgb(255 106 26 / 0.55);
 
   --animate-pop: pop 180ms ease-out;
   --animate-slide-up: slide-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -103,6 +109,62 @@
   button:disabled {
     cursor: not-allowed;
   }
+}
+
+/* Night theme for the guest menu: same components, re-mapped tokens. */
+.theme-night {
+  --color-paper: #0d0c10;
+  --color-paper-2: #1c1a21;
+  --color-surface: #16141b;
+  --color-line: #2a2731;
+  --color-ink: #f6f3ee;
+  --color-ink-2: #d6d1cb;
+  --color-muted: #9a94a3;
+  --color-brand-50: #2a1609;
+  --color-brand-100: #3a1d0b;
+  --color-brand-200: #5a2c10;
+  --color-brand-700: #ff9a5c;
+  --color-ok-soft: #0f2c22;
+  --color-warn-soft: #2e2307;
+  --color-late-soft: #34111a;
+  --color-lapis-50: #141c38;
+  --color-lapis-700: #9bb2ff;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.theme-night [data-sonner-toast] {
+  background: #1c1a21 !important;
+  color: #f6f3ee !important;
+  border-color: #2e2b35 !important;
+}
+
+@utility bg-brand-grad {
+  background-image: linear-gradient(135deg, #ff8a1f 0%, #ff5a1f 45%, #ff3d6e 100%);
+}
+
+@utility text-brand-grad {
+  background-image: linear-gradient(120deg, #ffb35c 0%, #ff6a1a 50%, #ff3d6e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ambient colour wash used behind hero headers. */
+@utility bg-mesh {
+  background-color: #0d0c10;
+  background-image:
+    radial-gradient(60% 80% at 15% 0%, rgb(255 106 26 / 0.45) 0%, transparent 60%),
+    radial-gradient(50% 70% at 95% 10%, rgb(255 61 110 / 0.35) 0%, transparent 60%),
+    radial-gradient(60% 60% at 60% 120%, rgb(68 103 240 / 0.35) 0%, transparent 60%);
+}
+
+@utility glass {
+  background-color: color-mix(in oklab, var(--color-surface) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
 }
 
 @utility tabular {

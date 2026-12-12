@@ -8,7 +8,11 @@ import {
 } from '@qr-menu/shared';
 import { ImagePlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { DishImage, hashSeed } from '@/components/domain';
+import { artUrl, DishImage, hashSeed } from '@/components/domain';
+
+const DISH_EMOJI = [
+  ...'🥗🍅🥒🫒🥬🍲🥣🍜🍝🥟🫕🍛🍚🥘🍢🍖🍗🥩🍔🌯🫓🥙🍕🍟🍳🍞🍤🐟🍵☕🫖🥤🧃🥛🍹🧋🍯🍰🎂🧁🍨🍦🍮🍪🍩🥧🍫🍉🍇',
+];
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -47,7 +51,9 @@ export function MenuPage() {
     const q = query.trim().toLowerCase();
     return (categories ?? [])
       .filter((c) => activeCat === 'all' || c.id === activeCat)
-      .flatMap((c) => c.items.map((i) => ({ ...i, emoji: c.icon, categoryName: loc(c.name) })))
+      .flatMap((c) =>
+        c.items.map((i) => ({ ...i, emoji: i.emoji ?? c.icon, categoryName: loc(c.name) })),
+      )
       .filter((i) => !q || [i.name.uz, i.name.ru, i.name.en].join(' ').toLowerCase().includes(q));
   }, [categories, activeCat, query, loc]);
 
@@ -89,7 +95,7 @@ export function MenuPage() {
             onClick={() => setActiveCat('all')}
             className={cn(
               'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold',
-              activeCat === 'all' ? 'bg-ink text-white' : 'hover:bg-paper',
+              activeCat === 'all' ? 'bg-ink text-paper' : 'hover:bg-paper',
             )}
           >
             {t('admin.menu.allCategories')}
@@ -102,7 +108,7 @@ export function MenuPage() {
               key={c.id}
               className={cn(
                 'group flex items-center rounded-xl',
-                activeCat === c.id ? 'bg-ink text-white' : 'hover:bg-paper',
+                activeCat === c.id ? 'bg-ink text-paper' : 'hover:bg-paper',
                 !c.active && 'opacity-50',
               )}
             >
@@ -149,7 +155,6 @@ export function MenuPage() {
                     seed={hashSeed(i.id)}
                     className={cn('size-20', !i.available && 'grayscale')}
                     rounded="rounded-xl"
-                    emojiSize="text-3xl"
                   />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="truncate font-bold">{loc(i.name)}</p>
@@ -241,6 +246,7 @@ function ItemEditor({
     portion: item?.portion ?? '',
     prepMinutes: item?.prepMinutes ?? 10,
     imageUrl: item?.imageUrl ?? null,
+    emoji: item?.emoji ?? null,
     tags: item?.tags ?? [],
     available: item?.available ?? true,
     active: true,
@@ -278,7 +284,7 @@ function ItemEditor({
     save.mutate(form, { onSuccess: onClose });
   };
 
-  const emoji = categories.find((c) => c.id === form.categoryId)?.icon ?? '🍽️';
+  const emoji = form.emoji || (categories.find((c) => c.id === form.categoryId)?.icon ?? '🍽️');
 
   return (
     <Sheet
@@ -319,7 +325,7 @@ function ItemEditor({
             rounded="rounded-2xl"
           />
           <div className="space-y-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold hover:bg-paper">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold hover:bg-paper">
               <ImagePlus className="size-4" />
               {uploading ? t('common.uploading') : t('admin.menu.uploadPhoto')}
               <input
@@ -341,6 +347,30 @@ function ItemEditor({
             <p className="text-xs text-muted">{t('admin.menu.photoHint')}</p>
           </div>
         </div>
+
+        {!form.imageUrl && (
+          <div>
+            <p className="text-sm font-bold">{t('admin.menu.illustration')}</p>
+            <div className="scrollbar-none mt-2 flex gap-1.5 overflow-x-auto pb-1">
+              {DISH_EMOJI.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  aria-pressed={form.emoji === e}
+                  onClick={() => setForm((f) => ({ ...f, emoji: f.emoji === e ? null : e }))}
+                  className={cn(
+                    'flex size-11 shrink-0 items-center justify-center rounded-xl border transition',
+                    form.emoji === e
+                      ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/30'
+                      : 'border-line bg-surface hover:bg-paper',
+                  )}
+                >
+                  <img src={artUrl(e) ?? ''} alt={e} className="size-8" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold">{t('admin.menu.texts')}</p>
@@ -447,7 +477,7 @@ function ItemEditor({
                   }
                   className={cn(
                     'rounded-full border px-3 py-1 text-xs font-bold',
-                    on ? 'border-ink bg-ink text-white' : 'border-line',
+                    on ? 'border-ink bg-ink text-paper' : 'border-line',
                   )}
                 >
                   {t(`guest.menu.tags.${tag}`)}

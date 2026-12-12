@@ -11,6 +11,7 @@ import { LanguageSwitcher, Logo } from '@/components/domain';
 import { Button } from '@/components/ui/Button';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
+import { useNightTheme } from '@/lib/hooks';
 
 const STEPS: TKey[] = [
   'landing.steps.s1',
@@ -24,6 +25,7 @@ const STEPS: TKey[] = [
 ];
 
 export function LandingPage() {
+  useNightTheme();
   const t = useT();
   const { data: restaurant } = useRestaurant();
 
@@ -71,10 +73,10 @@ export function LandingPage() {
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid items-center gap-10 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-200">
+            <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-200">
               <QrCode className="size-3.5" /> {t('landing.kicker')}
             </p>
-            <h1 className="mt-5 font-display text-[40px] leading-[1.05] font-semibold tracking-tight sm:text-6xl">
+            <h1 className="mt-5 font-display text-[40px] leading-[1.05] font-bold tracking-tight tracking-tight sm:text-6xl">
               {t('landing.title')}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink-2">{t('landing.subtitle')}</p>
@@ -97,9 +99,11 @@ export function LandingPage() {
               className="absolute -inset-6 -z-0 rounded-[3rem] bg-gradient-to-br from-brand-200/60 via-amber-100 to-lapis-100 blur-2xl"
               aria-hidden
             />
-            <div className="relative rounded-[2.5rem] border-[10px] border-ink bg-paper p-4 shadow-float">
+            <div className="relative rounded-[2.5rem] border-[10px] border-[#26232c] bg-paper p-4 shadow-float">
               <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-ink/15" />
-              <p className="font-display text-xl font-semibold">{restaurant?.name ?? 'Choyxona'}</p>
+              <p className="font-display text-xl font-bold tracking-tight">
+                {restaurant?.name ?? 'Choyxona'}
+              </p>
               <p className="text-xs font-semibold text-muted">
                 {t('common.tableN', { n: 12 })} · Terrasa
               </p>
@@ -111,7 +115,7 @@ export function LandingPage() {
                 ].map(([e, n, p]) => (
                   <div
                     key={n}
-                    className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-card"
+                    className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 shadow-card"
                   >
                     <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-200 text-2xl">
                       {e}
@@ -121,7 +125,7 @@ export function LandingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 flex h-12 items-center justify-between rounded-2xl bg-brand-600 px-4 text-sm font-bold text-white">
+              <div className="mt-4 flex h-12 items-center justify-between rounded-2xl bg-brand-grad shadow-glow px-4 text-sm font-bold text-white">
                 <span>{t('guest.cart.view')} · 3</span>
                 <span className="tabular">124 000</span>
               </div>
@@ -133,7 +137,7 @@ export function LandingPage() {
           {roles.map(({ icon: Icon, title, text, tint }) => (
             <div
               key={title}
-              className="rounded-card border border-line/70 bg-white p-5 shadow-card"
+              className="rounded-card border border-line/70 bg-surface p-5 shadow-card"
             >
               <span className={`flex size-11 items-center justify-center rounded-2xl ${tint}`}>
                 <Icon className="size-5" />
@@ -145,11 +149,13 @@ export function LandingPage() {
         </section>
 
         <section className="pb-20">
-          <h2 className="font-display text-3xl font-semibold">{t('landing.howTitle')}</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight">
+            {t('landing.howTitle')}
+          </h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((k, i) => (
               <li key={k} className="flex gap-3 rounded-2xl bg-white/70 p-4 ring-1 ring-line/70">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white tabular">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-grad text-sm font-bold text-white tabular">
                   {i + 1}
                 </span>
                 <span className="text-sm font-medium text-ink-2">{t(k)}</span>

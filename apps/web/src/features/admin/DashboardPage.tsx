@@ -52,12 +52,14 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
+          hero
           icon={<TrendingUp />}
           label={t('admin.kpi.revenue')}
           value={summary ? money(summary.revenue) : null}
           hint={summary ? t('admin.kpi.tablesServed', { n: summary.sessionsCount }) : undefined}
         />
         <Kpi
+          tone="lapis"
           icon={<Receipt />}
           label={t('admin.kpi.avgCheck')}
           value={summary ? money(summary.avgCheck) : null}
@@ -74,6 +76,7 @@ export function DashboardPage() {
           hint={summary ? t('admin.kpi.orders', { n: summary.ordersCount }) : undefined}
         />
         <Kpi
+          tone="ok"
           icon={<Clock3 />}
           label={t('admin.kpi.onTime')}
           value={summary?.service.onTimeRate != null ? `${summary.service.onTimeRate}%` : '—'}
@@ -161,26 +164,47 @@ export function DashboardPage() {
   );
 }
 
+const KPI_TONES = {
+  brand: 'bg-brand-50 text-brand-600',
+  lapis: 'bg-lapis-50 text-lapis-600',
+  ok: 'bg-ok-soft text-ok',
+  late: 'bg-late-soft text-late',
+} as const;
+
 function Kpi({
   icon,
   label,
   value,
   hint,
   alert,
+  hero,
+  tone = 'brand',
 }: {
   icon: ReactNode;
   label: string;
   value: string | null;
   hint?: string;
   alert?: boolean;
+  hero?: boolean;
+  tone?: keyof typeof KPI_TONES;
 }) {
   return (
-    <Card className="p-4 sm:p-5">
-      <div className="flex items-center gap-2 text-sm font-semibold text-muted">
+    <Card
+      className={cn(
+        'relative overflow-hidden p-5',
+        hero && 'border-0 bg-mesh text-white shadow-float',
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-2.5 text-sm font-semibold',
+          hero ? 'text-white/70' : 'text-muted',
+        )}
+      >
         <span
           className={cn(
-            'flex size-8 items-center justify-center rounded-xl [&>svg]:size-4',
-            alert ? 'bg-late-soft text-late' : 'bg-paper-2 text-ink-2',
+            'flex size-9 items-center justify-center rounded-xl [&>svg]:size-[18px]',
+            hero ? 'bg-white/15 text-white' : alert ? KPI_TONES.late : KPI_TONES[tone],
           )}
         >
           {icon}
@@ -188,12 +212,19 @@ function Kpi({
         {label}
       </div>
       {value === null ? (
-        <Skeleton className="mt-3 h-8 w-2/3" />
+        <Skeleton className="mt-4 h-9 w-2/3" />
       ) : (
-        <p className="mt-3 text-xl font-extrabold tracking-tight tabular sm:text-2xl">{value}</p>
+        <p className="mt-4 font-display text-[28px] leading-none font-extrabold tracking-tight tabular">
+          {value}
+        </p>
       )}
       {hint && (
-        <p className={cn('mt-0.5 text-xs', alert ? 'font-semibold text-late' : 'text-muted')}>
+        <p
+          className={cn(
+            'mt-2 text-xs font-medium',
+            hero ? 'text-white/60' : alert ? 'font-semibold text-late' : 'text-muted',
+          )}
+        >
           {hint}
         </p>
       )}

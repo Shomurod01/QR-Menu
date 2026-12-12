@@ -62,14 +62,16 @@ export function AdminLayout() {
           end={end}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
+              'group flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-semibold transition-all',
               isActive
-                ? 'bg-white text-ink shadow-sm'
-                : 'text-white/65 hover:bg-white/5 hover:text-white',
+                ? 'bg-white/12 text-white ring-1 ring-white/15 backdrop-blur [&_.nav-ico]:bg-brand-grad [&_.nav-ico]:shadow-glow'
+                : 'text-white/60 hover:bg-white/5 hover:text-white',
             )
           }
         >
-          <Icon className="size-[18px]" />
+          <span className="nav-ico flex size-8 items-center justify-center rounded-xl bg-white/5 transition">
+            <Icon className="size-[17px]" />
+          </span>
           {t(label)}
         </NavLink>
       ))}
@@ -77,9 +79,11 @@ export function AdminLayout() {
         href="/kitchen"
         target="_blank"
         rel="noreferrer"
-        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 hover:bg-white/5 hover:text-white"
+        className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 px-2.5 py-2 text-sm font-semibold text-white/70 hover:bg-white/5 hover:text-white"
       >
-        <ChefHat className="size-[18px]" />
+        <span className="flex size-8 items-center justify-center rounded-xl bg-white/5">
+          <ChefHat className="size-[17px]" />
+        </span>
         {t('admin.nav.kitchen')}
       </a>
     </nav>
@@ -88,7 +92,7 @@ export function AdminLayout() {
   const sidebarFooter = (
     <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-grad text-sm font-bold shadow-glow">
           {me?.name.slice(0, 1)}
         </span>
         <div className="min-w-0 flex-1">
@@ -103,8 +107,8 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-paper lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-ink p-4 text-white lg:flex">
-        <Logo name={restaurant?.name} className="mb-6 px-2 text-white" />
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-mesh p-4 text-white lg:flex">
+        <BrandMark name={restaurant?.name} />
         {nav}
         {sidebarFooter}
       </aside>
@@ -121,7 +125,7 @@ export function AdminLayout() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink p-4 text-white animate-fade-in">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-mesh p-4 text-white animate-fade-in">
             <div className="mb-6 flex items-center justify-between">
               <Logo name={restaurant?.name} className="text-white" />
               <IconButton
@@ -157,10 +161,26 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+function BrandMark({ name }: { name?: string }) {
+  return (
+    <div className="mb-7 flex items-center gap-3 px-1">
+      <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold shadow-glow">
+        {name?.[0] ?? 'Q'}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
+          {name}
+        </p>
+        <p className="text-[11px] font-semibold tracking-wide text-white/50 uppercase">QR Menu</p>
+      </div>
     </div>
   );
 }

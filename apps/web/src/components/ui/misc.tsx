@@ -1,3 +1,4 @@
+import { artUrl } from '@/lib/art';
 import { Loader2, Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
@@ -36,11 +37,19 @@ export function EmptyState({
   return (
     <div className={cn('flex flex-col items-center px-6 py-12 text-center', className)}>
       {icon && (
-        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-paper-2 text-2xl text-muted">
-          {icon}
+        <div className="mb-4 flex size-20 items-center justify-center rounded-3xl bg-paper-2 text-3xl text-muted">
+          {typeof icon === 'string' && artUrl(icon) ? (
+            <img
+              src={artUrl(icon)!}
+              alt=""
+              className="size-14 drop-shadow-[0_8px_10px_rgb(0_0_0/0.2)]"
+            />
+          ) : (
+            icon
+          )}
         </div>
       )}
-      <p className="font-bold">{title}</p>
+      <p className="font-display text-lg font-bold tracking-tight">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -76,7 +85,7 @@ export function QuantityStepper({
         disabled={value <= min}
         className={cn(
           btn,
-          'flex items-center justify-center bg-white text-ink shadow-sm transition active:scale-90 disabled:opacity-40',
+          'flex items-center justify-center bg-surface text-ink shadow-sm transition active:scale-90 disabled:opacity-40',
         )}
       >
         <Minus className="size-4" />
@@ -94,7 +103,7 @@ export function QuantityStepper({
         disabled={value >= max}
         className={cn(
           btn,
-          'flex items-center justify-center bg-ink text-white shadow-sm transition active:scale-90 disabled:opacity-40',
+          'flex items-center justify-center bg-ink text-paper shadow-sm transition active:scale-90 disabled:opacity-40',
         )}
       >
         <Plus className="size-4" />
@@ -128,7 +137,7 @@ export function Segmented<T extends string>({
           className={cn(
             'whitespace-nowrap rounded-lg font-semibold transition',
             size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm',
-            value === o.value ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink',
+            value === o.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink',
           )}
         >
           {o.label}

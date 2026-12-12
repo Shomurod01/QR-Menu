@@ -10,7 +10,10 @@ import { Check, ChefHat, Clock3, Globe, HandPlatter, PackageCheck } from 'lucide
 import { useState } from 'react';
 import { Badge, type Tone } from '@/components/ui/Badge';
 import { LOCALE_LABELS, useLocaleStore, useT } from '@/i18n';
+import { artUrl } from '@/lib/art';
 import { cn } from '@/lib/cn';
+
+export { artUrl };
 
 export const ORDER_TONE: Record<OrderStatus, Tone> = {
   NEW: 'brand',
@@ -33,7 +36,7 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
 
 /** Colour scheme for a table tile, shared by the waiter app and the admin floor map. */
 export const TABLE_STYLE: Record<TableStatus, { tile: string; dot: string }> = {
-  FREE: { tile: 'bg-white border-line text-muted', dot: 'bg-stone-300' },
+  FREE: { tile: 'bg-surface border-line text-muted', dot: 'bg-stone-300' },
   OCCUPIED: { tile: 'bg-lapis-50 border-lapis-100 text-lapis-700', dot: 'bg-lapis-500' },
   WAITING_ORDER: { tile: 'bg-brand-50 border-brand-200 text-brand-700', dot: 'bg-brand-500' },
   IN_PROGRESS: { tile: 'bg-amber-50 border-amber-200 text-amber-800', dot: 'bg-warn' },
@@ -43,7 +46,7 @@ export const TABLE_STYLE: Record<TableStatus, { tile: string; dot: string }> = {
 
 export const DELAY_STYLE: Record<DelayLevel | 'FREE', { tile: string; text: string; dot: string }> =
   {
-    FREE: { tile: 'bg-white border-line', text: 'text-muted', dot: 'bg-stone-300' },
+    FREE: { tile: 'bg-surface border-line', text: 'text-muted', dot: 'bg-stone-300' },
     ON_TIME: { tile: 'bg-ok-soft/60 border-emerald-200', text: 'text-emerald-800', dot: 'bg-ok' },
     WARNING: { tile: 'bg-warn-soft border-amber-300', text: 'text-amber-900', dot: 'bg-warn' },
     LATE: { tile: 'bg-late-soft border-rose-300', text: 'text-rose-800', dot: 'bg-late' },
@@ -60,16 +63,17 @@ export function DelayBadge({ level, minutes }: { level: DelayLevel; minutes?: nu
   );
 }
 
-const CATEGORY_GRADIENTS = [
-  'from-amber-100 to-orange-200',
-  'from-orange-50 to-rose-200',
-  'from-lime-100 to-emerald-200',
-  'from-yellow-100 to-amber-200',
-  'from-orange-100 to-red-200',
-  'from-stone-100 to-amber-100',
+/** Soft colour washes behind dish art; they read well on both the light and night themes. */
+const TINTS = [
+  ['255 138 31', '255 61 110'],
+  ['255 196 0', '255 106 26'],
+  ['16 163 110', '170 220 60'],
+  ['255 106 26', '224 40 80'],
+  ['68 103 240', '160 90 255'],
+  ['255 170 60', '240 220 120'],
 ];
 
-/** Dish photo, or a warm illustrated tile with the category emoji when no photo is uploaded. */
+/** Dish photo, or a 3D illustration on a soft colour wash when no photo is uploaded. */
 export function DishImage({
   src,
   alt,
@@ -77,7 +81,7 @@ export function DishImage({
   seed = 0,
   className,
   rounded = 'rounded-2xl',
-  emojiSize = 'text-4xl',
+  artScale = 'w-[68%]',
 }: {
   src: string | null | undefined;
   alt: string;
@@ -85,7 +89,7 @@ export function DishImage({
   seed?: number;
   className?: string;
   rounded?: string;
-  emojiSize?: string;
+  artScale?: string;
 }) {
   const [broken, setBroken] = useState(false);
   if (src && !broken) {
@@ -99,18 +103,35 @@ export function DishImage({
       />
     );
   }
+  const [a, b] = TINTS[Math.abs(seed) % TINTS.length]!;
+  const art = artUrl(emoji);
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center overflow-hidden bg-gradient-to-br',
-        CATEGORY_GRADIENTS[Math.abs(seed) % CATEGORY_GRADIENTS.length],
+        'relative flex items-center justify-center overflow-hidden bg-paper-2',
         rounded,
         className,
       )}
+      style={{
+        backgroundImage: `radial-gradient(90% 90% at 20% 15%, rgb(${a} / 0.30), transparent 65%), radial-gradient(80% 80% at 90% 100%, rgb(${b} / 0.26), transparent 60%)`,
+      }}
       role="img"
       aria-label={alt}
     >
-      <span className={cn('drop-shadow-sm select-none', emojiSize)}>{emoji}</span>
+      {art ? (
+        <img
+          src={art}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          className={cn(
+            'aspect-square drop-shadow-[0_10px_14px_rgb(0_0_0/0.28)] select-none',
+            artScale,
+          )}
+        />
+      ) : (
+        <span className="text-4xl drop-shadow-sm select-none">{emoji}</span>
+      )}
     </div>
   );
 }
@@ -133,7 +154,7 @@ export function LanguageSwitcher({
     <div
       className={cn(
         'inline-flex items-center gap-0.5 rounded-full p-1',
-        tone === 'light' ? 'bg-white/80 ring-1 ring-line backdrop-blur' : 'bg-white/10',
+        tone === 'light' ? 'bg-surface/80 ring-1 ring-line backdrop-blur' : 'bg-white/10',
         className,
       )}
       role="group"
@@ -154,8 +175,8 @@ export function LanguageSwitcher({
             'rounded-full px-2 py-0.5 text-xs font-bold transition',
             locale === l
               ? tone === 'light'
-                ? 'bg-ink text-white'
-                : 'bg-white text-ink'
+                ? 'bg-ink text-paper'
+                : 'bg-surface text-ink'
               : tone === 'light'
                 ? 'text-muted hover:text-ink'
                 : 'text-white/70 hover:text-white',
@@ -208,7 +229,7 @@ export function OrderProgress({ order }: { order: OrderDto }) {
                   done
                     ? 'bg-ok text-white'
                     : current
-                      ? 'bg-white text-ink ring-2 ring-ok'
+                      ? 'bg-surface text-ink ring-2 ring-ok'
                       : 'bg-paper-2 text-muted',
                 )}
               >
@@ -243,14 +264,21 @@ export function OrderProgress({ order }: { order: OrderDto }) {
 export function Logo({ className, name }: { className?: string; name?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2 font-bold tracking-tight', className)}>
-      <svg viewBox="0 0 64 64" className="size-7" aria-hidden>
-        <rect width="64" height="64" rx="16" fill="currentColor" />
-        <g fill="#f97316">
-          <rect x="14" y="14" width="14" height="14" rx="3" />
-          <rect x="36" y="14" width="14" height="14" rx="3" />
-          <rect x="14" y="36" width="14" height="14" rx="3" />
+      <svg viewBox="0 0 64 64" className="size-8" aria-hidden>
+        <defs>
+          <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ff8a1f" />
+            <stop offset="0.5" stopColor="#ff5a1f" />
+            <stop offset="1" stopColor="#ff3d6e" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="18" fill="url(#logo-grad)" />
+        <g fill="#fff">
+          <rect x="15" y="15" width="14" height="14" rx="4" />
+          <rect x="35" y="15" width="14" height="14" rx="4" />
+          <rect x="15" y="35" width="14" height="14" rx="4" />
         </g>
-        <circle cx="43" cy="43" r="7" fill="#fafaf9" />
+        <circle cx="42" cy="42" r="7" fill="#fff" fillOpacity="0.75" />
       </svg>
       {name ?? 'QR Menu'}
     </span>

@@ -463,7 +463,7 @@ function MethodPicker({
           aria-pressed={value === m}
           className={cn(
             'flex flex-col items-center gap-1 rounded-2xl border-2 py-3 text-sm font-bold transition',
-            value === m ? 'border-ink bg-ink text-white' : 'border-line',
+            value === m ? 'border-ink bg-ink text-paper' : 'border-line',
           )}
         >
           <span className="text-2xl">{icons[m]}</span>

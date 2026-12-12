@@ -63,8 +63,9 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
             variant="brand"
             icon={<Plus className="size-4" />}
             onClick={() => setAdding(true)}
+            aria-label={t('staff.addOrder')}
           >
-            {t('staff.addOrder')}
+            <span className="hidden min-[440px]:inline">{t('staff.addOrder')}</span>
           </Button>
         )}
       </div>

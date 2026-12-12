@@ -47,7 +47,7 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col">
+      <div className="relative hidden overflow-hidden bg-mesh p-12 text-white lg:flex lg:flex-col">
         <div
           className="absolute -top-24 -left-24 size-96 rounded-full bg-brand-600/25 blur-3xl"
           aria-hidden
@@ -58,7 +58,7 @@ export function LoginPage() {
         />
         <Logo className="relative text-lg text-white" name={restaurant?.name} />
         <div className="relative mt-auto max-w-md">
-          <h2 className="font-display text-4xl leading-tight font-semibold">
+          <h2 className="font-display text-4xl leading-tight font-bold tracking-tight">
             {t('login.sideTitle')}
           </h2>
           <p className="mt-4 text-white/70">{t('login.sideText')}</p>
@@ -73,7 +73,26 @@ export function LoginPage() {
           <LanguageSwitcher />
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h1 className="text-3xl font-extrabold tracking-tight">{t('login.title')}</h1>
+          <div className="relative mb-8 h-40 overflow-hidden rounded-[1.8rem] bg-mesh shadow-float lg:hidden">
+            <img
+              src="/art/1f35b.webp"
+              alt=""
+              className="absolute top-1/2 left-1/2 size-28 -translate-x-[110%] -translate-y-1/2 -rotate-12 drop-shadow-2xl"
+            />
+            <img
+              src="/art/1f35c.webp"
+              alt=""
+              className="absolute top-1/2 left-1/2 size-28 -translate-y-1/2 translate-x-[5%] rotate-12 drop-shadow-2xl"
+            />
+            <img
+              src="/art/1f375.webp"
+              alt=""
+              className="absolute top-3 right-4 size-12 drop-shadow-xl"
+            />
+          </div>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">
+            {t('login.title')}
+          </h1>
           <p className="mt-1.5 text-muted">{t('login.subtitle')}</p>
           <form onSubmit={submit} className="mt-8 space-y-4">
             <Field label={t('login.username')}>
@@ -116,7 +135,7 @@ export function LoginPage() {
                 {error}
               </p>
             )}
-            <Button type="submit" block size="lg" loading={submitting}>
+            <Button type="submit" block size="lg" variant="brand" loading={submitting}>
               {t('login.submit')}
             </Button>
           </form>

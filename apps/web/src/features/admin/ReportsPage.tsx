@@ -20,9 +20,9 @@ import { cn } from '@/lib/cn';
 import { PageHeader } from './AdminLayout';
 import { useDailySummary, useItemRanking, useTrend } from './api';
 
-const BRAND = '#ea580c';
-const LAPIS = '#3b63d8';
-const GRID = '#e7e0d5';
+const BRAND = '#ff6a1a';
+const LAPIS = '#4467f0';
+const GRID = '#ebe8e2';
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
 const compact = (n: number) =>
   n >= 1_000_000
@@ -94,6 +94,12 @@ export function ReportsPage() {
               <div className="h-64 p-3 pr-5">
                 <ResponsiveContainer>
                   <BarChart data={d.hourly.filter((h) => h.hour >= 8)} margin={{ left: 0, top: 8 }}>
+                    <defs>
+                      <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#ff3d6e" />
+                        <stop offset="100%" stopColor="#ff8a1f" />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid vertical={false} stroke={GRID} />
                     <XAxis
                       dataKey="hour"
@@ -115,7 +121,12 @@ export function ReportsPage() {
                       labelFormatter={(h) => `${h}:00–${Number(h) + 1}:00`}
                       contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
                     />
-                    <Bar dataKey="revenue" fill={BRAND} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                    <Bar
+                      dataKey="revenue"
+                      fill="url(#barGrad)"
+                      radius={[10, 10, 4, 4]}
+                      maxBarSize={30}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -234,7 +245,7 @@ export function ReportsPage() {
               <AreaChart data={trend.days} margin={{ left: 0, top: 8 }}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={BRAND} stopOpacity={0.25} />
+                    <stop offset="0%" stopColor={BRAND} stopOpacity={0.35} />
                     <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -287,11 +298,11 @@ function Stat({
   strong?: boolean;
 }) {
   return (
-    <Card className={cn('p-4', strong && 'bg-ink text-white')}>
+    <Card className={cn('p-4', strong && 'border-0 bg-mesh text-white shadow-float')}>
       <p className={cn('text-xs font-semibold', strong ? 'text-white/60' : 'text-muted')}>
         {label}
       </p>
-      <p className="mt-2 text-lg font-extrabold tracking-tight tabular">{value}</p>
+      <p className="mt-2 font-display text-xl font-extrabold tracking-tight tabular">{value}</p>
       {hint && <p className={cn('text-xs', strong ? 'text-white/60' : 'text-muted')}>{hint}</p>}
     </Card>
   );
@@ -360,7 +371,7 @@ function Rankings({ date }: { date: string }) {
                     formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
                     contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
                   />
-                  <Bar dataKey="revenue" fill={LAPIS} radius={[0, 6, 6, 0]} maxBarSize={22} />
+                  <Bar dataKey="revenue" fill={LAPIS} radius={[4, 10, 10, 4]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -401,7 +412,7 @@ function RankList({
           <span
             className={cn(
               'flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold tabular',
-              tone === 'brand' && i < 3 ? 'bg-brand-600 text-white' : 'bg-paper-2 text-ink-2',
+              tone === 'brand' && i < 3 ? 'bg-brand-grad text-white' : 'bg-paper-2 text-ink-2',
             )}
           >
             {i + 1}
@@ -417,7 +428,7 @@ function RankList({
               <div
                 className={cn(
                   'h-full rounded-full',
-                  tone === 'brand' ? 'bg-brand-500' : 'bg-stone-400',
+                  tone === 'brand' ? 'bg-brand-grad' : 'bg-stone-400',
                 )}
                 style={{ width: `${Math.max(2, (r.quantity / Math.max(1, max)) * 100)}%` }}
               />

@@ -19,6 +19,7 @@ import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
 import { useGuestStore, usePreorderCart } from './store';
 import { formatTime, useFormatDate } from '@/lib/dates';
+import { useNightTheme } from '@/lib/hooks';
 
 function defaultArrival(): string {
   const d = new Date(Date.now() + 60 * 60_000);
@@ -29,6 +30,7 @@ function defaultArrival(): string {
 
 /** Section 5.4: browse the menu and order before arriving. */
 export function PreorderPage() {
+  useNightTheme();
   const t = useT();
   const { data: restaurant } = useRestaurant();
   const [cartOpen, setCartOpen] = useState(false);
@@ -39,12 +41,14 @@ export function PreorderPage() {
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <ArrowLeft className="size-5 shrink-0" aria-hidden />
-          <span className="truncate font-display text-lg font-semibold">{restaurant?.name}</span>
+          <span className="truncate font-display text-lg font-bold tracking-tight">
+            {restaurant?.name}
+          </span>
         </Link>
         <LanguageSwitcher />
       </header>
       <div className="px-4 pt-4">
-        <div className="relative overflow-hidden rounded-[1.5rem] bg-ink p-5 text-white">
+        <div className="relative overflow-hidden rounded-[1.5rem] bg-mesh p-5 text-white shadow-float">
           <div
             className="absolute -top-10 -right-10 size-40 rounded-full bg-brand-500/30 blur-2xl"
             aria-hidden
@@ -53,7 +57,7 @@ export function PreorderPage() {
             <CalendarClock className="size-3" />
             {t('preorder.badge')}
           </Badge>
-          <h1 className="mt-3 font-display text-[26px] leading-tight font-semibold">
+          <h1 className="mt-3 font-display text-[26px] leading-tight font-bold tracking-tight">
             {t('preorder.heroTitle')}
           </h1>
           <p className="mt-1.5 text-sm text-white/70">{t('preorder.heroText')}</p>
@@ -252,6 +256,7 @@ const PREORDER_TONE: Record<PreOrderDto['status'], Tone> = {
 };
 
 export function PreorderStatusPage() {
+  useNightTheme();
   const { code = '' } = useParams();
   const fmtDate = useFormatDate();
   const t = useT();
@@ -294,7 +299,9 @@ export function PreorderStatusPage() {
         <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-ok">
           <CheckCircle2 className="size-8" />
         </div>
-        <h1 className="mt-4 font-display text-[28px] font-semibold">{t('preorder.doneTitle')}</h1>
+        <h1 className="mt-4 font-display text-[28px] font-bold tracking-tight">
+          {t('preorder.doneTitle')}
+        </h1>
         <p className="mt-1 text-muted">{t('preorder.doneText')}</p>
         <button
           type="button"
@@ -302,7 +309,7 @@ export function PreorderStatusPage() {
             void navigator.clipboard?.writeText(data.code);
             toast.success(t('common.copied'));
           }}
-          className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-dashed border-ink/30 bg-white px-5 py-3 font-mono text-2xl font-bold tracking-[0.3em]"
+          className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-dashed border-ink/30 bg-surface px-5 py-3 font-mono text-2xl font-bold tracking-[0.3em]"
         >
           {data.code}
           <Copy className="size-4 text-muted" />

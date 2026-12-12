@@ -77,7 +77,7 @@ export function Sheet({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         className={cn(
-          'absolute flex flex-col bg-white shadow-float outline-none',
+          'absolute flex flex-col bg-surface shadow-float outline-none',
           position,
           WIDTHS[size],
           side === 'right' && 'sm:max-w-xl',

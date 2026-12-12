@@ -6,19 +6,19 @@ type Variant = 'primary' | 'brand' | 'secondary' | 'ghost' | 'danger' | 'success
 type Size = 'sm' | 'md' | 'lg' | 'xl';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-white hover:bg-ink-2 shadow-sm',
-  brand: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20',
-  secondary: 'bg-white text-ink border border-line hover:bg-paper-2',
+  primary: 'bg-ink text-paper hover:bg-ink-2 shadow-sm',
+  brand: 'bg-brand-grad text-white shadow-glow hover:brightness-110',
+  secondary: 'bg-surface text-ink border border-line hover:bg-paper-2',
   ghost: 'text-ink-2 hover:bg-ink/5',
   danger: 'bg-late text-white hover:bg-rose-700',
   success: 'bg-ok text-white hover:bg-emerald-700',
 };
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-xl',
-  lg: 'h-12 px-5 text-base gap-2 rounded-xl',
-  xl: 'h-14 px-6 text-base gap-2.5 rounded-2xl',
+  sm: 'h-8 px-3 text-sm gap-1.5 rounded-xl',
+  md: 'h-10 px-4 text-sm gap-2 rounded-2xl',
+  lg: 'h-12 px-5 text-base gap-2 rounded-2xl',
+  xl: 'h-14 px-6 text-base gap-2.5 rounded-[1.25rem]',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

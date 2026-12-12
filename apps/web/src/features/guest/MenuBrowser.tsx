@@ -1,7 +1,7 @@
 import type { CategoryDto, MenuItemDto } from '@qr-menu/shared';
 import { Clock3, Flame, Leaf, Plus, Search, Sparkles, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DishImage, hashSeed } from '@/components/domain';
+import { artUrl, DishImage, hashSeed } from '@/components/domain';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Field';
@@ -117,36 +117,80 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
     );
   }
 
+  const showFeatured = !query.trim() && filter === 'all';
+  const featured = showFeatured
+    ? (categories ?? []).flatMap((c) =>
+        c.items
+          .filter((i) => i.available && i.tags.includes('bestseller'))
+          .map((item) => ({ item, emoji: item.emoji ?? c.icon })),
+      )
+    : [];
+
   return (
     <div>
-      {/* Search + filters + categories (sticky) */}
-      <div className="sticky z-20 bg-paper/95 pt-3 pb-2 backdrop-blur" style={{ top: stickyTop }}>
-        <div className="px-4">
-          <label className="relative block">
+      {/* Search + categories (sticky) */}
+      <div className="sticky z-20 glass pt-3 pb-3" style={{ top: stickyTop }}>
+        <div className="flex gap-2 px-4">
+          <label className="relative block flex-1">
             <span className="sr-only">{t('guest.menu.search')}</span>
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted"
               aria-hidden
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('guest.menu.search')}
-              className="h-11 w-full rounded-2xl border border-line bg-white pr-10 pl-10 text-[15px] shadow-sm placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none"
+              className="h-12 w-full rounded-2xl border border-line bg-surface pr-10 pl-11 text-[15px] placeholder:text-muted/80 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={t('common.clear')}
-                className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-paper-2 text-muted"
+                className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-paper-2 text-muted"
               >
                 <X className="size-3.5" />
               </button>
             )}
           </label>
         </div>
-        <div className="scrollbar-none mt-2.5 flex gap-2 overflow-x-auto px-4">
+        <nav
+          ref={navRef}
+          className="scrollbar-none mt-3 flex gap-2 overflow-x-auto px-4"
+          aria-label={t('guest.menu.categories')}
+        >
+          {visible.map((c) => {
+            const active = activeCat === c.id;
+            const art = artUrl(c.icon);
+            return (
+              <button
+                key={c.id}
+                data-chip={c.id}
+                type="button"
+                onClick={() => jumpTo(c.id)}
+                className={cn(
+                  'flex shrink-0 items-center gap-2 rounded-2xl py-1.5 pr-3.5 pl-1.5 text-sm font-bold whitespace-nowrap transition-all',
+                  active
+                    ? 'bg-brand-grad text-white shadow-glow'
+                    : 'border border-line bg-surface text-ink-2 hover:text-ink',
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-8 items-center justify-center rounded-xl',
+                    active ? 'bg-white/20' : 'bg-paper-2',
+                  )}
+                  aria-hidden
+                >
+                  {art ? <img src={art} alt="" className="size-6" /> : c.icon}
+                </span>
+                {loc(c.name)}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="scrollbar-none mt-2.5 flex gap-1.5 overflow-x-auto px-4">
           {FILTERS.map(({ value, icon: Icon, label }) => (
             <button
               key={value}
@@ -154,10 +198,8 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
               className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition',
-                filter === value
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-line bg-white text-ink-2',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
+                filter === value ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
               )}
             >
               <Icon className="size-3.5" aria-hidden />
@@ -165,33 +207,32 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
             </button>
           ))}
         </div>
-        <nav
-          ref={navRef}
-          className="scrollbar-none mt-2 flex gap-1 overflow-x-auto border-b border-line px-4"
-          aria-label={t('guest.menu.categories')}
-        >
-          {visible.map((c) => (
-            <button
-              key={c.id}
-              data-chip={c.id}
-              type="button"
-              onClick={() => jumpTo(c.id)}
-              className={cn(
-                'relative shrink-0 px-3 py-2.5 text-sm font-bold whitespace-nowrap transition-colors',
-                activeCat === c.id ? 'text-ink' : 'text-muted hover:text-ink-2',
-              )}
-            >
-              <span className="mr-1" aria-hidden>
-                {c.icon}
-              </span>
-              {loc(c.name)}
-              {activeCat === c.id && (
-                <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-600" />
-              )}
-            </button>
-          ))}
-        </nav>
       </div>
+
+      {featured.length > 0 && (
+        <section className="pt-5" aria-labelledby="featured">
+          <h2
+            id="featured"
+            className="flex items-center gap-2 px-4 font-display text-2xl font-bold tracking-tight"
+          >
+            <span className="text-brand-grad">{t('guest.menu.popular')}</span>
+            <Star className="size-5 fill-brand-500 text-brand-500" aria-hidden />
+          </h2>
+          <ul className="scrollbar-none mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+            {featured.map(({ item, emoji }) => (
+              <li key={item.id} className="w-60 shrink-0 snap-start">
+                <FeaturedCard
+                  item={item}
+                  emoji={emoji}
+                  quantity={qtyByItem.get(item.id) ?? 0}
+                  onOpen={() => setSelected({ item, emoji })}
+                  onQuickAdd={() => add(item.id, 1)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {visible.length === 0 ? (
         <EmptyState
@@ -200,7 +241,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
           description={t('guest.menu.nothingFoundHint')}
         />
       ) : (
-        <div className="space-y-8 px-4 pt-4 pb-6">
+        <div className="space-y-9 px-4 pt-5 pb-8">
           {visible.map((c) => (
             <section
               key={c.id}
@@ -213,20 +254,21 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
             >
               <h2
                 id={`cat-${c.id}`}
-                className="mb-3 flex items-baseline gap-2 font-display text-2xl font-semibold"
+                className="mb-3.5 flex items-baseline justify-between gap-2 font-display text-2xl font-bold tracking-tight"
               >
-                <span aria-hidden>{c.icon}</span>
                 {loc(c.name)}
-                <span className="font-sans text-sm font-semibold text-muted">{c.items.length}</span>
+                <span className="font-sans text-xs font-bold text-muted">
+                  {t('guest.menu.itemsCount', { n: c.items.length })}
+                </span>
               </h2>
-              <ul className="space-y-3">
+              <ul className="grid grid-cols-2 gap-3">
                 {c.items.map((item) => (
                   <li key={item.id}>
-                    <DishRow
+                    <DishCard
                       item={item}
-                      emoji={c.icon}
+                      emoji={item.emoji ?? c.icon}
                       quantity={qtyByItem.get(item.id) ?? 0}
-                      onOpen={() => setSelected({ item, emoji: c.icon })}
+                      onOpen={() => setSelected({ item, emoji: item.emoji ?? c.icon })}
                       onQuickAdd={() => add(item.id, 1)}
                     />
                   </li>
@@ -249,97 +291,159 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   );
 }
 
-function DishRow({
-  item,
-  emoji,
-  quantity,
-  onOpen,
-  onQuickAdd,
-}: {
+interface CardProps {
   item: MenuItemDto;
   emoji: string;
   quantity: number;
   onOpen: () => void;
   onQuickAdd: () => void;
-}) {
+}
+
+function AddButton({ item, quantity, onQuickAdd, className }: CardProps & { className?: string }) {
+  const t = useT();
+  const loc = useLocalized();
+  const [bump, setBump] = useState(0);
+  return (
+    <button
+      key={bump}
+      type="button"
+      onClick={() => {
+        onQuickAdd();
+        setBump((b) => b + 1);
+      }}
+      aria-label={t('guest.menu.addOne', { name: loc(item.name) })}
+      className={cn(
+        'relative z-10 flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-extrabold text-white transition active:scale-90',
+        quantity > 0 ? 'bg-brand-grad shadow-glow animate-pop' : 'bg-ink text-paper',
+        className,
+      )}
+    >
+      {quantity > 0 ? quantity : <Plus className="size-4.5" strokeWidth={2.75} />}
+    </button>
+  );
+}
+
+function TagRow({ item }: { item: MenuItemDto }) {
+  const t = useT();
+  const veg = item.tags.includes('vegetarian') || item.tags.includes('vegan');
+  if (!item.tags.includes('spicy') && !veg) return null;
+  return (
+    <div className="flex gap-1">
+      {item.tags.includes('spicy') && (
+        <span
+          title={t('guest.menu.tags.spicy')}
+          className="flex size-6 items-center justify-center rounded-full bg-late-soft"
+        >
+          <Flame className="size-3.5 text-late" aria-label={t('guest.menu.tags.spicy')} />
+        </span>
+      )}
+      {veg && (
+        <span
+          title={t('guest.menu.tags.vegetarian')}
+          className="flex size-6 items-center justify-center rounded-full bg-ok-soft"
+        >
+          <Leaf className="size-3.5 text-ok" aria-label={t('guest.menu.tags.vegetarian')} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Grid card: big illustration, name, price and a one-tap add button. */
+function DishCard(props: CardProps) {
+  const { item, emoji, onOpen } = props;
   const t = useT();
   const loc = useLocalized();
   const money = useMoney();
   const soldOut = !item.available;
-  const [bump, setBump] = useState(0);
 
   return (
     <div
       className={cn(
-        'group relative flex gap-3 rounded-[1.25rem] border border-line/60 bg-white p-3 shadow-card transition',
-        soldOut ? 'opacity-60' : 'active:scale-[0.99]',
+        'group relative flex h-full flex-col rounded-[1.4rem] border border-line/70 bg-surface p-2 shadow-card transition',
+        soldOut ? 'opacity-55' : 'hover:-translate-y-0.5 active:scale-[0.98]',
       )}
     >
       <button
         type="button"
         onClick={onOpen}
-        className="absolute inset-0 rounded-[1.25rem]"
+        className="absolute inset-0 z-[1] rounded-[1.4rem]"
         aria-label={loc(item.name)}
       />
-      <div className="pointer-events-none flex min-w-0 flex-1 flex-col">
-        <div className="mb-1 flex flex-wrap gap-1">
-          {item.tags.includes('bestseller') && (
-            <Badge tone="brand">
-              <Star className="size-3 fill-current" aria-hidden />
-              {t('guest.menu.tags.bestseller')}
-            </Badge>
-          )}
-          {item.tags.includes('spicy') && <Badge tone="late">🌶 {t('guest.menu.tags.spicy')}</Badge>}
-          {(item.tags.includes('vegetarian') || item.tags.includes('vegan')) && (
-            <Badge tone="ok">
-              <Leaf className="size-3" aria-hidden />
-              {t('guest.menu.tags.vegetarian')}
-            </Badge>
-          )}
-        </div>
-        <h3 className="text-[15px] leading-snug font-bold">{loc(item.name)}</h3>
-        <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">
-          {loc(item.description)}
-        </p>
-        <div className="mt-auto flex items-center gap-2 pt-2 text-xs text-muted">
-          {item.portion && <span>{item.portion}</span>}
-          {item.portion && <span aria-hidden>·</span>}
-          <span className="inline-flex items-center gap-1">
-            <Clock3 className="size-3" aria-hidden />
-            {t('guest.menu.prepTime', { n: item.prepMinutes })}
-          </span>
-        </div>
-        <p className="mt-1 text-base font-extrabold tabular">{money(item.price)}</p>
-      </div>
-      <div className="relative shrink-0">
+      <div className="relative">
         <DishImage
           src={item.imageUrl}
           alt={loc(item.name)}
           emoji={emoji}
           seed={hashSeed(item.id)}
-          className={cn('size-28', soldOut && 'grayscale')}
+          className={cn('aspect-square w-full', soldOut && 'grayscale')}
+          rounded="rounded-[1.1rem]"
+          artScale="w-[64%] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
         />
-        {soldOut ? (
-          <span className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-ink/85 py-1 text-center text-[11px] font-bold text-white">
-            {t('guest.menu.soldOut')}
+        <div className="absolute top-2 left-2 flex gap-1">
+          {item.tags.includes('bestseller') && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+              <Star className="size-2.5 fill-brand-400 text-brand-400" aria-hidden />
+              {t('guest.menu.tags.bestseller')}
+            </span>
+          )}
+        </div>
+        <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-bold text-ink-2 backdrop-blur">
+          <Clock3 className="size-2.5" aria-hidden />
+          {t('guest.menu.prepTime', { n: item.prepMinutes })}
+        </span>
+        {soldOut && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full bg-ink/85 px-3 py-1 text-xs font-bold text-white">
+              {t('guest.menu.soldOut')}
+            </span>
           </span>
-        ) : (
-          <button
-            key={bump}
-            type="button"
-            onClick={() => {
-              onQuickAdd();
-              setBump((b) => b + 1);
-            }}
-            aria-label={t('guest.menu.addOne', { name: loc(item.name) })}
-            className={cn(
-              'absolute -right-1.5 -bottom-1.5 z-10 flex h-10 min-w-10 items-center justify-center rounded-full px-2.5 text-sm font-extrabold shadow-lg ring-4 ring-white transition active:scale-90',
-              quantity > 0 ? 'bg-brand-600 text-white animate-pop' : 'bg-ink text-white',
-            )}
-          >
-            {quantity > 0 ? quantity : <Plus className="size-5" />}
-          </button>
         )}
+      </div>
+      <div className="flex flex-1 flex-col px-1.5 pt-2.5 pb-1">
+        <h3 className="text-[15px] leading-tight font-bold">{loc(item.name)}</h3>
+        <p className="mt-1 line-clamp-2 text-xs leading-snug text-muted">{loc(item.description)}</p>
+        <div className="mt-auto flex items-end justify-between gap-1 pt-2.5">
+          <div>
+            <TagRow item={item} />
+            <p className="mt-1 text-[15px] font-extrabold tracking-tight tabular">
+              {money(item.price)}
+            </p>
+            {item.portion && <p className="text-[11px] text-muted">{item.portion}</p>}
+          </div>
+          {!soldOut && <AddButton {...props} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Wide card for the "popular" carousel. */
+function FeaturedCard(props: CardProps) {
+  const { item, emoji, onOpen } = props;
+  const loc = useLocalized();
+  const money = useMoney();
+  return (
+    <div className="group relative overflow-hidden rounded-[1.6rem] bg-mesh p-4 text-white shadow-float">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="absolute inset-0 z-[1]"
+        aria-label={loc(item.name)}
+      />
+      <DishImage
+        src={item.imageUrl}
+        alt={loc(item.name)}
+        emoji={emoji}
+        seed={hashSeed(item.id)}
+        className="mx-auto h-32 w-full !bg-transparent ![background-image:none]"
+        artScale="w-32 transition-transform duration-300 group-hover:scale-110"
+      />
+      <h3 className="mt-2 font-display text-xl leading-tight font-bold">{loc(item.name)}</h3>
+      <p className="mt-0.5 line-clamp-1 text-xs text-white/65">{loc(item.description)}</p>
+      <div className="mt-3 flex items-center justify-between">
+        <p className="text-lg font-extrabold tabular">{money(item.price)}</p>
+        <AddButton {...props} className="!bg-white !text-[#121115]" />
       </div>
     </div>
   );
@@ -408,22 +512,24 @@ function DishSheet({
           alt={loc(item.name)}
           emoji={selection.emoji}
           seed={hashSeed(item.id)}
-          className="aspect-[16/10] w-full"
+          className="aspect-[16/11] w-full"
           rounded="rounded-none sm:rounded-t-[1.75rem]"
-          emojiSize="text-7xl"
+          artScale="w-[46%]"
         />
         <button
           type="button"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/90 shadow backdrop-blur"
+          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur"
         >
           <X className="size-4.5" />
         </button>
       </div>
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-[26px] leading-tight font-semibold">{loc(item.name)}</h2>
+          <h2 className="font-display text-[26px] leading-tight font-bold tracking-tight">
+            {loc(item.name)}
+          </h2>
           <p className="pt-1 text-lg font-extrabold whitespace-nowrap tabular">
             {money(item.price)}
           </p>

@@ -34,6 +34,7 @@ export interface MenuItemDto {
   portion: string;
   prepMinutes: number;
   imageUrl: string | null;
+  emoji: string | null;
   tags: string[];
   available: boolean;
   active: boolean;

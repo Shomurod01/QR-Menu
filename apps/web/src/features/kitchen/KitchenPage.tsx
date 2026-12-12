@@ -33,8 +33,8 @@ export function KitchenPage() {
   });
 
   return (
-    <div className="flex h-dvh flex-col bg-stone-950 text-stone-100">
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-white/10 px-5">
+    <div className="flex h-dvh flex-col bg-mesh text-stone-100 [background-attachment:fixed]">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-white/10 bg-black/30 px-5 backdrop-blur-xl">
         <Logo className="text-white" />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-bold">
           <ChefHat className="size-4" /> {t('kitchen.title')}
@@ -59,10 +59,10 @@ export function KitchenPage() {
           return (
             <section
               key={col.status}
-              className="flex min-h-0 flex-col rounded-3xl bg-white/[0.04] ring-1 ring-white/10"
+              className="flex min-h-0 flex-col rounded-[1.8rem] bg-black/35 ring-1 ring-white/10 backdrop-blur-xl"
             >
-              <h2 className="flex items-center gap-2 px-4 py-3 text-sm font-extrabold tracking-wide uppercase">
-                <span className={cn('size-2.5 rounded-full', col.accent)} />
+              <h2 className="flex items-center gap-2.5 px-5 py-4 font-display text-lg font-bold tracking-tight">
+                <span className={cn('size-3 rounded-full ring-4 ring-white/10', col.accent)} />
                 {t(col.title)}
                 <span className="ml-auto rounded-full bg-white/10 px-2.5 py-0.5 text-xs tabular">
                   {list.length}
@@ -96,7 +96,7 @@ function Ticket({ order }: { order: OrderDto }) {
   const elapsed = minutesBetween(order.acceptedAt ?? start, now);
   const delayTone =
     order.delay === 'LATE'
-      ? 'bg-late text-white'
+      ? 'bg-late text-white shadow-[0_0_24px_rgb(229_40_79/0.6)]'
       : order.delay === 'WARNING'
         ? 'bg-warn text-stone-950'
         : 'bg-white/10 text-white';
@@ -104,12 +104,21 @@ function Ticket({ order }: { order: OrderDto }) {
   return (
     <article
       className={cn(
-        'overflow-hidden rounded-2xl bg-stone-900 ring-1 ring-white/10',
+        'relative overflow-hidden rounded-[1.4rem] bg-[#17151c]/95 shadow-2xl ring-1 ring-white/10',
         order.delay === 'LATE' && 'ring-2 ring-late',
       )}
     >
+      <div className="h-1 bg-white/5">
+        <div
+          className={cn(
+            'h-full transition-all',
+            order.delay === 'LATE' ? 'bg-late' : order.delay === 'WARNING' ? 'bg-warn' : 'bg-ok',
+          )}
+          style={{ width: `${Math.min(100, (elapsed / Math.max(1, order.targetMinutes)) * 100)}%` }}
+        />
+      </div>
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <span className="text-3xl leading-none font-black tabular">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-white/10 font-display text-2xl leading-none font-extrabold tabular">
           {order.table?.number ?? '—'}
         </span>
         <div className="min-w-0 text-xs leading-tight text-white/60">
@@ -137,7 +146,7 @@ function Ticket({ order }: { order: OrderDto }) {
           .filter((i) => !i.cancelled)
           .map((i) => (
             <li key={i.id} className="text-[15px] leading-snug">
-              <span className="mr-1.5 inline-flex min-w-7 justify-center rounded-md bg-white/10 px-1 font-black tabular">
+              <span className="mr-2 inline-flex min-w-7 justify-center rounded-lg bg-brand-grad px-1 font-black text-white tabular">
                 {i.quantity}
               </span>
               <span className="font-semibold">{loc(i.name)}</span>

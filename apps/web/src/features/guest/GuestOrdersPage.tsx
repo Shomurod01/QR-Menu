@@ -1,5 +1,5 @@
 import type { OrderDto } from '@qr-menu/shared';
-import { BellRing, Clock3, UtensilsCrossed } from 'lucide-react';
+import { BellRing, Clock3 } from 'lucide-react';
 import { Link } from 'react-router';
 import { OrderProgress, OrderStatusBadge } from '@/components/domain';
 import { Button } from '@/components/ui/Button';
@@ -28,7 +28,7 @@ export function GuestOrdersPage() {
     return (
       <EmptyState
         className="pt-20"
-        icon={<UtensilsCrossed className="size-6" />}
+        icon="🍽"
         title={t('guest.orders.empty')}
         description={t('guest.orders.emptyHint')}
         action={
@@ -42,45 +42,58 @@ export function GuestOrdersPage() {
 
   return (
     <div className="space-y-4 px-4 pt-5">
-      <h1 className="font-display text-[28px] font-semibold">{t('guest.orders.title')}</h1>
+      <h1 className="font-display text-[32px] leading-none font-extrabold tracking-tight">
+        {t('guest.orders.title')}
+      </h1>
 
       {orders.map((o) => (
         <OrderCard key={o.id} order={o} />
       ))}
 
-      <Card className="p-5">
-        <h2 className="font-bold">{t('guest.orders.billTitle')}</h2>
-        <dl className="mt-3 space-y-1.5 text-sm">
+      <section className="relative overflow-hidden rounded-[1.8rem] bg-mesh p-5 text-white shadow-float">
+        <img
+          src="/art/1f9fe.webp"
+          alt=""
+          className="pointer-events-none absolute -top-2 -right-3 size-24 rotate-12 opacity-90"
+        />
+        <h2 className="text-sm font-bold text-white/70">{t('guest.orders.billTitle')}</h2>
+        <p className="mt-1 font-display text-4xl font-extrabold tracking-tight tabular">
+          {money(session.total)}
+        </p>
+        <dl className="mt-3 space-y-1 text-sm text-white/75">
           <div className="flex justify-between">
-            <dt className="text-muted">{t('common.subtotal')}</dt>
+            <dt>{t('common.subtotal')}</dt>
             <dd className="font-semibold tabular">{money(session.subtotal)}</dd>
           </div>
           {session.serviceChargePercent > 0 && (
             <div className="flex justify-between">
-              <dt className="text-muted">
-                {t('common.serviceCharge', { p: session.serviceChargePercent })}
-              </dt>
+              <dt>{t('common.serviceCharge', { p: session.serviceChargePercent })}</dt>
               <dd className="font-semibold tabular">{money(session.serviceCharge)}</dd>
             </div>
           )}
-          <div className="flex justify-between border-t border-line pt-2 text-base">
-            <dt className="font-bold">{t('common.total')}</dt>
-            <dd className="font-extrabold tabular">{money(session.total)}</dd>
-          </div>
         </dl>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-5 grid grid-cols-2 gap-2">
           <Link to="/menu">
-            <Button block variant="secondary">
+            <Button
+              block
+              className="border-0 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+              variant="secondary"
+            >
               {t('guest.orders.addMore')}
             </Button>
           </Link>
-          <Button block icon={<BellRing className="size-4" />} onClick={openService}>
+          <Button
+            block
+            className="bg-white text-[#121115] hover:bg-white/90"
+            icon={<BellRing className="size-4" />}
+            onClick={openService}
+          >
             {session.status === 'BILL_REQUESTED'
               ? t('guest.service.onTheWay')
               : t('guest.service.requestBill')}
           </Button>
         </div>
-      </Card>
+      </section>
     </div>
   );
 }
@@ -95,7 +108,9 @@ function OrderCard({ order }: { order: OrderDto }) {
     <Card className={cn('overflow-hidden', cancelled && 'opacity-70')}>
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <div>
-          <p className="font-bold">{t('guest.orders.orderNo', { n: order.number })}</p>
+          <p className="font-display text-lg font-bold tracking-tight">
+            {t('guest.orders.orderNo', { n: order.number })}
+          </p>
           <p className="flex items-center gap-1 text-xs text-muted">
             <Clock3 className="size-3" aria-hidden />
             {time(order.createdAt)}
@@ -110,9 +125,10 @@ function OrderCard({ order }: { order: OrderDto }) {
       </div>
 
       {order.status === 'NEW' && (
-        <p className="mx-5 mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700">
-          {t('guest.orders.waitingConfirm')}
-        </p>
+        <div className="mx-4 mt-3 flex items-center gap-3 rounded-2xl border border-brand-500/30 bg-brand-50 p-3">
+          <img src="/art/23f0.webp" alt="" className="size-9 animate-pulse" />
+          <p className="text-sm font-semibold text-brand-700">{t('guest.orders.waitingConfirm')}</p>
+        </div>
       )}
       {!cancelled && order.status !== 'NEW' && (
         <div className="px-4 pt-4">

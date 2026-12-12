@@ -38,3 +38,11 @@ export function useMediaQuery(query: string): boolean {
   }, [query]);
   return matches;
 }
+
+/** Switches the whole document (including portals: sheets, toasts) to the night theme while mounted. */
+export function useNightTheme() {
+  useEffect(() => {
+    document.documentElement.classList.add('theme-night');
+    return () => document.documentElement.classList.remove('theme-night');
+  }, []);
+}

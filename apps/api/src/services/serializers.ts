@@ -44,6 +44,7 @@ export function toMenuItemDto(i: Prisma.MenuItemGetPayload<object>): MenuItemDto
     portion: i.portion,
     prepMinutes: i.prepMinutes,
     imageUrl: i.imageUrl,
+    emoji: i.emoji,
     tags: i.tags,
     available: i.available,
     active: i.active,
