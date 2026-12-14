@@ -282,8 +282,9 @@ export async function resolveServiceCall(callId: string, actor: Actor) {
 }
 
 /**
- * Closes the bill: records payments, marks delivered orders as paid and frees the table.
- * Orders still in progress must be delivered or cancelled first.
+ * "Table is free": records payments, marks delivered orders as paid and frees the table.
+ * Orders still in progress must be delivered or cancelled first. With nothing owed (guests left
+ * without ordering) no payment is needed. Admins and the table's waiter get a TABLE_FREED alert.
  */
 export async function closeSession(sessionId: string, input: CloseSessionInput, actor: Actor) {
   const s = await loadSession({ id: sessionId });
@@ -341,5 +342,13 @@ export async function closeSession(sessionId: string, input: CloseSessionInput, 
     }),
   ]);
   hub.sessionChanged({ sessionId, tableId: s.tableId, waiterId: s.table.waiterId });
+  hub.alert(
+    { kind: 'TABLE_FREED', tableId: s.tableId, tableNumber: s.table.number },
+    {
+      admins: true,
+      // The waiter who pressed the button already knows; tell the table's waiter otherwise.
+      waiterId: s.table.waiterId && s.table.waiterId !== actor.id ? s.table.waiterId : undefined,
+    },
+  );
   return getSessionDetail(sessionId, actor);
 }

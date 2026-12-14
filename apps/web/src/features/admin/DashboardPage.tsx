@@ -4,6 +4,7 @@ import {
   BellRing,
   CalendarClock,
   ChefHat,
+  CheckCircle2,
   Clock3,
   Receipt,
   TrendingUp,
@@ -250,6 +251,7 @@ const ALERT_ICON = {
   CALL: BellRing,
   DELAY: AlertTriangle,
   PREORDER: CalendarClock,
+  TABLE_FREED: CheckCircle2,
 };
 
 function AlertFeed() {
@@ -281,7 +283,9 @@ function AlertFeed() {
                     ? t('alerts.orderReady', { table })
                     : a.kind === 'PREORDER'
                       ? t('alerts.preorder')
-                      : t('alerts.newOrder', { table });
+                      : a.kind === 'TABLE_FREED'
+                        ? t('alerts.tableFreed', { table })
+                        : t('alerts.newOrder', { table });
             return (
               <li key={a.id} className="flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-paper">
                 <span
@@ -293,7 +297,9 @@ function AlertFeed() {
                         : 'bg-warn-soft text-amber-700'
                       : a.kind === 'CALL'
                         ? 'bg-brand-50 text-brand-600'
-                        : 'bg-paper-2 text-ink-2',
+                        : a.kind === 'TABLE_FREED'
+                          ? 'bg-ok-soft text-emerald-700'
+                          : 'bg-paper-2 text-ink-2',
                   )}
                 >
                   <Icon className="size-4" />

@@ -97,7 +97,8 @@ export const closeSessionSchema = z.object({
         guestId: id.optional(),
       }),
     )
-    .min(1),
+    // Empty when nothing is owed (the guests left without ordering): the table is just freed.
+    .max(20),
 });
 export type CloseSessionInput = z.infer<typeof closeSessionSchema>;
 

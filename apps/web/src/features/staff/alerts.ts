@@ -48,6 +48,10 @@ export function useStaffAlerts() {
           title = t('alerts.preorder');
           tone = 'order';
           break;
+        case 'TABLE_FREED':
+          title = t('alerts.tableFreed', { table });
+          tone = 'ready';
+          break;
       }
       if (a.kind === 'CALL') {
         // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).
@@ -58,7 +62,8 @@ export function useStaffAlerts() {
         playTone(tone);
       }
       vibrate(a.kind === 'DELAY' || a.kind === 'CALL' ? [200, 100, 200] : 200);
-      if (a.kind === 'DELAY' && a.level === 'LATE') toast.error(title);
+      if (a.kind === 'TABLE_FREED') toast.success(title);
+      else if (a.kind === 'DELAY' && a.level === 'LATE') toast.error(title);
       else if (a.kind === 'DELAY') toast.warning(title);
       else toast(title);
 

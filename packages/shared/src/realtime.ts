@@ -5,7 +5,13 @@ import type { DelayLevel, OrderStatus, ServiceCallType } from './enums.js';
  * clients re-fetch the affected resources, so the REST API stays the single source of truth.
  */
 
-export type AlertKind = 'NEW_ORDER' | 'ORDER_READY' | 'CALL' | 'DELAY' | 'PREORDER';
+export type AlertKind =
+  | 'NEW_ORDER'
+  | 'ORDER_READY'
+  | 'CALL'
+  | 'DELAY'
+  | 'PREORDER'
+  | 'TABLE_FREED';
 
 export interface AlertPayload {
   kind: AlertKind;

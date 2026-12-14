@@ -284,7 +284,7 @@ type PayRow = {
   method: PaymentMethod;
 };
 
-function CloseBillSheet({
+export function CloseBillSheet({
   open,
   onClose,
   session,
@@ -336,7 +336,7 @@ function CloseBillSheet({
       { sessionId: session.id, input: { payments } },
       {
         onSuccess: () => {
-          toast.success(t('staff.bill.closed'));
+          toast.success(t('staff.freeTableDone', { n: session.table.number }));
           onClose();
         },
       },
