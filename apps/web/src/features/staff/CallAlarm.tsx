@@ -21,8 +21,7 @@ interface AlarmState {
 /** Guest calls (waiter / bill) that keep ringing until a staff member taps "seen". */
 export const useCallAlarm = create<AlarmState>((set) => ({
   calls: [],
-  ring: (call) =>
-    set((s) => ({ calls: [...s.calls.filter((c) => c.key !== call.key), call] })),
+  ring: (call) => set((s) => ({ calls: [...s.calls.filter((c) => c.key !== call.key), call] })),
   dismiss: (key) => set((s) => ({ calls: s.calls.filter((c) => c.key !== key) })),
   dismissAll: () => set({ calls: [] }),
 }));
@@ -86,15 +85,20 @@ export function CallAlarm() {
         >
           <div className="w-full max-w-md space-y-2.5">
             {calls.map((c) => (
-              <div
-                key={c.key}
-                className="flex items-center gap-3 rounded-3xl bg-surface p-4 shadow-float animate-pop"
-              >
-                <span className="flex size-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-late-soft text-rose-700">
-                  {c.bill ? <ReceiptText className="size-6" /> : <BellRing className="size-6" />}
-                </span>
-                <p className="min-w-0 flex-1 text-lg leading-tight font-extrabold">{c.title}</p>
-                <Button size="lg" variant="brand" onClick={() => dismiss(c.key)}>
+              <div key={c.key} className="rounded-3xl bg-surface p-4 shadow-float animate-pop">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-late-soft text-rose-700">
+                    {c.bill ? <ReceiptText className="size-6" /> : <BellRing className="size-6" />}
+                  </span>
+                  <p className="min-w-0 flex-1 text-lg leading-tight font-extrabold">{c.title}</p>
+                </div>
+                <Button
+                  block
+                  size="lg"
+                  variant="brand"
+                  className="mt-3"
+                  onClick={() => dismiss(c.key)}
+                >
                   {t('alerts.acknowledge')}
                 </Button>
               </div>
