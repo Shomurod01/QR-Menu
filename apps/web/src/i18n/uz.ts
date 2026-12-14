@@ -238,6 +238,10 @@ export const uz = {
     warning: '{table}: buyurtma meʼyoridan oshdi',
     late: '{table}: buyurtma kechikmoqda!',
     preorder: 'Yangi oldindan buyurtma',
+    acknowledge: 'Koʻrdim, boraman',
+    acknowledgeAll: 'Hammasini koʻrdim',
+    soundOff: 'Ovoz oʻchiq — chaqiruvlar eshitilmaydi',
+    soundOn: 'Ovozni yoqish',
   },
   staff: {
     logout: 'Chiqish',

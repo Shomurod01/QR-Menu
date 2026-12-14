@@ -22,6 +22,7 @@ import { cn } from '@/lib/cn';
 import { useRealtime } from '@/lib/realtime';
 import { useMe } from '../auth/auth';
 import { useStaffAlerts } from '../staff/alerts';
+import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
 
@@ -142,6 +143,7 @@ export function AdminLayout() {
         </div>
       )}
 
+      <CallAlarm />
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>

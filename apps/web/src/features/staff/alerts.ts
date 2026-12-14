@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useT } from '@/i18n';
 import { playTone, unlockAudio, vibrate } from '@/lib/sound';
+import { useCallAlarm } from './CallAlarm';
 
 /**
  * Turns realtime alerts into sound, vibration, an in-app toast and (when allowed)
@@ -48,7 +49,14 @@ export function useStaffAlerts() {
           tone = 'order';
           break;
       }
-      playTone(tone);
+      if (a.kind === 'CALL') {
+        // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).
+        useCallAlarm
+          .getState()
+          .ring({ key: `${a.tableId}-${a.callType}`, title, bill: a.callType === 'BILL' });
+      } else {
+        playTone(tone);
+      }
       vibrate(a.kind === 'DELAY' || a.kind === 'CALL' ? [200, 100, 200] : 200);
       if (a.kind === 'DELAY' && a.level === 'LATE') toast.error(title);
       else if (a.kind === 'DELAY') toast.warning(title);

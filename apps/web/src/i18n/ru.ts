@@ -236,6 +236,10 @@ export const ru: Dictionary = {
     warning: '{table}: заказ превысил норму',
     late: '{table}: заказ опаздывает!',
     preorder: 'Новый предзаказ',
+    acknowledge: 'Вижу, иду',
+    acknowledgeAll: 'Всё вижу',
+    soundOff: 'Звук выключен — вызовы не будет слышно',
+    soundOn: 'Включить звук',
   },
   staff: {
     logout: 'Выйти',

@@ -10,6 +10,7 @@ import { useRealtime } from '@/lib/realtime';
 import type { MeDto } from '@qr-menu/shared';
 import { useMe } from '../auth/auth';
 import { useStaffAlerts } from '../staff/alerts';
+import { CallAlarm } from '../staff/CallAlarm';
 import { useActiveOrders } from '../staff/api';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { formatTime } from '@/lib/dates';
@@ -54,6 +55,7 @@ export function WaiterLayout() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl bg-paper pb-28">
+      <CallAlarm />
       <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line/60 px-4 glass">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold text-white shadow-glow">
           {me?.name?.[0] ?? '?'}
