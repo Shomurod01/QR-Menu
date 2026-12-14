@@ -3,6 +3,7 @@
 
 FROM node:22-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV CI=true
 RUN corepack enable
 WORKDIR /app
 
@@ -15,7 +16,6 @@ COPY apps/api/prisma apps/api/prisma
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
-RUN pnpm prune --prod --config.ignore-scripts=true && pnpm --filter @qr-menu/api exec prisma generate
 
 FROM base AS runtime
 ENV NODE_ENV=production \
