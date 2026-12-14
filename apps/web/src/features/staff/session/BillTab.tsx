@@ -23,7 +23,14 @@ import { useAddGuest, useAssignItem, useCloseSession, useRemoveGuest } from '../
  * Bill splitting (section 6): guests are created per table, every dish is assigned to one
  * guest or shared between several, service charge is distributed proportionally.
  */
-export function BillTab({ session }: { session: SessionDetailDto }) {
+/** `readOnly` (admin floor view): the bill is shown, but guests, splitting and closing are the waiter's. */
+export function BillTab({
+  session,
+  readOnly = false,
+}: {
+  session: SessionDetailDto;
+  readOnly?: boolean;
+}) {
   const t = useT();
   const loc = useLocalized();
   const money = useMoney();
@@ -33,6 +40,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
   const [closeOpen, setCloseOpen] = useState(false);
   const { bill, guests } = session;
   const closed = session.status === 'CLOSED';
+  const locked = closed || readOnly;
 
   const lines = useMemo(
     () =>
@@ -63,7 +71,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
           <h3 className="flex items-center gap-2 font-bold">
             <Users className="size-4.5" /> {t('staff.bill.guests')}
           </h3>
-          {!closed && (
+          {!locked && (
             <Button
               size="sm"
               variant="secondary"
@@ -88,7 +96,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
                 )}
               >
                 {g.label}
-                {!closed && (
+                {!locked && (
                   <button
                     type="button"
                     aria-label={t('common.remove')}
@@ -133,7 +141,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
                     <button
                       key={g.id}
                       type="button"
-                      disabled={closed || assign.isPending}
+                      disabled={locked || assign.isPending}
                       aria-pressed={on}
                       onClick={() => toggle(line.id, line.guestIds, g.id)}
                       className={cn(
@@ -147,7 +155,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
                     </button>
                   );
                 })}
-                {!closed && guests.length > 1 && (
+                {!locked && guests.length > 1 && (
                   <button
                     type="button"
                     onClick={() =>
@@ -209,7 +217,7 @@ export function BillTab({ session }: { session: SessionDetailDto }) {
         </dl>
         <div className="mt-4 flex flex-wrap gap-2">
           <PrintButtons session={session} />
-          {!closed && (
+          {!locked && (
             <Button className="ml-auto" variant="brand" onClick={() => setCloseOpen(true)}>
               {t('staff.bill.close')}
             </Button>

@@ -36,6 +36,8 @@ export async function staffRoutes(app: FastifyInstance) {
   const service = { preHandler: app.requireRole('WAITER', 'ADMIN') };
   const anyStaff = { preHandler: app.requireRole('WAITER', 'KITCHEN', 'ADMIN') };
   const kitchen = { preHandler: app.requireRole('KITCHEN', 'ADMIN') };
+  // Running a table (open, add orders, guests, calls, free it) is the waiter's job; admins watch.
+  const waiterOnly = { preHandler: app.requireRole('WAITER') };
 
   // ── Waiter: "My tables"
   app.get('/waiter/tables', service, async (req) => {
@@ -46,7 +48,7 @@ export async function staffRoutes(app: FastifyInstance) {
   app.get('/waiter/orders', service, async (req) => listActiveOrders(actorOf(req)));
 
   // ── Table sessions
-  app.post<IdParams>('/tables/:id/session', service, async (req) => {
+  app.post<IdParams>('/tables/:id/session', waiterOnly, async (req) => {
     const session = await openSession(req.params.id, actorOf(req));
     return getSessionDetail(session.id, actorOf(req));
   });
@@ -55,13 +57,13 @@ export async function staffRoutes(app: FastifyInstance) {
     getSessionDetail(req.params.id, actorOf(req)),
   );
 
-  app.post<IdParams>('/sessions/:id/orders', service, async (req, reply) => {
+  app.post<IdParams>('/sessions/:id/orders', waiterOnly, async (req, reply) => {
     const input = parse(placeOrderSchema, req.body);
     reply.code(201);
     return placeOrder(req.params.id, input, actorOf(req));
   });
 
-  app.post<IdParams>('/sessions/:id/guests', service, async (req, reply) => {
+  app.post<IdParams>('/sessions/:id/guests', waiterOnly, async (req, reply) => {
     const { label } = parse(addGuestSchema, req.body ?? {});
     reply.code(201);
     return addGuest(req.params.id, actorOf(req), label);
@@ -69,14 +71,14 @@ export async function staffRoutes(app: FastifyInstance) {
 
   app.delete<{ Params: { id: string; guestId: string } }>(
     '/sessions/:id/guests/:guestId',
-    service,
+    waiterOnly,
     async (req, reply) => {
       await removeGuest(req.params.id, req.params.guestId, actorOf(req));
       reply.code(204);
     },
   );
 
-  app.post<IdParams>('/sessions/:id/close', service, async (req) => {
+  app.post<IdParams>('/sessions/:id/close', waiterOnly, async (req) => {
     const input = parse(closeSessionSchema, req.body);
     return closeSession(req.params.id, input, actorOf(req));
   });
@@ -96,14 +98,14 @@ export async function staffRoutes(app: FastifyInstance) {
     return cancelOrderItem(req.params.id, reason, actorOf(req));
   });
 
-  app.put<IdParams>('/order-items/:id/guests', service, async (req, reply) => {
+  app.put<IdParams>('/order-items/:id/guests', waiterOnly, async (req, reply) => {
     const { guestIds } = parse(assignItemSchema, req.body);
     await assignItem(req.params.id, guestIds, actorOf(req));
     reply.code(204);
   });
 
   // ── Service calls
-  app.post<IdParams>('/calls/:id/resolve', service, async (req, reply) => {
+  app.post<IdParams>('/calls/:id/resolve', waiterOnly, async (req, reply) => {
     await resolveServiceCall(req.params.id, actorOf(req));
     reply.code(204);
   });

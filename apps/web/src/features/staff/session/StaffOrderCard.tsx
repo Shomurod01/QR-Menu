@@ -33,10 +33,13 @@ export function StaffOrderCard({
   order,
   role,
   showTable,
+  readOnly = false,
 }: {
   order: OrderDto;
   role: Role;
   showTable?: boolean;
+  /** Admin floor view: show the order, leave accepting/editing to the waiter. */
+  readOnly?: boolean;
 }) {
   const t = useT();
   const loc = useLocalized();
@@ -51,10 +54,14 @@ export function StaffOrderCard({
 
   const next = nextStatusesFor(order.status, role).filter((s) => s !== 'CANCELLED');
   // Waiters don't drive the kitchen steps; they only accept and deliver.
-  const actions =
-    role === 'WAITER' ? next.filter((s) => s === 'ACCEPTED' || s === 'DELIVERED') : next;
-  const canCancel = nextStatusesFor(order.status, role).includes('CANCELLED');
-  const editable = order.status === 'NEW' || order.status === 'ACCEPTED' || role === 'ADMIN';
+  const actions = readOnly
+    ? []
+    : role === 'WAITER'
+      ? next.filter((s) => s === 'ACCEPTED' || s === 'DELIVERED')
+      : next;
+  const canCancel = !readOnly && nextStatusesFor(order.status, role).includes('CANCELLED');
+  const editable =
+    !readOnly && (order.status === 'NEW' || order.status === 'ACCEPTED' || role === 'ADMIN');
   const active = ['NEW', 'ACCEPTED', 'PREPARING', 'READY'].includes(order.status);
   const elapsed = minutesBetween(
     order.scheduledFor && order.scheduledFor > order.createdAt

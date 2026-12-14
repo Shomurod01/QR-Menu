@@ -19,10 +19,17 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
   const [tab, setTab] = useState<'orders' | 'bill'>('orders');
   const [adding, setAdding] = useState(false);
   const resolve = useResolveCall();
-  const open = session.status !== 'CLOSED';
+  // Admins watch the floor; running the table (orders, calls, freeing it) is the waiter's job.
+  const readOnly = role === 'ADMIN';
+  const open = session.status !== 'CLOSED' && !readOnly;
 
   return (
     <div className="space-y-4">
+      {readOnly && (
+        <p className="rounded-xl bg-paper-2 px-3 py-2 text-xs font-semibold text-muted">
+          {t('staff.watchOnly')}
+        </p>
+      )}
       {session.calls.length > 0 && (
         <div className="space-y-2">
           {session.calls.map((c) => (
@@ -37,14 +44,16 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
                   · {formatTime(new Date(c.createdAt))}
                 </span>
               </p>
-              <Button
-                size="sm"
-                variant="primary"
-                loading={resolve.isPending}
-                onClick={() => resolve.mutate(c.id)}
-              >
-                {t('staff.resolve')}
-              </Button>
+              {!readOnly && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  loading={resolve.isPending}
+                  onClick={() => resolve.mutate(c.id)}
+                >
+                  {t('staff.resolve')}
+                </Button>
+              )}
             </div>
           ))}
         </div>
@@ -83,12 +92,12 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
         ) : (
           <div className="space-y-3">
             {[...session.orders].reverse().map((o) => (
-              <StaffOrderCard key={o.id} order={o} role={role} />
+              <StaffOrderCard key={o.id} order={o} role={role} readOnly={readOnly} />
             ))}
           </div>
         )
       ) : (
-        <BillTab session={session} />
+        <BillTab session={session} readOnly={readOnly} />
       )}
 
       {open && <FreeTableButton session={session} />}
