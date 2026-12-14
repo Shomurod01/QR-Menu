@@ -95,7 +95,7 @@ export function MenuPage() {
             onClick={() => setActiveCat('all')}
             className={cn(
               'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold',
-              activeCat === 'all' ? 'bg-ink text-paper' : 'hover:bg-paper',
+              activeCat === 'all' ? 'bg-brand-600 text-white' : 'hover:bg-paper',
             )}
           >
             {t('admin.menu.allCategories')}
@@ -108,7 +108,7 @@ export function MenuPage() {
               key={c.id}
               className={cn(
                 'group flex items-center rounded-xl',
-                activeCat === c.id ? 'bg-ink text-paper' : 'hover:bg-paper',
+                activeCat === c.id ? 'bg-brand-600 text-white' : 'hover:bg-paper',
                 !c.active && 'opacity-50',
               )}
             >
@@ -171,7 +171,7 @@ export function MenuPage() {
                       <span
                         className={cn(
                           'text-xs font-semibold',
-                          i.available ? 'text-ok' : 'text-late',
+                          i.available ? 'text-emerald-700' : 'text-rose-700',
                         )}
                       >
                         {i.available ? t('admin.menu.inStock') : t('guest.menu.soldOut')}
@@ -297,7 +297,7 @@ function ItemEditor({
           {item && (
             <Button
               variant="ghost"
-              className="text-late"
+              className="text-rose-700"
               icon={<Trash2 className="size-4" />}
               loading={remove.isPending}
               onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
@@ -338,7 +338,7 @@ function ItemEditor({
             {form.imageUrl && (
               <button
                 type="button"
-                className="block text-xs font-semibold text-muted hover:text-late"
+                className="block text-xs font-semibold text-muted hover:text-rose-700"
                 onClick={() => setForm((f) => ({ ...f, imageUrl: null }))}
               >
                 {t('admin.menu.removePhoto')}
@@ -477,7 +477,7 @@ function ItemEditor({
                   }
                   className={cn(
                     'rounded-full border px-3 py-1 text-xs font-bold',
-                    on ? 'border-ink bg-ink text-paper' : 'border-line',
+                    on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line',
                   )}
                 >
                   {t(`guest.menu.tags.${tag}`)}
@@ -546,7 +546,7 @@ function CategoryEditor({
           {category && (
             <Button
               variant="ghost"
-              className="text-late"
+              className="text-rose-700"
               loading={remove.isPending}
               onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
             >

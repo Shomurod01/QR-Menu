@@ -139,7 +139,7 @@ export function StaffOrderCard({
                   type="button"
                   aria-label={t('staff.cancelItem')}
                   onClick={() => setCancelTarget({ kind: 'item', itemId: i.id })}
-                  className="flex size-7 items-center justify-center rounded-lg text-late hover:bg-late-soft"
+                  className="flex size-7 items-center justify-center rounded-lg text-rose-700 hover:bg-late-soft"
                 >
                   <X className="size-4" />
                 </button>
@@ -159,7 +159,7 @@ export function StaffOrderCard({
           <Button
             size="sm"
             variant="ghost"
-            className="text-late"
+            className="text-rose-700"
             onClick={() => setCancelTarget({ kind: 'order' })}
           >
             {t('staff.actions.cancel')}

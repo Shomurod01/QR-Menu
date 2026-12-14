@@ -10,7 +10,7 @@ const TONES: Record<Tone, string> = {
   ok: 'bg-ok-soft text-emerald-800 ring-emerald-200',
   warn: 'bg-warn-soft text-amber-800 ring-amber-200',
   late: 'bg-late-soft text-rose-800 ring-rose-200',
-  dark: 'bg-ink text-paper ring-ink',
+  dark: 'bg-brand-700 text-white ring-brand-700',
 };
 
 export function Badge({

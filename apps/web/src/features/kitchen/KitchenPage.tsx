@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useNow } from '@/lib/hooks';
 import { useRealtime } from '@/lib/realtime';
+import { useRestaurant } from '@/hooks/useRestaurant';
 import { useStaffAlerts } from '../staff/alerts';
 import { useOrderStatus } from '../staff/api';
 import { ConnectionDot, LogoutButton } from '../staff/StaffChrome';
@@ -22,6 +23,7 @@ const COLUMNS: { status: OrderStatus; title: TKey; accent: string }[] = [
 /** Kitchen display (recommended in section 2): accepted → preparing → ready, oldest first. */
 export function KitchenPage() {
   const t = useT();
+  const { data: restaurant } = useRestaurant();
   const onAlert = useStaffAlerts();
   const { connected } = useRealtime({
     onAlert: (a) => (a.kind === 'NEW_ORDER' ? onAlert(a) : undefined),
@@ -33,23 +35,23 @@ export function KitchenPage() {
   });
 
   return (
-    <div className="flex h-dvh flex-col bg-mesh text-stone-100 [background-attachment:fixed]">
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-white/10 bg-black/30 px-5 backdrop-blur-xl">
-        <Logo className="text-white" />
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-bold">
+    <div className="flex h-dvh flex-col bg-slate-100 text-ink">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-line bg-surface px-5">
+        <Logo name={restaurant?.name} className="text-lg text-ink" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm font-bold text-brand-700">
           <ChefHat className="size-4" /> {t('kitchen.title')}
         </span>
         <ConnectionDot connected={connected} className="ml-2" />
         <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitcher tone="dark" />
+          <LanguageSwitcher />
           <IconButton
             label={t('kitchen.fullscreen')}
-            className="text-white hover:bg-white/10"
+            className="text-ink-2 hover:bg-paper-2"
             onClick={() => void document.documentElement.requestFullscreen?.()}
           >
             <Maximize2 className="size-5" />
           </IconButton>
-          <LogoutButton className="text-white hover:bg-white/10" />
+          <LogoutButton className="text-ink-2 hover:bg-paper-2" />
         </div>
       </header>
 
@@ -59,18 +61,18 @@ export function KitchenPage() {
           return (
             <section
               key={col.status}
-              className="flex min-h-0 flex-col rounded-[1.8rem] bg-black/35 ring-1 ring-white/10 backdrop-blur-xl"
+              className="flex min-h-0 flex-col rounded-[1.8rem] bg-paper-2 ring-1 ring-slate-300"
             >
-              <h2 className="flex items-center gap-2.5 px-5 py-4 font-display text-lg font-bold tracking-tight">
-                <span className={cn('size-3 rounded-full ring-4 ring-white/10', col.accent)} />
+              <h2 className="flex items-center gap-2.5 border-b border-line px-5 py-4 font-display text-xl font-bold tracking-tight text-ink">
+                <span className={cn('size-3 rounded-full ring-4 ring-white', col.accent)} />
                 {t(col.title)}
-                <span className="ml-auto rounded-full bg-white/10 px-2.5 py-0.5 text-xs tabular">
+                <span className="ml-auto rounded-full bg-brand-600 px-3 py-0.5 text-sm font-bold text-white tabular">
                   {list.length}
                 </span>
               </h2>
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3">
                 {list.length === 0 ? (
-                  <p className="py-10 text-center text-sm text-white/30">{t('kitchen.empty')}</p>
+                  <p className="py-10 text-center text-base font-semibold text-ink-2">{t('kitchen.empty')}</p>
                 ) : (
                   list.map((o) => <Ticket key={o.id} order={o} />)
                 )}
@@ -98,17 +100,17 @@ function Ticket({ order }: { order: OrderDto }) {
     order.delay === 'LATE'
       ? 'bg-late text-white shadow-[0_0_24px_rgb(229_40_79/0.6)]'
       : order.delay === 'WARNING'
-        ? 'bg-warn text-stone-950'
-        : 'bg-white/10 text-white';
+        ? 'bg-warn text-ink'
+        : 'bg-paper-2 text-ink';
 
   return (
     <article
       className={cn(
-        'relative overflow-hidden rounded-[1.4rem] bg-[#17151c]/95 shadow-2xl ring-1 ring-white/10',
+        'relative overflow-hidden rounded-[1.4rem] bg-surface shadow-md ring-1 ring-slate-300',
         order.delay === 'LATE' && 'ring-2 ring-late',
       )}
     >
-      <div className="h-1 bg-white/5">
+      <div className="h-1 bg-paper-2">
         <div
           className={cn(
             'h-full transition-all',
@@ -117,12 +119,12 @@ function Ticket({ order }: { order: OrderDto }) {
           style={{ width: `${Math.min(100, (elapsed / Math.max(1, order.targetMinutes)) * 100)}%` }}
         />
       </div>
-      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-white/10 font-display text-2xl leading-none font-extrabold tabular">
+      <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 font-display text-2xl leading-none font-extrabold tabular">
           {order.table?.number ?? '—'}
         </span>
-        <div className="min-w-0 text-xs leading-tight text-white/60">
-          <p className="font-bold text-white/80">#{order.number}</p>
+        <div className="min-w-0 text-xs leading-tight text-muted">
+          <p className="font-bold text-ink">#{order.number}</p>
           <p className="truncate">{order.waiter?.name ?? ''}</p>
         </div>
         <span
@@ -139,7 +141,7 @@ function Ticket({ order }: { order: OrderDto }) {
         </span>
       </div>
       {order.note && (
-        <p className="bg-warn/20 px-4 py-2 text-sm font-bold text-amber-200">“{order.note}”</p>
+        <p className="bg-warn-soft px-4 py-2 text-sm font-bold text-amber-900">“{order.note}”</p>
       )}
       <ul className="space-y-1.5 px-4 py-3">
         {order.items
@@ -151,7 +153,7 @@ function Ticket({ order }: { order: OrderDto }) {
               </span>
               <span className="font-semibold">{loc(i.name)}</span>
               {i.note && (
-                <span className="mt-0.5 block pl-9 text-sm font-bold text-brand-400">
+                <span className="mt-0.5 block pl-9 text-sm font-bold text-brand-700">
                   → {i.note}
                 </span>
               )}
@@ -164,7 +166,6 @@ function Ticket({ order }: { order: OrderDto }) {
             <Button
               block
               variant="secondary"
-              className="border-0 bg-white/10 text-white hover:bg-white/20"
               loading={status.isPending}
               onClick={() => status.mutate({ orderId: order.id, status: 'READY' })}
             >
@@ -192,7 +193,7 @@ function Ticket({ order }: { order: OrderDto }) {
           </Button>
         )}
         {order.status === 'READY' && (
-          <p className="w-full py-2 text-center text-sm font-semibold text-emerald-300">
+          <p className="w-full py-2 text-center text-sm font-semibold text-emerald-700">
             {t('kitchen.waitingPickup')}
           </p>
         )}

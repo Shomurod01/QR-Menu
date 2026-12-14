@@ -1,10 +1,10 @@
 {
-  "name": "QR Menu — Ofitsiant",
-  "short_name": "QR Menu",
+  "name": "Menyu — Ofitsiant",
+  "short_name": "Menyu",
   "start_url": "/waiter",
   "display": "standalone",
-  "background_color": "#faf7f2",
-  "theme_color": "#1c1917",
+  "background_color": "#ffffff",
+  "theme_color": "#2196f3",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

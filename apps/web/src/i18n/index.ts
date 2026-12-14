@@ -2,11 +2,10 @@ import { DEFAULT_LOCALE, LOCALES, type LocalizedText, type Locale } from '@qr-me
 import { useCallback } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { en } from './en';
 import { ru } from './ru';
 import { uz, type Dictionary } from './uz';
 
-const DICTS: Record<Locale, Dictionary> = { uz, ru, en };
+const DICTS: Record<Locale, Dictionary> = { uz, ru };
 
 type Paths<T> = {
   [K in keyof T & string]: T[K] extends string ? K : `${K}.${Paths<T[K]>}`;
@@ -29,7 +28,16 @@ export const useLocaleStore = create<{ locale: Locale; setLocale: (l: Locale) =>
         set({ locale });
       },
     }),
-    { name: 'qr-locale' },
+    {
+      name: 'qr-locale',
+      // English was removed: fall back to Uzbek for anyone who had picked it before.
+      merge: (persisted, current) => {
+        const saved = (persisted as { locale?: string } | undefined)?.locale;
+        return (LOCALES as readonly string[]).includes(saved ?? '')
+          ? { ...current, locale: saved as Locale }
+          : current;
+      },
+    },
   ),
 );
 
@@ -70,5 +78,4 @@ export function useLocalized() {
 export const LOCALE_LABELS: Record<Locale, { short: string; name: string }> = {
   uz: { short: 'UZ', name: "O'zbekcha" },
   ru: { short: 'RU', name: 'Русский' },
-  en: { short: 'EN', name: 'English' },
 };

@@ -72,7 +72,9 @@ export const router = createBrowserRouter([
   },
   { path: '/preorder', element: <PreorderPage /> },
   { path: '/preorder/:code', element: <PreorderStatusPage /> },
-  { path: '/login', element: <LoginPage /> },
+  // Staff sign-in lives on its own page; nothing on the guest side links to it.
+  { path: '/staff', element: <LoginPage /> },
+  { path: '/login', element: <Navigate to="/staff" replace /> },
   {
     path: '/waiter',
     element: <RequireRole roles={['WAITER', 'ADMIN']}>{s(<WaiterLayout />)}</RequireRole>,

@@ -167,8 +167,8 @@ export function DashboardPage() {
 const KPI_TONES = {
   brand: 'bg-brand-50 text-brand-600',
   lapis: 'bg-lapis-50 text-lapis-600',
-  ok: 'bg-ok-soft text-ok',
-  late: 'bg-late-soft text-late',
+  ok: 'bg-ok-soft text-emerald-700',
+  late: 'bg-late-soft text-rose-700',
 } as const;
 
 function Kpi({
@@ -222,7 +222,7 @@ function Kpi({
         <p
           className={cn(
             'mt-2 text-xs font-medium',
-            hero ? 'text-white/60' : alert ? 'font-semibold text-late' : 'text-muted',
+            hero ? 'text-white/60' : alert ? 'font-semibold text-rose-700' : 'text-muted',
           )}
         >
           {hint}
@@ -289,8 +289,8 @@ function AlertFeed() {
                     'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
                     a.kind === 'DELAY'
                       ? a.level === 'LATE'
-                        ? 'bg-late-soft text-late'
-                        : 'bg-warn-soft text-warn'
+                        ? 'bg-late-soft text-rose-700'
+                        : 'bg-warn-soft text-amber-700'
                       : a.kind === 'CALL'
                         ? 'bg-brand-50 text-brand-600'
                         : 'bg-paper-2 text-ink-2',

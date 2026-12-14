@@ -26,6 +26,6 @@ export function useLogout() {
   return async () => {
     await api.post('/auth/logout').catch(() => undefined);
     qc.clear();
-    window.location.href = '/login';
+    window.location.href = '/staff';
   };
 }

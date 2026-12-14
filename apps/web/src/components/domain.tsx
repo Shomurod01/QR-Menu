@@ -65,12 +65,12 @@ export function DelayBadge({ level, minutes }: { level: DelayLevel; minutes?: nu
 
 /** Soft colour washes behind dish art; they read well on both the light and night themes. */
 const TINTS = [
-  ['255 138 31', '255 61 110'],
-  ['255 196 0', '255 106 26'],
-  ['16 163 110', '170 220 60'],
-  ['255 106 26', '224 40 80'],
-  ['68 103 240', '160 90 255'],
-  ['255 170 60', '240 220 120'],
+  ['33 150 243', '144 202 249'],
+  ['100 181 246', '187 222 251'],
+  ['66 165 245', '129 212 250'],
+  ['30 136 229', '179 229 252'],
+  ['79 195 247', '144 202 249'],
+  ['41 182 246', '187 222 251'],
 ];
 
 /** Dish photo, or a 3D illustration on a soft colour wash when no photo is uploaded. */
@@ -175,7 +175,7 @@ export function LanguageSwitcher({
             'rounded-full px-2 py-0.5 text-xs font-bold transition',
             locale === l
               ? tone === 'light'
-                ? 'bg-ink text-paper'
+                ? 'bg-brand-600 text-white'
                 : 'bg-surface text-ink'
               : tone === 'light'
                 ? 'text-muted hover:text-ink'
@@ -261,30 +261,73 @@ export function OrderProgress({ order }: { order: OrderDto }) {
   );
 }
 
+/** Brand mark: an original choynak (teapot) and piyola (tea bowl) on the light-blue tile. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={cn('size-8 shrink-0', className)} aria-hidden>
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#42a5f5" />
+          <stop offset="1" stopColor="#1565c0" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill="url(#logo-grad)" />
+      <g>
+        <path
+          d="M15 37 Q9 34 7.5 27"
+          stroke="#fff"
+          strokeWidth="3.6"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d="M44 30.5 q7.5 0.5 7 7 q-0.5 5 -7.5 5.5"
+          stroke="#fff"
+          strokeWidth="3.2"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d="M13 41c0-9 7-15.5 16.5-15.5S46 32 46 41c0 3-2.2 5-5 5H18c-2.8 0-5-2-5-5z"
+          fill="#fff"
+        />
+        <path d="M21.5 26c0-3.2 3.6-5.2 8-5.2s8 2 8 5.2z" fill="#fff" />
+        <circle cx="29.5" cy="18.3" r="2.4" fill="#fff" />
+        <path
+          d="M17 37.5h25"
+          stroke="#1976d2"
+          strokeWidth="1.8"
+          strokeDasharray="0.1 3.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M41.5 47.5h16c0 4.8-3.6 8.5-8 8.5s-8-3.7-8-8.5z"
+          fill="#bbdefb"
+          stroke="#fff"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M45 51.3h9"
+          stroke="#1976d2"
+          strokeWidth="1.6"
+          strokeDasharray="0.1 2.6"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}
+
 export function Logo({ className, name }: { className?: string; name?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2 font-bold tracking-tight', className)}>
-      <svg viewBox="0 0 64 64" className="size-8" aria-hidden>
-        <defs>
-          <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ff8a1f" />
-            <stop offset="0.5" stopColor="#ff5a1f" />
-            <stop offset="1" stopColor="#ff3d6e" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="18" fill="url(#logo-grad)" />
-        <g fill="#fff">
-          <rect x="15" y="15" width="14" height="14" rx="4" />
-          <rect x="35" y="15" width="14" height="14" rx="4" />
-          <rect x="15" y="35" width="14" height="14" rx="4" />
-        </g>
-        <circle cx="42" cy="42" r="7" fill="#fff" fillOpacity="0.75" />
-      </svg>
-      {name ?? 'QR Menu'}
+      <LogoMark />
+      {name}
     </span>
   );
 }
 
-export function textOf(text: LocalizedText, locale: 'uz' | 'ru' | 'en') {
+export function textOf(text: LocalizedText, locale: 'uz' | 'ru') {
   return text[locale] || text.uz;
 }

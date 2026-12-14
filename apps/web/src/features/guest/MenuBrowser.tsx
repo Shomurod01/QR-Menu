@@ -199,7 +199,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
               aria-pressed={filter === value}
               className={cn(
                 'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
-                filter === value ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
+                filter === value ? 'bg-brand-600 text-white' : 'text-muted hover:text-ink',
               )}
             >
               <Icon className="size-3.5" aria-hidden />
@@ -314,7 +314,7 @@ function AddButton({ item, quantity, onQuickAdd, className }: CardProps & { clas
       aria-label={t('guest.menu.addOne', { name: loc(item.name) })}
       className={cn(
         'relative z-10 flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-extrabold text-white transition active:scale-90',
-        quantity > 0 ? 'bg-brand-grad shadow-glow animate-pop' : 'bg-ink text-paper',
+        quantity > 0 ? 'bg-brand-grad shadow-glow animate-pop' : 'bg-brand-600 text-white',
         className,
       )}
     >
@@ -334,7 +334,7 @@ function TagRow({ item }: { item: MenuItemDto }) {
           title={t('guest.menu.tags.spicy')}
           className="flex size-6 items-center justify-center rounded-full bg-late-soft"
         >
-          <Flame className="size-3.5 text-late" aria-label={t('guest.menu.tags.spicy')} />
+          <Flame className="size-3.5 text-rose-700" aria-label={t('guest.menu.tags.spicy')} />
         </span>
       )}
       {veg && (
@@ -342,7 +342,7 @@ function TagRow({ item }: { item: MenuItemDto }) {
           title={t('guest.menu.tags.vegetarian')}
           className="flex size-6 items-center justify-center rounded-full bg-ok-soft"
         >
-          <Leaf className="size-3.5 text-ok" aria-label={t('guest.menu.tags.vegetarian')} />
+          <Leaf className="size-3.5 text-emerald-700" aria-label={t('guest.menu.tags.vegetarian')} />
         </span>
       )}
     </div>
@@ -382,8 +382,8 @@ function DishCard(props: CardProps) {
         />
         <div className="absolute top-2 left-2 flex gap-1">
           {item.tags.includes('bestseller') && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
-              <Star className="size-2.5 fill-brand-400 text-brand-400" aria-hidden />
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">
+              <Star className="size-2.5 fill-white text-white" aria-hidden />
               {t('guest.menu.tags.bestseller')}
             </span>
           )}
@@ -394,7 +394,7 @@ function DishCard(props: CardProps) {
         </span>
         {soldOut && (
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="rounded-full bg-ink/85 px-3 py-1 text-xs font-bold text-white">
+            <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">
               {t('guest.menu.soldOut')}
             </span>
           </span>
@@ -443,7 +443,7 @@ function FeaturedCard(props: CardProps) {
       <p className="mt-0.5 line-clamp-1 text-xs text-white/65">{loc(item.description)}</p>
       <div className="mt-3 flex items-center justify-between">
         <p className="text-lg font-extrabold tabular">{money(item.price)}</p>
-        <AddButton {...props} className="!bg-white !text-[#121115]" />
+        <AddButton {...props} className="!bg-white !bg-none !text-brand-700" />
       </div>
     </div>
   );

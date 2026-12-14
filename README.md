@@ -38,7 +38,7 @@ pnpm db:seed                                  # demo restaurant, menu, 14 days o
 pnpm dev                                      # API on :4000, web on :5173
 ```
 
-Open http://localhost:5173. The seed prints a QR link for every table (e.g. `http://localhost:5173/t/AB12CD34EF`).
+Open http://localhost:5173. Staff sign in at http://localhost:5173/staff (guests never see a link to it). The seed prints a QR link for every table (e.g. `http://localhost:5173/t/AB12CD34EF`).
 
 | Role    | Login                   | Password     |
 | ------- | ----------------------- | ------------ |

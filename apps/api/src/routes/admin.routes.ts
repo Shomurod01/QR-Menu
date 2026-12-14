@@ -343,7 +343,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
 
   app.get('/analytics/trend', async (req) => {
     const { days } = parse(
-      z.object({ days: z.coerce.number().int().min(7).max(90).default(14) }),
+      z.object({ days: z.coerce.number().int().min(7).max(400).default(14) }),
       req.query,
     );
     return revenueTrend(days);

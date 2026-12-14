@@ -6,7 +6,8 @@
 export const ROLES = ['ADMIN', 'WAITER', 'KITCHEN'] as const;
 export type Role = (typeof ROLES)[number];
 
-export const LOCALES = ['uz', 'ru', 'en'] as const;
+// The app is offered in Uzbek and Russian only. Stored texts keep an optional `en` field for older data.
+export const LOCALES = ['uz', 'ru'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'uz';
 

@@ -8,14 +8,12 @@ import { useT } from '@/i18n';
 import { ApiError } from '@/lib/api';
 import { guestApi } from './api';
 import { useGuestStore, useTableCart } from './store';
-import { useNightTheme } from '@/lib/hooks';
 
 /**
  * Landing point of the printed QR code (/t/:code). Joins (or opens) the table session —
  * the guest never types a table number — then forwards to the menu.
  */
 export function TableEntryPage() {
-  useNightTheme();
   const { code = '' } = useParams();
   const t = useT();
   const navigate = useNavigate();
@@ -82,7 +80,7 @@ export function TableEntryPage() {
         )}
         {(state === 'invalid' || state === 'error') && (
           <>
-            <div className="flex size-16 items-center justify-center rounded-3xl bg-late-soft text-late">
+            <div className="flex size-16 items-center justify-center rounded-3xl bg-late-soft text-rose-700">
               <QrCode className="size-8" />
             </div>
             <h1 className="mt-5 font-display text-2xl font-bold tracking-tight">

@@ -107,7 +107,7 @@ export function WaiterLayout() {
               className={({ isActive }) =>
                 cn(
                   'relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all',
-                  isActive ? 'bg-ink text-paper shadow-lg' : 'text-muted hover:text-ink',
+                  isActive ? 'bg-brand-600 text-white shadow-lg' : 'text-muted hover:text-ink',
                 )
               }
             >

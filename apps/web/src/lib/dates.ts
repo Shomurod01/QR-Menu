@@ -29,7 +29,7 @@ const UZ_WEEKDAYS = [
   'juma',
   'shanba',
 ];
-const INTL_LOCALE: Record<Exclude<Locale, 'uz'>, string> = { ru: 'ru-RU', en: 'en-GB' };
+const INTL_LOCALE: Record<Exclude<Locale, 'uz'>, string> = { ru: 'ru-RU' };
 
 export type DateStyle = 'long' | 'weekday' | 'short';
 

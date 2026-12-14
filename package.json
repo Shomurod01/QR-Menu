@@ -16,6 +16,7 @@
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @qr-menu/api db:migrate",
     "db:seed": "pnpm --filter @qr-menu/api db:seed",
+    "db:clear-activity": "pnpm --filter @qr-menu/api db:clear-activity",
     "db:reset": "pnpm --filter @qr-menu/api db:reset",
     "start": "pnpm --filter @qr-menu/api start"
   },

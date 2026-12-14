@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
         <p className="font-bold">Something went wrong · Xatolik yuz berdi</p>
         <button
           type="button"
-          className="rounded-xl bg-ink px-4 py-2 font-semibold text-white"
+          className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white"
           onClick={() => window.location.reload()}
         >
           Reload

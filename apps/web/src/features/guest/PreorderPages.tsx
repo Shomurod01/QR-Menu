@@ -19,7 +19,6 @@ import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
 import { useGuestStore, usePreorderCart } from './store';
 import { formatTime, useFormatDate } from '@/lib/dates';
-import { useNightTheme } from '@/lib/hooks';
 
 function defaultArrival(): string {
   const d = new Date(Date.now() + 60 * 60_000);
@@ -30,7 +29,6 @@ function defaultArrival(): string {
 
 /** Section 5.4: browse the menu and order before arriving. */
 export function PreorderPage() {
-  useNightTheme();
   const t = useT();
   const { data: restaurant } = useRestaurant();
   const [cartOpen, setCartOpen] = useState(false);
@@ -53,7 +51,7 @@ export function PreorderPage() {
             className="absolute -top-10 -right-10 size-40 rounded-full bg-brand-500/30 blur-2xl"
             aria-hidden
           />
-          <Badge tone="brand" className="bg-white/10 text-brand-200 ring-white/10">
+          <Badge tone="brand" className="bg-white text-brand-700 ring-white">
             <CalendarClock className="size-3" />
             {t('preorder.badge')}
           </Badge>
@@ -256,7 +254,6 @@ const PREORDER_TONE: Record<PreOrderDto['status'], Tone> = {
 };
 
 export function PreorderStatusPage() {
-  useNightTheme();
   const { code = '' } = useParams();
   const fmtDate = useFormatDate();
   const t = useT();
@@ -296,7 +293,7 @@ export function PreorderStatusPage() {
       </div>
 
       <div className="mt-8 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-ok">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-emerald-700">
           <CheckCircle2 className="size-8" />
         </div>
         <h1 className="mt-4 font-display text-[28px] font-bold tracking-tight">

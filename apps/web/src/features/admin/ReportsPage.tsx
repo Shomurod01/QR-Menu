@@ -20,9 +20,9 @@ import { cn } from '@/lib/cn';
 import { PageHeader } from './AdminLayout';
 import { useDailySummary, useItemRanking, useTrend } from './api';
 
-const BRAND = '#ff6a1a';
-const LAPIS = '#4467f0';
-const GRID = '#ebe8e2';
+const BRAND = '#2196f3';
+const LAPIS = '#1565c0';
+const GRID = '#e3ecf6';
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
 const compact = (n: number) =>
   n >= 1_000_000
@@ -37,7 +37,6 @@ export function ReportsPage() {
   const money = useMoney();
   const [date, setDate] = useState(today());
   const { data: d, isLoading } = useDailySummary(date);
-  const { data: trend } = useTrend(14);
 
   return (
     <>
@@ -96,8 +95,8 @@ export function ReportsPage() {
                   <BarChart data={d.hourly.filter((h) => h.hour >= 8)} margin={{ left: 0, top: 8 }}>
                     <defs>
                       <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#ff3d6e" />
-                        <stop offset="100%" stopColor="#ff8a1f" />
+                        <stop offset="0%" stopColor="#1565c0" />
+                        <stop offset="100%" stopColor="#64b5f6" />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} stroke={GRID} />
@@ -237,49 +236,7 @@ export function ReportsPage() {
         </>
       )}
 
-      {trend && (
-        <Card className="mt-6">
-          <CardHeader title={t('admin.reports.trend')} subtitle={t('admin.reports.trendHint')} />
-          <div className="h-64 p-3 pr-5">
-            <ResponsiveContainer>
-              <AreaChart data={trend.days} margin={{ left: 0, top: 8 }}>
-                <defs>
-                  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={BRAND} stopOpacity={0.35} />
-                    <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} stroke={GRID} />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(v: string) => v.slice(5).replace('-', '.')}
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={12}
-                />
-                <YAxis
-                  tickFormatter={compact}
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={12}
-                  width={44}
-                />
-                <Tooltip
-                  formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
-                  contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke={BRAND}
-                  strokeWidth={2.5}
-                  fill="url(#rev)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      )}
+      <RevenueTrend />
 
       <Rankings date={date} />
     </>
@@ -437,5 +394,162 @@ function RankList({
         </li>
       ))}
     </ol>
+  );
+}
+
+type Granularity = 'day' | 'week' | 'month';
+/** How much history each view loads and how many buckets it shows. */
+const RANGE: Record<Granularity, { days: number }> = {
+  day: { days: 14 },
+  week: { days: 84 },
+  month: { days: 366 },
+};
+
+const ymd = (d: Date) => d.toLocaleDateString('sv');
+function bucketKey(date: string, g: Granularity): string {
+  if (g === 'day') return date;
+  const d = new Date(`${date}T00:00:00`);
+  if (g === 'month') return date.slice(0, 7);
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return ymd(monday);
+}
+
+/** Revenue over time with a daily / weekly / monthly switch and totals for the shown period. */
+function RevenueTrend() {
+  const t = useT();
+  const money = useMoney();
+  const [g, setG] = useState<Granularity>('day');
+  const { data: trend } = useTrend(RANGE[g].days);
+
+  const rows = (() => {
+    if (!trend) return [];
+    const map = new Map<string, { key: string; revenue: number; orders: number }>();
+    for (const d of trend.days) {
+      const key = bucketKey(d.date, g);
+      const row = map.get(key) ?? { key, revenue: 0, orders: 0 };
+      row.revenue += d.revenue;
+      row.orders += d.orders;
+      map.set(key, row);
+    }
+    const list = [...map.values()];
+    return g === 'month' ? list.slice(-12) : g === 'week' ? list.slice(-12) : list;
+  })();
+
+  const label = (key: string) => {
+    if (g === 'month') {
+      const [y, m] = key.split('-');
+      return `${m}.${y!.slice(2)}`;
+    }
+    return key.slice(5).replace('-', '.');
+  };
+  const total = rows.reduce((sum, r) => sum + r.revenue, 0);
+  const orders = rows.reduce((sum, r) => sum + r.orders, 0);
+  const current = rows.at(-1)?.revenue ?? 0;
+  const average = rows.length ? Math.round(total / rows.length) : 0;
+
+  const titles: Record<Granularity, { title: string; hint: string; current: string }> = {
+    day: {
+      title: t('admin.reports.trendDay'),
+      hint: t('admin.reports.trendDayHint'),
+      current: t('admin.reports.currentDay'),
+    },
+    week: {
+      title: t('admin.reports.trendWeek'),
+      hint: t('admin.reports.trendWeekHint'),
+      current: t('admin.reports.currentWeek'),
+    },
+    month: {
+      title: t('admin.reports.trendMonth'),
+      hint: t('admin.reports.trendMonthHint'),
+      current: t('admin.reports.currentMonth'),
+    },
+  };
+
+  return (
+    <Card className="mt-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
+        <div>
+          <h2 className="font-display text-lg font-bold tracking-tight text-ink">
+            {titles[g].title}
+          </h2>
+          <p className="text-sm text-ink-2">{titles[g].hint}</p>
+        </div>
+        <Segmented
+          value={g}
+          onChange={setG}
+          options={[
+            { value: 'day', label: t('admin.reports.daily') },
+            { value: 'week', label: t('admin.reports.weekly') },
+            { value: 'month', label: t('admin.reports.monthly') },
+          ]}
+        />
+      </div>
+      <div className="grid gap-3 px-5 pt-4 sm:grid-cols-4">
+        <TrendStat label={titles[g].current} value={money(current)} strong />
+        <TrendStat label={t('admin.reports.periodTotal')} value={money(total)} />
+        <TrendStat label={t('admin.reports.periodAverage')} value={money(average)} />
+        <TrendStat label={t('admin.reports.periodOrders')} value={formatAmount(orders)} />
+      </div>
+      <div className="h-64 p-3 pr-5">
+        {trend ? (
+          <ResponsiveContainer>
+            <AreaChart data={rows} margin={{ left: 0, top: 8 }}>
+              <defs>
+                <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={BRAND} stopOpacity={0.35} />
+                  <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke={GRID} />
+              <XAxis
+                dataKey="key"
+                tickFormatter={label}
+                tickLine={false}
+                axisLine={false}
+                fontSize={12}
+              />
+              <YAxis
+                tickFormatter={compact}
+                tickLine={false}
+                axisLine={false}
+                fontSize={12}
+                width={44}
+              />
+              <Tooltip
+                labelFormatter={(v) => label(String(v))}
+                formatter={(v) => [money(Number(v)), t('admin.reports.revenue')]}
+                contentStyle={{ borderRadius: 12, border: `1px solid ${GRID}` }}
+              />
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                stroke={BRAND}
+                strokeWidth={2.5}
+                fill="url(#rev)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        ) : (
+          <Skeleton className="h-full w-full" />
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function TrendStat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div
+      className={cn(
+        'rounded-2xl px-4 py-3 ring-1',
+        strong ? 'bg-brand-600 text-white ring-brand-600' : 'bg-paper-2 text-ink ring-line',
+      )}
+    >
+      <p className={cn('text-xs font-semibold', strong ? 'text-white/90' : 'text-ink-2')}>
+        {label}
+      </p>
+      <p className="mt-0.5 font-display text-xl font-bold tabular">{value}</p>
+    </div>
   );
 }

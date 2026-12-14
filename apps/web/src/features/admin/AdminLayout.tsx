@@ -14,7 +14,7 @@ import {
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useEffect } from 'react';
-import { LanguageSwitcher, Logo } from '@/components/domain';
+import { LanguageSwitcher, Logo, LogoMark } from '@/components/domain';
 import { IconButton } from '@/components/ui/Button';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
@@ -64,12 +64,12 @@ export function AdminLayout() {
             cn(
               'group flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-semibold transition-all',
               isActive
-                ? 'bg-white/12 text-white ring-1 ring-white/15 backdrop-blur [&_.nav-ico]:bg-brand-grad [&_.nav-ico]:shadow-glow'
-                : 'text-white/60 hover:bg-white/5 hover:text-white',
+                ? 'bg-white text-brand-700 shadow-sm [&_.nav-ico]:bg-brand-600 [&_.nav-ico]:text-white'
+                : 'text-white hover:bg-white/15',
             )
           }
         >
-          <span className="nav-ico flex size-8 items-center justify-center rounded-xl bg-white/5 transition">
+          <span className="nav-ico flex size-8 items-center justify-center rounded-xl bg-white/15 transition">
             <Icon className="size-[17px]" />
           </span>
           {t(label)}
@@ -79,9 +79,9 @@ export function AdminLayout() {
         href="/kitchen"
         target="_blank"
         rel="noreferrer"
-        className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 px-2.5 py-2 text-sm font-semibold text-white/70 hover:bg-white/5 hover:text-white"
+        className="mt-3 flex items-center gap-3 rounded-2xl border border-white/30 px-2.5 py-2 text-sm font-semibold text-white hover:bg-white/15"
       >
-        <span className="flex size-8 items-center justify-center rounded-xl bg-white/5">
+        <span className="flex size-8 items-center justify-center rounded-xl bg-white/15">
           <ChefHat className="size-[17px]" />
         </span>
         {t('admin.nav.kitchen')}
@@ -92,14 +92,14 @@ export function AdminLayout() {
   const sidebarFooter = (
     <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-grad text-sm font-bold shadow-glow">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand-700">
           {me?.name.slice(0, 1)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{me?.name}</p>
-          <ConnectionDot connected={connected} />
+          <ConnectionDot connected={connected} className="!text-white/90" />
         </div>
-        <LogoutButton className="text-white/70 hover:bg-white/10" />
+        <LogoutButton className="text-white hover:bg-white/15" />
       </div>
       <LanguageSwitcher tone="dark" />
     </div>
@@ -107,7 +107,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-paper lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-mesh p-4 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-11 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
         {nav}
         {sidebarFooter}
@@ -125,7 +125,7 @@ export function AdminLayout() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-mesh p-4 text-white animate-fade-in">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-4 pb-11 text-white animate-fade-in">
             <div className="mb-6 flex items-center justify-between">
               <Logo name={restaurant?.name} className="text-white" />
               <IconButton
@@ -172,14 +172,11 @@ export function PageHeader({
 function BrandMark({ name }: { name?: string }) {
   return (
     <div className="mb-7 flex items-center gap-3 px-1">
-      <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold shadow-glow">
-        {name?.[0] ?? 'Q'}
-      </span>
+      <LogoMark className="size-11 rounded-[0.9rem] ring-2 ring-white/80" />
       <div className="min-w-0">
         <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
           {name}
         </p>
-        <p className="text-[11px] font-semibold tracking-wide text-white/50 uppercase">QR Menu</p>
       </div>
     </div>
   );

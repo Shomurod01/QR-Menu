@@ -149,7 +149,7 @@ export function OrdersPage() {
                           <span
                             className={cn(
                               'mr-2 font-semibold',
-                              kitchen > o.targetMinutes ? 'text-late' : 'text-muted',
+                              kitchen > o.targetMinutes ? 'text-rose-700' : 'text-muted',
                             )}
                           >
                             {t('admin.orders.kitchenMin', { n: kitchen })}
@@ -159,7 +159,7 @@ export function OrdersPage() {
                           <span
                             className={cn(
                               'font-semibold',
-                              delivery > 5 ? 'text-warn' : 'text-muted',
+                              delivery > 5 ? 'text-amber-700' : 'text-muted',
                             )}
                           >
                             {t('admin.orders.deliveryMin', { n: delivery })}
@@ -326,7 +326,7 @@ export function PreordersPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-late"
+                          className="text-rose-700"
                           onClick={() => update.mutate({ id: p.id, status: 'CANCELLED' })}
                         >
                           {t('common.cancel')}

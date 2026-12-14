@@ -79,7 +79,7 @@ export function TablesPage() {
       />
 
       {selected.size > 0 && (
-        <Card className="sticky top-16 z-20 mb-4 flex flex-wrap items-center gap-3 bg-ink p-3 text-white lg:top-4">
+        <Card className="sticky top-16 z-20 mb-4 flex flex-wrap items-center gap-3 bg-brand-700 p-3 text-white lg:top-4">
           <span className="px-2 text-sm font-bold">
             {t('admin.tables.selected', { n: selected.size })}
           </span>
@@ -241,7 +241,7 @@ function ZoneDelete({ zone, disabled }: { zone: ZoneDto; disabled: boolean }) {
   if (disabled) return null;
   return (
     <IconButton label={t('common.delete')} onClick={() => del.mutate(undefined)}>
-      <Trash2 className="size-4 text-late" />
+      <Trash2 className="size-4 text-rose-700" />
     </IconButton>
   );
 }
@@ -324,7 +324,7 @@ function TableEditor({
           {table && (
             <Button
               variant="ghost"
-              className="text-late"
+              className="text-rose-700"
               loading={remove.isPending}
               onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
             >
@@ -452,7 +452,7 @@ function QrSheet({ table, onClose }: { table: FloorTableDto; onClose: () => void
           <Button
             size="sm"
             variant="ghost"
-            className="text-late"
+            className="text-rose-700"
             icon={<RefreshCw className="size-4" />}
             loading={regenerate.isPending}
             onClick={() =>

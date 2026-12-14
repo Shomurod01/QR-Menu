@@ -1,4 +1,4 @@
-/** Uzbek (Latin) — the source dictionary. Russian and English must have the same shape. */
+/** Uzbek (Latin) — the source dictionary. Russian must have the same shape. */
 export const uz = {
   common: {
     back: 'Orqaga',
@@ -95,34 +95,19 @@ export const uz = {
     FILE_TOO_LARGE: 'Rasm 5 MB dan katta.',
   },
   landing: {
-    kicker: 'QR-kod orqali buyurtma tizimi',
+    kicker: 'QR-kod orqali buyurtma',
     title: 'Skanerlang. Tanlang. Buyurtma bering.',
     subtitle:
-      'Mijoz ilova yuklamasdan menyuni ochadi, buyurtma bir lahzada oshxona, ofitsiant va adminga tushadi. Admin esa butun zalni real vaqtda kuzatadi.',
+      'Ilova yuklab olish shart emas: stoldagi QR-kodni skanerlang, menyudan tanlang va buyurtmangiz holatini telefoningizda kuzating.',
     preorder: 'Oldindan buyurtma',
-    staffLogin: 'Xodimlar uchun kirish',
-    roles: {
-      guest: 'Mijoz',
-      guestText: 'QR-kodni skanerlaydi, menyuni koʻradi, buyurtma beradi va holatini kuzatadi.',
-      waiter: 'Ofitsiant',
-      waiterText:
-        'Oʻz stollarini koʻradi, buyurtmani tasdiqlaydi, yetkazadi va hisobni taqsimlaydi.',
-      kitchen: 'Oshxona',
-      kitchenText: 'Buyurtmalarni ekranda koʻradi: qabul qilindi → tayyorlanmoqda → tayyor.',
-      admin: 'Admin',
-      adminText:
-        'Stollar xaritasi, kechikishlar, savdo hisobotlari, menyu va xodimlarni boshqaradi.',
-    },
     howTitle: 'Qanday ishlaydi',
     steps: {
-      s1: 'Mijoz stoldagi QR-kodni skanerlaydi',
-      s2: 'Menyu ochiladi, stol raqami avtomatik aniqlanadi',
-      s3: 'Mijoz taomlarni savatga qoʻshadi',
-      s4: 'Mijoz buyurtmani tasdiqlaydi',
-      s5: 'Buyurtma oshxona, ofitsiant va adminga tushadi',
-      s6: 'Oshxona taomni tayyorlaydi',
-      s7: 'Ofitsiant taomni stolga yetkazadi',
-      s8: 'Hisob taqsimlanadi va toʻlanadi',
+      s1: 'Stoldagi QR-kodni telefoningiz kamerasi bilan skanerlang',
+      s2: 'Menyu ochiladi, stol raqamingiz avtomatik aniqlanadi',
+      s3: 'Yoqqan taomlarni savatga qoʻshing',
+      s4: 'Buyurtmani tasdiqlang',
+      s5: 'Buyurtma holatini telefoningizda kuzating',
+      s6: 'Kerak boʻlsa, bir tugma bilan ofitsiantni chaqiring yoki hisobni soʻrang',
     },
   },
   login: {
@@ -131,7 +116,6 @@ export const uz = {
     username: 'Login',
     password: 'Parol',
     submit: 'Kirish',
-    demo: 'Demo hisoblar',
     sideTitle: 'Butun restoran — bitta oqimda.',
     sideText: 'Buyurtma olish, oshxona, yetkazish va hisob-kitob real vaqtda bogʻlangan.',
   },
@@ -427,6 +411,21 @@ export const uz = {
       noData: 'Maʼlumot yoʻq',
       trend: 'Soʻnggi 14 kun',
       trendHint: 'Kunlik tushum',
+      trendDay: 'Kunlik tushum',
+      trendDayHint: 'Soʻnggi 14 kun, har bir kun alohida',
+      trendWeek: 'Haftalik tushum',
+      trendWeekHint: 'Soʻnggi 12 hafta (dushanbadan yakshanbagacha)',
+      trendMonth: 'Oylik tushum',
+      trendMonthHint: 'Soʻnggi 12 oy',
+      currentDay: 'Bugun',
+      currentWeek: 'Shu hafta',
+      currentMonth: 'Shu oy',
+      periodTotal: 'Davr boʻyicha jami',
+      periodAverage: 'Oʻrtacha',
+      periodOrders: 'Buyurtmalar',
+      daily: 'Kunlik',
+      weekly: 'Haftalik',
+      monthly: 'Oylik',
       top: 'Top-10 taomlar',
       bottom: 'Kam sotilayotganlar',
       bottomHint: 'Menyudan chiqarish yoki aksiya haqida oʻylang',

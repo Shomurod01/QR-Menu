@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-xl border border-line bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
+  'w-full rounded-xl border border-slate-300 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
 
 export function Field({
   label,
@@ -34,7 +34,7 @@ export function Field({
       )}
       {children(id)}
       {error ? (
-        <p className="text-xs font-medium text-late">{error}</p>
+        <p className="text-xs font-medium text-rose-700">{error}</p>
       ) : (
         hint && <p className="text-xs text-muted">{hint}</p>
       )}

@@ -17,7 +17,7 @@ export function ConnectionDot({
     <span
       className={cn(
         'inline-flex items-center gap-1.5 text-xs font-semibold',
-        connected ? 'text-ok' : 'text-late',
+        connected ? 'text-emerald-700' : 'text-rose-700',
         className,
       )}
       role="status"

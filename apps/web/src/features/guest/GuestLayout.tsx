@@ -2,7 +2,7 @@ import { BellRing, CheckCircle2, ReceiptText, UtensilsCrossed } from 'lucide-rea
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useOutletContext } from 'react-router';
 import { toast } from 'sonner';
-import { artUrl, LanguageSwitcher } from '@/components/domain';
+import { artUrl, LanguageSwitcher, LogoMark } from '@/components/domain';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, PageLoader } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
@@ -13,7 +13,6 @@ import { useErrorMessage } from '@/lib/errors';
 import { useRealtime } from '@/lib/realtime';
 import { guestApi, useGuestSession } from './api';
 import { useGuestStore } from './store';
-import { useNightTheme } from '@/lib/hooks';
 
 export interface GuestOutletContext {
   openService: () => void;
@@ -23,7 +22,6 @@ export const useGuestOutlet = () => useOutletContext<GuestOutletContext>();
 
 /** Shell for a guest seated at a table: header with table info, content, bottom navigation. */
 export function GuestLayout() {
-  useNightTheme();
   const t = useT();
   const token = useGuestStore((s) => s.sessionToken);
   const { data: restaurant } = useRestaurant();
@@ -60,9 +58,7 @@ export function GuestLayout() {
       <div className="mx-auto min-h-dvh max-w-xl pb-28">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/50 px-4 glass">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold text-white shadow-glow">
-              {restaurant?.name?.[0] ?? 'Q'}
-            </span>
+            <LogoMark className="size-10 shadow-glow rounded-[0.8rem]" />
             <div className="min-w-0">
               <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
                 {restaurant?.name}
@@ -79,7 +75,7 @@ export function GuestLayout() {
               </p>
             </div>
           </div>
-          <LanguageSwitcher tone="dark" />
+          <LanguageSwitcher />
         </header>
 
         <Outlet
@@ -91,7 +87,7 @@ export function GuestLayout() {
         className="fixed inset-x-0 bottom-0 z-40 px-4 safe-bottom"
         aria-label={t('guest.nav.label')}
       >
-        <div className="mx-auto grid max-w-sm grid-cols-3 gap-1 rounded-[1.6rem] border border-white/10 p-1.5 shadow-float glass">
+        <div className="mx-auto grid max-w-sm grid-cols-3 gap-1 rounded-[1.6rem] border border-line p-1.5 shadow-float glass">
           <TabLink
             to="/menu"
             icon={<UtensilsCrossed className="size-5" />}
@@ -231,7 +227,7 @@ function ServiceSheet({
               <span className="block font-bold">{o.title}</span>
               <span className="block text-sm text-muted">
                 {o.pending ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-ok">
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                     <CheckCircle2 className="size-3.5" />
                     {t('guest.service.onTheWay')}
                   </span>

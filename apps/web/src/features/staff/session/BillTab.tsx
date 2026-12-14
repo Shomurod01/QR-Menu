@@ -421,7 +421,7 @@ function CloseBillSheet({
       <p
         className={cn(
           'mt-4 text-center text-sm',
-          paid < session.total ? 'text-late' : 'text-muted',
+          paid < session.total ? 'text-rose-700' : 'text-muted',
         )}
       >
         {t('staff.bill.paidOf', { paid: money(paid), total: money(session.total) })}
@@ -463,7 +463,7 @@ function MethodPicker({
           aria-pressed={value === m}
           className={cn(
             'flex flex-col items-center gap-1 rounded-2xl border-2 py-3 text-sm font-bold transition',
-            value === m ? 'border-ink bg-ink text-paper' : 'border-line',
+            value === m ? 'border-brand-600 bg-brand-600 text-white' : 'border-line',
           )}
         >
           <span className="text-2xl">{icons[m]}</span>
