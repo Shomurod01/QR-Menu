@@ -54,25 +54,10 @@ export function GuestMenuPage() {
   return (
     <>
       <section className="px-4 pt-4">
-        <div className="relative overflow-hidden rounded-[1.8rem] bg-mesh p-5 text-white shadow-float">
-          <img
-            src="/art/1f35b.webp"
-            alt=""
-            className="pointer-events-none absolute -right-6 -bottom-8 size-40 rotate-[-12deg] opacity-95 drop-shadow-[0_18px_24px_rgb(0_0_0/0.45)]"
-          />
-          <p className="text-sm font-semibold text-white/70">{t('guest.hero.welcome')}</p>
-          <h1 className="mt-1 max-w-[70%] font-display text-[28px] leading-[1.05] font-extrabold tracking-tight">
-            {t('guest.hero.title')}
-          </h1>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur">
-              {t('guest.header.table', { n: session?.table.number ?? '' })}
-            </span>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur">
-              {t('guest.hero.fast')}
-            </span>
-          </div>
-        </div>
+        <p className="text-sm font-semibold text-muted">{t('guest.hero.welcome')}</p>
+        <h1 className="font-display text-[22px] leading-tight font-extrabold tracking-tight">
+          {t('guest.hero.title')}
+        </h1>
       </section>
       <MenuBrowser cart={useTableCart} stickyTop={64} />
       <CartBar
