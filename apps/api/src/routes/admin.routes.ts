@@ -204,6 +204,17 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     prisma.table.update({ where: { id: req.params.id }, data: { code: shortCode(10) } }),
   );
 
+  /** Admin calls the table's waiter (every waiter when nobody is assigned): rings their phone. */
+  app.post<IdParams>('/tables/:id/summon', async (req, reply) => {
+    const table = await prisma.table.findUnique({ where: { id: req.params.id } });
+    if (!table) throw notFound('TABLE_NOT_FOUND');
+    hub.alert(
+      { kind: 'SUMMON', tableId: table.id, tableNumber: table.number },
+      { waiterId: table.waiterId },
+    );
+    return reply.code(204).send();
+  });
+
   /** Shift change: re-assign one or many tables to a waiter (or unassign). */
   app.post('/tables/assign', async (req) => {
     const { tableIds, waiterId } = parse(assignWaiterSchema, req.body);

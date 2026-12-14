@@ -97,7 +97,7 @@ export const closeSessionSchema = z.object({
         guestId: id.optional(),
       }),
     )
-    // Empty when nothing is owed (the guests left without ordering): the table is just freed.
+    // Empty for the one-tap "table is free" button: the bill is settled without a payment method.
     .max(20),
 });
 export type CloseSessionInput = z.infer<typeof closeSessionSchema>;

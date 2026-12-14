@@ -48,16 +48,24 @@ export function useStaffAlerts() {
           title = t('alerts.preorder');
           tone = 'order';
           break;
+        case 'SUMMON':
+          title = t('alerts.summon', { table });
+          tone = 'alarm';
+          break;
         case 'TABLE_FREED':
           title = t('alerts.tableFreed', { table });
           tone = 'ready';
           break;
       }
-      if (a.kind === 'CALL') {
+      if (a.kind === 'CALL' || a.kind === 'SUMMON') {
         // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).
         useCallAlarm
           .getState()
-          .ring({ key: `${a.tableId}-${a.callType}`, title, bill: a.callType === 'BILL' });
+          .ring({
+            key: `${a.tableId}-${a.callType ?? a.kind}`,
+            title,
+            bill: a.callType === 'BILL',
+          });
       } else {
         playTone(tone);
       }

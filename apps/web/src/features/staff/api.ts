@@ -92,6 +92,9 @@ export const useAssignItem = () =>
     api.put(`/order-items/${v.itemId}/guests`, { guestIds: v.guestIds }),
   );
 
+export const useSummonWaiter = () =>
+  useStaffMutation((tableId: string) => api.post(`/admin/tables/${tableId}/summon`));
+
 export const useResolveCall = () =>
   useStaffMutation((callId: string) => api.post(`/calls/${callId}/resolve`));
 

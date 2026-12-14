@@ -283,8 +283,8 @@ export async function resolveServiceCall(callId: string, actor: Actor) {
 
 /**
  * "Table is free": records payments, marks delivered orders as paid and frees the table.
- * Orders still in progress must be delivered or cancelled first. With nothing owed (guests left
- * without ordering) no payment is needed. Admins and the table's waiter get a TABLE_FREED alert.
+ * Orders still in progress must be delivered or cancelled first. Payments are optional: the
+ * one-tap "table is free" button sends none (revenue still comes from the session total). Admins and the table's waiter get a TABLE_FREED alert.
  */
 export async function closeSession(sessionId: string, input: CloseSessionInput, actor: Actor) {
   const s = await loadSession({ id: sessionId });
@@ -302,8 +302,9 @@ export async function closeSession(sessionId: string, input: CloseSessionInput, 
 
   const { latePercent } = await getSettings();
   const dto = toSessionDto(s, latePercent);
+  // No payments listed = "table is free" button: the bill counts as settled without a method.
   const paid = input.payments.reduce((sum, p) => sum + p.amount, 0);
-  if (paid < dto.total) {
+  if (input.payments.length > 0 && paid < dto.total) {
     throw conflict('UNDERPAID', 'Payments do not cover the bill', { total: dto.total, paid });
   }
   const guestIds = new Set(s.guests.map((g) => g.id));

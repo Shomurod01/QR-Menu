@@ -5,10 +5,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
+import { useMoney } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
 import { useCloseSession, useResolveCall } from '../api';
 import { AddOrderSheet } from './AddOrderSheet';
-import { BillTab, CloseBillSheet } from './BillTab';
+import { BillTab } from './BillTab';
 import { StaffOrderCard } from './StaffOrderCard';
 import { formatTime } from '@/lib/dates';
 
@@ -104,15 +105,12 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
   );
 }
 
-/**
- * "Table is free" for when the guests have left: with money owed it opens the payment sheet
- * (paying frees the table), otherwise it asks for a quick confirmation and frees it directly.
- */
+/** One-tap "table is free" for when the guests have left: a single confirm, no payment questions. */
 function FreeTableButton({ session }: { session: SessionDetailDto }) {
   const t = useT();
+  const money = useMoney();
   const close = useCloseSession();
   const [open, setOpen] = useState(false);
-  const owes = session.total > 0;
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-3">
@@ -127,38 +125,38 @@ function FreeTableButton({ session }: { session: SessionDetailDto }) {
       </Button>
       <p className="mt-2 text-center text-xs text-muted">{t('staff.freeTableHint')}</p>
 
-      {owes ? (
-        <CloseBillSheet open={open} onClose={() => setOpen(false)} session={session} />
-      ) : (
-        <Sheet
-          open={open}
-          onClose={() => setOpen(false)}
-          title={t('staff.freeTableConfirm', { n: session.table.number })}
-          footer={
-            <Button
-              block
-              size="lg"
-              variant="success"
-              loading={close.isPending}
-              onClick={() =>
-                close.mutate(
-                  { sessionId: session.id, input: { payments: [] } },
-                  {
-                    onSuccess: () => {
-                      toast.success(t('staff.freeTableDone', { n: session.table.number }));
-                      setOpen(false);
-                    },
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t('staff.freeTableConfirm', { n: session.table.number })}
+        footer={
+          <Button
+            block
+            size="lg"
+            variant="success"
+            loading={close.isPending}
+            onClick={() =>
+              close.mutate(
+                { sessionId: session.id, input: { payments: [] } },
+                {
+                  onSuccess: () => {
+                    toast.success(t('staff.freeTableDone', { n: session.table.number }));
+                    setOpen(false);
                   },
-                )
-              }
-            >
-              {t('staff.freeTable')}
-            </Button>
-          }
-        >
-          <p className="text-sm text-ink-2">{t('staff.freeTableNothingOwed')}</p>
-        </Sheet>
-      )}
+                },
+              )
+            }
+          >
+            {t('staff.freeTable')}
+          </Button>
+        }
+      >
+        <p className="text-sm text-ink-2">
+          {session.total > 0
+            ? t('staff.freeTablePaid', { amount: money(session.total) })
+            : t('staff.freeTableNothingOwed')}
+        </p>
+      </Sheet>
     </div>
   );
 }

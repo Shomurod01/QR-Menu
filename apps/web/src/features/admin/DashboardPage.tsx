@@ -11,14 +11,16 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { DELAY_STYLE } from '@/components/domain';
+import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState, PageLoader, Skeleton } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { useFloor, useSessionDetail } from '../staff/api';
+import { useFloor, useSessionDetail, useSummonWaiter } from '../staff/api';
 import { SessionPanel } from '../staff/session/SessionPanel';
 import { TableTile } from '../staff/TableTile';
 import { PageHeader } from './AdminLayout';
@@ -40,7 +42,9 @@ export function DashboardPage() {
   const money = useMoney();
   const { data: tables, isLoading } = useFloor('admin');
   const { data: summary } = useDailySummary();
-  const [selected, setSelected] = useState<FloorTableDto | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Always read the live table so the drawer updates when it is freed or changes state.
+  const selected = tables?.find((tb) => tb.id === selectedId) ?? null;
 
   const busy = tables?.filter((tb) => tb.status !== 'FREE').length ?? 0;
   const late = tables?.filter((tb) => tb.delay === 'LATE').length ?? 0;
@@ -128,7 +132,7 @@ export function DashboardPage() {
                           key={tb.id}
                           table={tb}
                           variant="delay"
-                          onClick={() => setSelected(tb)}
+                          onClick={() => setSelectedId(tb.id)}
                           selected={selected?.id === tb.id}
                         />
                       ))}
@@ -160,7 +164,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <TableDrawer table={selected} onClose={() => setSelected(null)} />
+      <TableDrawer table={selected} onClose={() => setSelectedId(null)} />
     </>
   );
 }
@@ -252,6 +256,7 @@ const ALERT_ICON = {
   DELAY: AlertTriangle,
   PREORDER: CalendarClock,
   TABLE_FREED: CheckCircle2,
+  SUMMON: BellRing,
 };
 
 function AlertFeed() {
@@ -285,7 +290,9 @@ function AlertFeed() {
                       ? t('alerts.preorder')
                       : a.kind === 'TABLE_FREED'
                         ? t('alerts.tableFreed', { table })
-                        : t('alerts.newOrder', { table });
+                        : a.kind === 'SUMMON'
+                          ? t('alerts.summon', { table })
+                          : t('alerts.newOrder', { table });
             return (
               <li key={a.id} className="flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-paper">
                 <span
@@ -320,6 +327,7 @@ function AlertFeed() {
 function TableDrawer({ table, onClose }: { table: FloorTableDto | null; onClose: () => void }) {
   const t = useT();
   const { data: session, isLoading } = useSessionDetail(table?.sessionId);
+  const summon = useSummonWaiter();
   return (
     <Sheet
       open={!!table}
@@ -330,6 +338,22 @@ function TableDrawer({ table, onClose }: { table: FloorTableDto | null; onClose:
         table ? `${table.zone.name} · ${table.waiter?.name ?? t('admin.floor.unassigned')}` : ''
       }
     >
+      {table && (
+        <Button
+          block
+          variant="secondary"
+          className="mb-4"
+          icon={<BellRing className="size-4" />}
+          loading={summon.isPending}
+          onClick={() =>
+            summon.mutate(table.id, {
+              onSuccess: () => toast.success(t('admin.floor.summoned', { n: table.number })),
+            })
+          }
+        >
+          {t('admin.floor.summon')}
+        </Button>
+      )}
       {table && !table.sessionId ? (
         <EmptyState icon="🪑" title={t('status.table.FREE')} />
       ) : isLoading || !session ? (

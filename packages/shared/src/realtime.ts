@@ -11,7 +11,8 @@ export type AlertKind =
   | 'CALL'
   | 'DELAY'
   | 'PREORDER'
-  | 'TABLE_FREED';
+  | 'TABLE_FREED'
+  | 'SUMMON';
 
 export interface AlertPayload {
   kind: AlertKind;
