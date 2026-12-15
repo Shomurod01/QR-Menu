@@ -99,7 +99,7 @@ export function DishImage({
         alt={alt}
         loading="lazy"
         onError={() => setBroken(true)}
-        className={cn('object-cover', rounded, className)}
+        className={cn('bg-paper-2 object-cover', rounded, className)}
       />
     );
   }
