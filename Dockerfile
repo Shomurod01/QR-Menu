@@ -27,6 +27,6 @@ RUN mkdir -p /data/uploads && cp -n /app/apps/api/seed-uploads/* /data/uploads/ 
 USER node
 WORKDIR /app/apps/api
 EXPOSE 4000
-# Apply pending migrations, import starting data on an empty DB (prisma/bootstrap.mjs), then start.
+# Apply pending migrations, import starting data on an empty DB, then start (prisma/start.mjs).
 # Seed demo data instead with: docker compose exec app pnpm db:seed
-CMD ["sh", "-c", "npx prisma migrate deploy && node prisma/bootstrap.mjs && node dist/server.js"]
+CMD ["node", "prisma/start.mjs"]

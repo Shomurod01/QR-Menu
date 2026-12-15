@@ -1,6 +1,7 @@
 import { loadConfig } from './config.js';
 import { buildApp } from './app.js';
 import { startDelayMonitor } from './jobs/delay-monitor.js';
+import { startKeepAwake } from './jobs/keep-awake.js';
 import { prisma } from './lib/prisma.js';
 import { hub } from './realtime/hub.js';
 
@@ -20,10 +21,12 @@ async function main() {
     config.WEB_ORIGIN.split(','),
   );
   const stopMonitor = startDelayMonitor(app.log);
+  const stopKeepAwake = startKeepAwake(process.env.RENDER_EXTERNAL_URL, app.log);
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received, shutting down`);
     stopMonitor();
+    stopKeepAwake();
     await hub.close();
     await app.close();
     await prisma.$disconnect();
