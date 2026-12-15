@@ -26,20 +26,8 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   const [selected, setSelected] = useState<{ item: MenuItemDto; emoji: string } | null>(null);
   const tabsTop = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
-  const lines = cart((s) => s.lines);
   const add = cart((s) => s.add);
-  const setQuantity = cart((s) => s.setQuantity);
-
-  const qtyByItem = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const l of lines) m.set(l.menuItemId, (m.get(l.menuItemId) ?? 0) + l.quantity);
-    return m;
-  }, [lines]);
-
-  const removeOne = (itemId: string) => {
-    const line = lines.filter((l) => l.menuItemId === itemId).at(-1);
-    if (line) setQuantity(line.key, line.quantity - 1);
-  };
+  const { quantityOf, addOne, removeOne } = useDishQuantities(cart);
 
   const tabs = (categories ?? []).filter((c) => c.items.length > 0);
   // One continuous grid: headings per category would leave a hole after every odd dish.
@@ -155,9 +143,9 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
               <DishCard
                 item={item}
                 emoji={emoji}
-                quantity={qtyByItem.get(item.id) ?? 0}
+                quantity={quantityOf(item.id)}
                 onOpen={() => setSelected({ item, emoji })}
-                onAdd={() => add(item.id, 1)}
+                onAdd={() => addOne(item.id)}
                 onRemove={() => removeOne(item.id)}
               />
             </li>
@@ -205,8 +193,30 @@ function CategoryTab({
   );
 }
 
+/** How many of each dish are in the cart, and changing that by one from a dish card. */
+export function useDishQuantities(cart: CartStore) {
+  const lines = cart((s) => s.lines);
+  const add = cart((s) => s.add);
+  const setQuantity = cart((s) => s.setQuantity);
+
+  const quantities = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const l of lines) m.set(l.menuItemId, (m.get(l.menuItemId) ?? 0) + l.quantity);
+    return m;
+  }, [lines]);
+
+  return {
+    quantityOf: (itemId: string) => quantities.get(itemId) ?? 0,
+    addOne: (itemId: string) => add(itemId, 1),
+    removeOne: (itemId: string) => {
+      const line = lines.filter((l) => l.menuItemId === itemId).at(-1);
+      if (line) setQuantity(line.key, line.quantity - 1);
+    },
+  };
+}
+
 /** Photo with the order button on it, then name and price. Tapping elsewhere opens the details. */
-function DishCard({
+export function DishCard({
   item,
   emoji,
   quantity,

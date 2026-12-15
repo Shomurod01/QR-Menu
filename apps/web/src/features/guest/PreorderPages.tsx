@@ -17,6 +17,7 @@ import { api } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
 import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
+import { RecommendationsSheet, useCartSteps } from './Recommendations';
 import { useGuestStore, usePreorderCart } from './store';
 import { formatTime, useFormatDate } from '@/lib/dates';
 
@@ -31,7 +32,7 @@ function defaultArrival(): string {
 export function PreorderPage() {
   const t = useT();
   const { data: restaurant } = useRestaurant();
-  const [cartOpen, setCartOpen] = useState(false);
+  const steps = useCartSteps(usePreorderCart);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   return (
@@ -64,13 +65,20 @@ export function PreorderPage() {
       <MenuBrowser cart={usePreorderCart} stickyTop={64} />
       <CartBar
         cart={usePreorderCart}
-        onOpen={() => setCartOpen(true)}
+        onOpen={steps.open}
         className="bottom-[max(1rem,env(safe-area-inset-bottom))]"
+      />
+      <RecommendationsSheet
+        cart={usePreorderCart}
+        open={steps.step === 'recommend'}
+        suggestions={steps.suggestions}
+        onClose={steps.close}
+        onContinue={steps.showCart}
       />
       <CartSheet
         cart={usePreorderCart}
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
+        open={steps.step === 'cart'}
+        onClose={steps.close}
         serviceChargePercent={restaurant?.serviceChargePercent ?? 0}
         title={t('preorder.cartTitle')}
         footer={({ hasUnavailable }) => (
@@ -80,7 +88,7 @@ export function PreorderPage() {
             variant="brand"
             disabled={hasUnavailable}
             onClick={() => {
-              setCartOpen(false);
+              steps.close();
               setCheckoutOpen(true);
             }}
           >

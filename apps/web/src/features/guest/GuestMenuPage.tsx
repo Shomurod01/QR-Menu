@@ -10,6 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { guestApi, useGuestSession } from './api';
 import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
+import { RecommendationsSheet, useCartSteps } from './Recommendations';
 import { useGuestStore, useTableCart } from './store';
 
 export function GuestMenuPage() {
@@ -21,7 +22,7 @@ export function GuestMenuPage() {
   const { data: session } = useGuestSession();
   const lines = useTableCart((s) => s.lines);
   const clear = useTableCart((s) => s.clear);
-  const [cartOpen, setCartOpen] = useState(false);
+  const steps = useCartSteps(useTableCart);
   const [orderNote, setOrderNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -38,7 +39,7 @@ export function GuestMenuPage() {
       });
       clear();
       setOrderNote('');
-      setCartOpen(false);
+      steps.finish();
       await qc.invalidateQueries({ queryKey: ['session'] });
       toast.success(t('guest.cart.sent', { n: order.number }));
       navigate('/orders');
@@ -56,13 +57,20 @@ export function GuestMenuPage() {
       <MenuBrowser cart={useTableCart} stickyTop={64} />
       <CartBar
         cart={useTableCart}
-        onOpen={() => setCartOpen(true)}
+        onOpen={steps.open}
         className="bottom-[calc(5.75rem+env(safe-area-inset-bottom))]"
+      />
+      <RecommendationsSheet
+        cart={useTableCart}
+        open={steps.step === 'recommend'}
+        suggestions={steps.suggestions}
+        onClose={steps.close}
+        onContinue={steps.showCart}
       />
       <CartSheet
         cart={useTableCart}
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
+        open={steps.step === 'cart'}
+        onClose={steps.close}
         serviceChargePercent={session?.serviceChargePercent ?? 0}
         footer={({ hasUnavailable }) => (
           <div className="space-y-3">

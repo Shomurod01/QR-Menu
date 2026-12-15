@@ -156,6 +156,11 @@ export const ru: Dictionary = {
         extraBread: 'Ещё хлеба',
       },
     },
+    recommend: {
+      title: 'Рекомендуем для вас',
+      text: 'Хорошо подойдёт к вашему заказу',
+      continue: 'В корзину',
+    },
     cart: {
       title: 'Корзина',
       view: 'Корзина',

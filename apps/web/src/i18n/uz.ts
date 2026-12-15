@@ -158,6 +158,11 @@ export const uz = {
         extraBread: 'Qoʻshimcha non',
       },
     },
+    recommend: {
+      title: 'Siz uchun tavsiya',
+      text: 'Tanlagan taomlaringizga yarashadi',
+      continue: 'Savatga oʻtish',
+    },
     cart: {
       title: 'Savat',
       view: 'Savat',
