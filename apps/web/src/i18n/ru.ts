@@ -242,6 +242,8 @@ export const ru: Dictionary = {
     acknowledgeAll: 'Всё вижу',
     soundOff: 'Звук выключен — вызовы не будет слышно',
     soundOn: 'Включить звук',
+    soundReady: 'Звук включён',
+    soundBlocked: 'Звук не включился. Нажмите ещё раз или обновите страницу.',
   },
   staff: {
     logout: 'Выйти',

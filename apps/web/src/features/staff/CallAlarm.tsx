@@ -1,9 +1,10 @@
 import { BellRing, ReceiptText, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useSyncExternalStore } from 'react';
+import { toast } from 'sonner';
 import { create } from 'zustand';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n';
-import { isAudioReady, onAudioStateChange, playTone, unlockAudio, vibrate } from '@/lib/sound';
+import { isAudioReady, onAudioStateChange, playTone, turnOnSound, vibrate } from '@/lib/sound';
 
 export interface RingingCall {
   key: string;
@@ -65,7 +66,10 @@ export function CallAlarm() {
       {!audioReady && (
         <button
           type="button"
-          onClick={unlockAudio}
+          onClick={async () => {
+            if (await turnOnSound()) toast.success(t('alerts.soundReady'));
+            else toast.error(t('alerts.soundBlocked'));
+          }}
           className="flex w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-amber-300 px-4 py-2 text-sm font-bold text-ink"
         >
           <VolumeX className="size-4" aria-hidden />

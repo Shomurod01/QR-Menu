@@ -1,6 +1,6 @@
 /**
  * Short notification tones generated with Web Audio (no audio files to ship).
- * Browsers only allow audio after a user gesture, so `unlockAudio` is called on first tap.
+ * Browsers only allow audio after a user gesture, so `unlockAudio` is called on every tap.
  */
 type Tone = 'order' | 'ready' | 'call' | 'late' | 'alarm';
 
@@ -57,16 +57,67 @@ export function onAudioStateChange(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function unlockAudio(): void {
-  if (!ctx) {
-    const Ctor =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return;
-    ctx = new Ctor();
-    ctx.onstatechange = notify;
+/** The current context was asked to start but didn't: the next tap replaces it. */
+let stuck = false;
+
+function createContext(): AudioContext | null {
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  const created = new Ctor();
+  created.onstatechange = notify;
+  return created;
+}
+
+/**
+ * Lets the page make sound; call it directly from a tap. Resolves to whether sound is on.
+ *
+ * iPhones move the context to "interrupted" after a screen lock or a phone call, and it may never
+ * resume from there, so such a context is replaced by a new one inside the tap.
+ */
+export async function unlockAudio(): Promise<boolean> {
+  if (ctx?.state === 'running') return true;
+  // Safari: play alerts even when the iPhone's silent switch is on.
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+
+  if (ctx && (stuck || (ctx.state as string) === 'interrupted' || ctx.state === 'closed')) {
+    ctx.onstatechange = null;
+    if (ctx.state !== 'closed') void ctx.close().catch(() => undefined);
+    ctx = null;
   }
-  if (ctx.state === 'suspended') void ctx.resume().then(notify);
+  stuck = false;
+  ctx ??= createContext();
+  const current = ctx;
+  if (!current) return false;
+
+  // Without permission from the browser resume() stays pending, so don't wait for it forever.
+  await Promise.race([
+    current.resume().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, 1000)),
+  ]);
+  const running = isAudioReady();
+  if (current === ctx) stuck = !running;
+  notify();
+  return running;
+}
+
+/** Same as `unlockAudio`, with a short test signal so staff hear that alerts will be audible. */
+export async function turnOnSound(): Promise<boolean> {
+  const on = await unlockAudio();
+  if (on) {
+    playTone('ready');
+    vibrate(150);
+  }
+  return on;
+}
+
+/** After the phone was locked or another app was open: try to continue without a tap. */
+export function resumeAudio(): void {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') {
+    void ctx.resume().then(notify, () => undefined);
+  }
 }
 
 export function playTone(tone: Tone): void {

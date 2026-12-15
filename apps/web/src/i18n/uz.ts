@@ -244,6 +244,8 @@ export const uz = {
     acknowledgeAll: 'Hammasini koʻrdim',
     soundOff: 'Ovoz oʻchiq — chaqiruvlar eshitilmaydi',
     soundOn: 'Ovozni yoqish',
+    soundReady: 'Ovoz yoqildi',
+    soundBlocked: 'Ovoz yoqilmadi. Yana bir marta bosing yoki sahifani yangilang.',
   },
   staff: {
     logout: 'Chiqish',

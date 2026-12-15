@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useRealtime } from '@/lib/realtime';
+import { turnOnSound } from '@/lib/sound';
 import type { MeDto } from '@qr-menu/shared';
 import { useMe } from '../auth/auth';
 import { useStaffAlerts } from '../staff/alerts';
@@ -26,6 +27,8 @@ export function WaiterLayout() {
   const pending = orders?.filter((o) => o.status === 'NEW' || o.status === 'READY').length ?? 0;
 
   const toggleShift = async () => {
+    // Starting the shift turns call alerts on. Must run inside the tap, before any request.
+    if (!me?.shift) void turnOnSound();
     const updated = await api.post<MeDto>(me?.shift ? '/auth/shift/end' : '/auth/shift/start');
     qc.setQueryData(['me'], updated);
   };

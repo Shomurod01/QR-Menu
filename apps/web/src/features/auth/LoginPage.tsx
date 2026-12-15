@@ -11,6 +11,7 @@ import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
 import { api } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
+import { unlockAudio } from '@/lib/sound';
 import { homeFor, useMe } from './auth';
 
 export function LoginPage() {
@@ -31,6 +32,7 @@ export function LoginPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    void unlockAudio(); // This tap also lets the staff screens play call alerts.
     setSubmitting(true);
     setError(null);
     try {

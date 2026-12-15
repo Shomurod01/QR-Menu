@@ -2,7 +2,7 @@ import type { AlertPayload } from '@qr-menu/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useT } from '@/i18n';
-import { playTone, unlockAudio, vibrate } from '@/lib/sound';
+import { playTone, resumeAudio, unlockAudio, vibrate } from '@/lib/sound';
 import { useCallAlarm } from './CallAlarm';
 
 /**
@@ -13,9 +13,19 @@ export function useStaffAlerts() {
   const t = useT();
 
   useEffect(() => {
-    const unlock = () => unlockAudio();
-    window.addEventListener('pointerdown', unlock);
-    return () => window.removeEventListener('pointerdown', unlock);
+    // "click", not "pointerdown": on touch screens only a finished tap lets a page play sound.
+    const unlock = () => void unlockAudio();
+    const onVisible = () => {
+      if (!document.hidden) resumeAudio();
+    };
+    window.addEventListener('click', unlock);
+    window.addEventListener('keydown', unlock);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('click', unlock);
+      window.removeEventListener('keydown', unlock);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   return useCallback(
@@ -91,7 +101,7 @@ export function useNotificationPermission() {
   );
   const request = async () => {
     if (!supported) return;
-    unlockAudio();
+    void unlockAudio();
     setPermission(await Notification.requestPermission());
   };
   return { supported, permission, request };
