@@ -53,12 +53,6 @@ export function GuestMenuPage() {
 
   return (
     <>
-      <section className="px-4 pt-4">
-        <p className="text-sm font-semibold text-muted">{t('guest.hero.welcome')}</p>
-        <h1 className="font-display text-[22px] leading-tight font-extrabold tracking-tight">
-          {t('guest.hero.title')}
-        </h1>
-      </section>
       <MenuBrowser cart={useTableCart} stickyTop={64} />
       <CartBar
         cart={useTableCart}
