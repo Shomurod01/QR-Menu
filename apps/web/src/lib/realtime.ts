@@ -29,6 +29,8 @@ export function useRealtime({ sessionToken, enabled = true, onAlert }: Options =
       withCredentials: true,
       auth: sessionToken ? { sessionToken } : {},
       transports: ['websocket', 'polling'],
+      // Behind a proxy that can't upgrade connections (the Vercel front), fall back to long polling.
+      tryAllTransports: true,
     });
     const invalidate = (...keys: string[]) =>
       keys.forEach((k) => void qc.invalidateQueries({ queryKey: [k] }));

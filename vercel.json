@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @qr-menu/shared build && pnpm --filter @qr-menu/web build",
+  "outputDirectory": "apps/web/dist",
+  "headers": [
+    {
+      "source": "/(api|socket.io)/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/api/$1" },
+    { "source": "/uploads/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/uploads/$1" },
+    { "source": "/socket.io/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/socket.io/$1" },
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+  ]
+}
