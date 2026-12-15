@@ -72,7 +72,9 @@ export function KitchenPage() {
               </h2>
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3">
                 {list.length === 0 ? (
-                  <p className="py-10 text-center text-base font-semibold text-ink-2">{t('kitchen.empty')}</p>
+                  <p className="py-10 text-center text-base font-semibold text-ink-2">
+                    {t('kitchen.empty')}
+                  </p>
                 ) : (
                   list.map((o) => <Ticket key={o.id} order={o} />)
                 )}

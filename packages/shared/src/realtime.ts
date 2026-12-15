@@ -6,13 +6,7 @@ import type { DelayLevel, OrderStatus, ServiceCallType } from './enums.js';
  */
 
 export type AlertKind =
-  | 'NEW_ORDER'
-  | 'ORDER_READY'
-  | 'CALL'
-  | 'DELAY'
-  | 'PREORDER'
-  | 'TABLE_FREED'
-  | 'SUMMON';
+  'NEW_ORDER' | 'ORDER_READY' | 'CALL' | 'DELAY' | 'PREORDER' | 'TABLE_FREED' | 'SUMMON';
 
 export interface AlertPayload {
   kind: AlertKind;

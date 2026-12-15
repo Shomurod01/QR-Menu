@@ -138,7 +138,10 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   return (
     <div>
       {/* Search + categories (sticky) */}
-      <div className="sticky z-20 border-b border-line/50 glass pt-3 pb-2.5" style={{ top: stickyTop }}>
+      <div
+        className="sticky z-20 border-b border-line/50 glass pt-3 pb-2.5"
+        style={{ top: stickyTop }}
+      >
         <div className="flex gap-2 px-4">
           <label className="relative block flex-1">
             <span className="sr-only">{t('guest.menu.search')}</span>
@@ -354,7 +357,10 @@ function TagRow({ item }: { item: MenuItemDto }) {
           title={t('guest.menu.tags.vegetarian')}
           className="flex size-6 items-center justify-center rounded-full bg-ok-soft"
         >
-          <Leaf className="size-3.5 text-emerald-700" aria-label={t('guest.menu.tags.vegetarian')} />
+          <Leaf
+            className="size-3.5 text-emerald-700"
+            aria-label={t('guest.menu.tags.vegetarian')}
+          />
         </span>
       )}
     </div>

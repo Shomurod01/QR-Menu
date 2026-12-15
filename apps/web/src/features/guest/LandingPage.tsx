@@ -18,7 +18,6 @@ export function LandingPage() {
   const t = useT();
   const { data: restaurant } = useRestaurant();
 
-
   return (
     <div className="min-h-dvh bg-paper bg-ornament">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
@@ -84,14 +83,16 @@ export function LandingPage() {
           </div>
         </section>
 
-
         <section className="pb-20">
           <h2 className="font-display text-3xl font-bold tracking-tight">
             {t('landing.howTitle')}
           </h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map((k, i) => (
-              <li key={k} className="flex gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line">
+              <li
+                key={k}
+                className="flex gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line"
+              >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-grad text-sm font-bold text-white tabular">
                   {i + 1}
                 </span>

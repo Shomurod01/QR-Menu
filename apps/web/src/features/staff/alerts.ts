@@ -59,13 +59,11 @@ export function useStaffAlerts() {
       }
       if (a.kind === 'CALL' || a.kind === 'SUMMON') {
         // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).
-        useCallAlarm
-          .getState()
-          .ring({
-            key: `${a.tableId}-${a.callType ?? a.kind}`,
-            title,
-            bill: a.callType === 'BILL',
-          });
+        useCallAlarm.getState().ring({
+          key: `${a.tableId}-${a.callType ?? a.kind}`,
+          title,
+          bill: a.callType === 'BILL',
+        });
       } else {
         playTone(tone);
       }

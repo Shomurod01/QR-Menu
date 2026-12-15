@@ -13,7 +13,10 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/api/$1" },
     { "source": "/uploads/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/uploads/$1" },
-    { "source": "/socket.io/(.*)", "destination": "https://qr-menu-0i4c.onrender.com/socket.io/$1" },
+    {
+      "source": "/socket.io/(.*)",
+      "destination": "https://qr-menu-0i4c.onrender.com/socket.io/$1"
+    },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ]
 }

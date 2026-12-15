@@ -270,7 +270,8 @@ export const uz = {
     callWaiter: 'Ofitsiant chaqirilmoqda',
     callBill: 'Hisob soʻralmoqda',
     resolve: 'Bajarildi',
-    watchOnly: 'Faqat kuzatish: buyurtmalarni tasdiqlash, qoʻshish va stolni boʻshatishni ofitsiant bajaradi.',
+    watchOnly:
+      'Faqat kuzatish: buyurtmalarni tasdiqlash, qoʻshish va stolni boʻshatishni ofitsiant bajaradi.',
     freeTable: 'Stol boʻshadi',
     freeTableHint: 'Mehmonlar ketgach bosing — stol boʻsh deb belgilanadi, admin koʻradi.',
     freeTableConfirm: 'Stol {n} boʻsh deb belgilansinmi?',

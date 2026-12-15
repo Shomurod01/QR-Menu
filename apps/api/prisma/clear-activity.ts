@@ -16,7 +16,9 @@ async function main() {
       "PreOrder", "SessionGuest", "TableSession", "Shift"
     RESTART IDENTITY CASCADE
   `);
-  console.log('✔ Activity cleared: orders, payments, sessions, calls, pre-orders and shifts are empty.');
+  console.log(
+    '✔ Activity cleared: orders, payments, sessions, calls, pre-orders and shifts are empty.',
+  );
 }
 
 main()
