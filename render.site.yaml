@@ -1,9 +1,9 @@
-# Second Render Blueprint: the guests' address, https://choyxona-navroz.onrender.com.
+# Second Render Blueprint: the guests' address, https://navroz.onrender.com.
 # A free static site (never sleeps, uses no free instance hours) that serves the web app and passes
 # API calls, photos and realtime on to the web service from render.yaml.
 services:
   - type: web
-    name: choyxona-navroz
+    name: navroz
     runtime: static
     buildCommand: pnpm install --frozen-lockfile --filter @qr-menu/web... && pnpm --filter @qr-menu/shared build && pnpm --filter @qr-menu/web build
     staticPublishPath: ./apps/web/dist
