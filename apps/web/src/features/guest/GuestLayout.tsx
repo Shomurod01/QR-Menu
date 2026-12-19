@@ -55,7 +55,7 @@ export function GuestLayout() {
 
   return (
     <div className="min-h-dvh">
-      <div className="mx-auto min-h-dvh max-w-xl pb-28">
+      <div className="mx-auto min-h-dvh max-w-xl pb-24">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/50 px-4 glass">
           <div className="flex min-w-0 items-center gap-2.5">
             <LogoMark className="size-10 shadow-glow rounded-[0.8rem]" />

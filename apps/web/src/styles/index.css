@@ -101,6 +101,8 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    /* No rubber-band bounce at the ends of the page. */
+    overscroll-behavior-y: none;
     font-feature-settings: 'tnum' 0;
   }
   :focus-visible {
@@ -163,10 +165,9 @@
   background-repeat: repeat;
 }
 
+/* Solid bars: see-through ones let the menu show behind them and blur flickers while scrolling. */
 @utility glass {
-  background-color: color-mix(in oklab, var(--color-surface) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  background-color: var(--color-surface);
 }
 
 @utility tabular {

@@ -31,9 +31,11 @@ const localizedLongText = z.object({
 });
 
 // ───────────── Auth ─────────────
+/** Staff sign in by picking their name and typing a 4-digit PIN. */
+export const pinSchema = z.string().regex(/^\d{4}$/, 'PIN must be 4 digits');
 export const loginSchema = z.object({
-  username: z.string().trim().min(2).max(50),
-  password: z.string().min(4).max(200),
+  userId: id,
+  pin: pinSchema,
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
@@ -179,7 +181,7 @@ export const createStaffSchema = z.object({
     .min(3)
     .max(40)
     .regex(/^[a-z0-9._-]+$/i, 'Only letters, digits, dot, dash and underscore'),
-  password: z.string().min(6).max(200),
+  pin: pinSchema,
   role: z.enum(ROLES),
   phone: z.string().trim().max(30).optional(),
 });
@@ -187,7 +189,7 @@ export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 
 export const updateStaffSchema = createStaffSchema
   .partial()
-  .extend({ active: z.boolean().optional(), password: z.string().min(6).max(200).optional() });
+  .extend({ active: z.boolean().optional(), pin: pinSchema.optional() });
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 
 // ───────────── Admin: settings ─────────────

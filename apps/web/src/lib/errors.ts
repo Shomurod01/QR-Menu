@@ -4,6 +4,7 @@ import { ApiError } from './api';
 
 const KNOWN = [
   'INVALID_CREDENTIALS',
+  'INVALID_PIN',
   'TABLE_NOT_FOUND',
   'TABLE_NOT_OPEN',
   'SESSION_CLOSED',

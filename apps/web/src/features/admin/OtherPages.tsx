@@ -421,6 +421,11 @@ export function StaffPage() {
                     ) : (
                       <Badge tone="late">{t('admin.staff.inactive')}</Badge>
                     )}
+                    {s.locked && (
+                      <Badge tone="late" className="ml-1.5">
+                        {t('admin.staff.locked')}
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-5 py-3 text-right">
                     <Button size="sm" variant="secondary" onClick={() => setEditing(s)}>
@@ -445,7 +450,7 @@ function StaffEditor({ member, onClose }: { member: StaffDto | null; onClose: ()
   const [form, setForm] = useState<CreateStaffInput & { active: boolean }>({
     name: member?.name ?? '',
     username: member?.username ?? '',
-    password: '',
+    pin: '',
     role: member?.role ?? 'WAITER',
     phone: member?.phone ?? '',
     active: member?.active ?? true,
@@ -455,7 +460,7 @@ function StaffEditor({ member, onClose }: { member: StaffDto | null; onClose: ()
       const payload = {
         ...body,
         phone: body.phone || undefined,
-        password: body.password || undefined,
+        pin: body.pin || undefined,
       };
       return member
         ? api.put(`/admin/staff/${member.id}`, payload)
@@ -526,18 +531,22 @@ function StaffEditor({ member, onClose }: { member: StaffDto | null; onClose: ()
           </Field>
         </div>
         <Field
-          label={t('login.password')}
-          hint={member ? t('admin.staff.passwordKeep') : t('admin.staff.passwordHint')}
+          label={t('login.pin')}
+          hint={member ? t('admin.staff.pinKeep') : t('admin.staff.pinHint')}
         >
           {(id) => (
             <Input
               id={id}
               type="password"
+              inputMode="numeric"
               autoComplete="new-password"
               required={!member}
-              minLength={6}
-              value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              pattern="[0-9]{4}"
+              maxLength={4}
+              value={form.pin}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))
+              }
             />
           )}
         </Field>

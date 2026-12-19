@@ -36,7 +36,7 @@ export function PreorderPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-28">
+    <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-4">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <ArrowLeft className="size-5 shrink-0" aria-hidden />

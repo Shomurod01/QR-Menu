@@ -447,15 +447,21 @@ async function main() {
 
   const hash = (p: string) => bcrypt.hash(p, 10);
   await prisma.user.create({
-    data: { name: 'Admin', username: 'admin', passwordHash: await hash('admin123'), role: 'ADMIN' },
+    data: { name: 'Admin', username: 'admin', passwordHash: await hash('1111'), role: 'ADMIN' },
   });
   const waiters = await Promise.all(
-    ['Ali', 'Vali', 'Sardor'].map(async (name) =>
+    (
+      [
+        ['Ali', '2222'],
+        ['Vali', '3333'],
+        ['Sardor', '4444'],
+      ] as const
+    ).map(async ([name, pin]) =>
       prisma.user.create({
         data: {
           name,
           username: name.toLowerCase(),
-          passwordHash: await hash('waiter123'),
+          passwordHash: await hash(pin),
           role: 'WAITER',
           phone: '+998 90 000 00 00',
         },
@@ -466,7 +472,7 @@ async function main() {
     data: {
       name: 'Oshpaz',
       username: 'kitchen',
-      passwordHash: await hash('kitchen123'),
+      passwordHash: await hash('5555'),
       role: 'KITCHEN',
     },
   });
@@ -696,12 +702,12 @@ async function main() {
 
   const base = process.env.PUBLIC_BASE_URL ?? 'http://localhost:5173';
   console.log('\n✔ Seed complete\n');
-  console.log('Staff logins (username / password):');
-  console.log('  admin   / admin123   → /admin');
-  console.log('  ali     / waiter123  → /waiter  (tables 1–4)');
-  console.log('  vali    / waiter123  → /waiter  (tables 5–8)');
-  console.log('  sardor  / waiter123  → /waiter  (tables 9–12)');
-  console.log('  kitchen / kitchen123 → /kitchen\n');
+  console.log('Staff sign-in at /staff (name / PIN):');
+  console.log('  Admin  / 1111 → /admin');
+  console.log('  Ali    / 2222 → /waiter  (tables 1–4)');
+  console.log('  Vali   / 3333 → /waiter  (tables 5–8)');
+  console.log('  Sardor / 4444 → /waiter  (tables 9–12)');
+  console.log('  Oshpaz / 5555 → /kitchen\n');
   console.log('Guest QR links:');
   for (const tb of tables.slice(0, 12))
     console.log(`  Table ${String(tb.number).padStart(2)}: ${base}/t/${tb.code}`);

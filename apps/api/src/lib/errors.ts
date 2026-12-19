@@ -21,3 +21,5 @@ export const forbidden = (code = 'FORBIDDEN') => new AppError(403, code);
 export const notFound = (code = 'NOT_FOUND') => new AppError(404, code);
 export const conflict = (code: string, message?: string, details?: unknown) =>
   new AppError(409, code, message, details);
+export const tooManyRequests = (code: string, message?: string, details?: unknown) =>
+  new AppError(429, code, message, details);

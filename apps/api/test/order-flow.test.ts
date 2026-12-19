@@ -13,11 +13,12 @@ let app: FastifyInstance;
 
 const json = <T>(res: LightMyRequestResponse) => res.json() as T;
 
-async function login(username: string, password: string) {
+async function login(username: string, pin: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { username } });
   const res = await app.inject({
     method: 'POST',
     url: '/api/auth/login',
-    payload: { username, password },
+    payload: { userId: user.id, pin },
   });
   expect(res.statusCode).toBe(200);
   const cookie = res.cookies.find((c) => c.name === 'qr_staff');
@@ -58,19 +59,21 @@ afterAll(async () => {
 });
 
 describe('auth', () => {
-  it('rejects a wrong password', async () => {
+  it('rejects a wrong PIN', async () => {
+    const admin = await prisma.user.findUniqueOrThrow({ where: { username: 'admin' } });
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
-      payload: { username: 'admin', password: 'nope1234' },
+      payload: { userId: admin.id, pin: '0000' },
     });
     expect(res.statusCode).toBe(401);
-    expect(json<{ error: { code: string } }>(res).error.code).toBe('INVALID_CREDENTIALS');
+    expect(json<{ error: { code: string } }>(res).error.code).toBe('INVALID_PIN');
+    await prisma.user.update({ where: { id: admin.id }, data: { failedLogins: 0 } });
   });
 
   it('keeps staff endpoints private', async () => {
     expect((await app.inject({ method: 'GET', url: '/api/admin/floor' })).statusCode).toBe(401);
-    const waiter = await login('ali', 'waiter123');
+    const waiter = await login('ali', '2222');
     expect(
       (await app.inject({ method: 'GET', url: '/api/admin/floor', headers: waiter })).statusCode,
     ).toBe(403);
@@ -128,7 +131,7 @@ describe('guest → waiter → kitchen → bill', () => {
     expect(order.total).toBe(a!.price * 2 + b!.price);
 
     // Another waiter cannot touch this table.
-    const ali = await login('ali', 'waiter123');
+    const ali = await login('ali', '2222');
     const foreign = await app.inject({
       method: 'PATCH',
       url: `/api/orders/${order.id}/status`,
@@ -138,8 +141,8 @@ describe('guest → waiter → kitchen → bill', () => {
     expect(json<{ error: { code: string } }>(foreign).error.code).toBe('NOT_YOUR_TABLE');
 
     // Waiter accepts; the kitchen sees it, cooks it, but cannot mark it delivered.
-    const vali = await login('vali', 'waiter123');
-    const kitchen = await login('kitchen', 'kitchen123');
+    const vali = await login('vali', '3333');
+    const kitchen = await login('kitchen', '5555');
     const status = (who: Record<string, string>, s: string) =>
       app.inject({
         method: 'PATCH',

@@ -72,7 +72,8 @@ export const uz = {
     UNAUTHORIZED: 'Iltimos, qaytadan kiring.',
     RATE_LIMITED: 'Juda koʻp soʻrov. Bir daqiqadan soʻng qayta urinib koʻring.',
     FORBIDDEN: 'Bu amal uchun ruxsat yoʻq.',
-    INVALID_CREDENTIALS: 'Login yoki parol notoʻgʻri.',
+    INVALID_CREDENTIALS: 'Xodim topilmadi.',
+    INVALID_PIN: 'PIN-kod notoʻgʻri.',
     TABLE_NOT_FOUND: 'Stol topilmadi',
     TABLE_NOT_OPEN: 'Stol hali ochilmagan',
     SESSION_CLOSED: 'Stol sessiyasi yakunlangan',
@@ -112,9 +113,14 @@ export const uz = {
   },
   login: {
     title: 'Xush kelibsiz',
-    subtitle: 'Ishni boshlash uchun hisobingizga kiring',
+    subtitle: 'Ismingizni tanlang va PIN-kodni kiriting',
     username: 'Login',
-    password: 'Parol',
+    pin: 'PIN-kod',
+    enterPin: '{name}, 4 xonali PIN-kodni kiriting',
+    notMe: 'Boshqa xodim',
+    erase: 'Oʻchirish',
+    locked:
+      'Juda koʻp notoʻgʻri urinish. {n} daqiqadan keyin qayta urining yoki admin yangi PIN bersin.',
     submit: 'Kirish',
     sideTitle: 'Butun restoran — bitta oqimda.',
     sideText: 'Buyurtma olish, oshxona, yetkazish va hisob-kitob real vaqtda bogʻlangan.',
@@ -340,8 +346,6 @@ export const uz = {
     fullscreen: 'Toʻliq ekran',
   },
   admin: {
-    weakPasswords:
-      'Xavfli: {logins} hali ham namunaviy paroldan foydalanmoqda. Bu parollar qoʻllanmada yozilgan — Xodimlar boʻlimida darhol almashtiring.',
     nav: {
       label: 'Boshqaruv paneli',
       dashboard: 'Zal',
@@ -522,8 +526,9 @@ export const uz = {
       inactive: 'Faol emas',
       active: 'Faol',
       phone: 'Telefon',
-      passwordHint: 'Kamida 6 ta belgi',
-      passwordKeep: 'Boʻsh qoldirsangiz, parol oʻzgarmaydi',
+      pinHint: '4 ta raqam',
+      pinKeep: 'Boʻsh qoldirsangiz, PIN oʻzgarmaydi. Yangi PIN bloklangan hisobni ham ochadi.',
+      locked: 'Bloklangan',
     },
     settings: {
       title: 'Sozlamalar',

@@ -1,15 +1,14 @@
-import type { MeDto } from '@qr-menu/shared';
-import { useQueryClient } from '@tanstack/react-query';
-import { Lock, User } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import type { MeDto, StaffTileDto } from '@qr-menu/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Delete } from 'lucide-react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { LanguageSwitcher, Logo } from '@/components/domain';
-import { Button } from '@/components/ui/Button';
-import { Field, Input } from '@/components/ui/Field';
 import { PageLoader } from '@/components/ui/misc';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { useErrorMessage } from '@/lib/errors';
 import { unlockAudio } from '@/lib/sound';
 import { homeFor, useMe } from './auth';
@@ -22,29 +21,44 @@ export function LoginPage() {
   const errorMessage = useErrorMessage();
   const { data: me, isLoading } = useMe();
   const { data: restaurant } = useRestaurant();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const { data: staff } = useQuery({
+    queryKey: ['staff-tiles'],
+    queryFn: () => api.get<StaffTileDto[]>('/auth/staff'),
+    enabled: !me,
+  });
+  const [person, setPerson] = useState<StaffTileDto | null>(null);
+  const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   if (isLoading) return <PageLoader />;
   if (me) return <Navigate to={homeFor(me.role)} replace />;
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    void unlockAudio(); // This tap also lets the staff screens play call alerts.
+  const signIn = async (who: StaffTileDto, code: string) => {
     setSubmitting(true);
     setError(null);
     try {
-      const user = await api.post<MeDto>('/auth/login', { username: username.trim(), password });
+      const user = await api.post<MeDto>('/auth/login', { userId: who.id, pin: code });
       qc.setQueryData(['me'], user);
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from && from !== '/staff' ? from : homeFor(user.role), { replace: true });
     } catch (err) {
-      setError(errorMessage(err));
+      setPin('');
+      const minutes = (err instanceof ApiError &&
+        (err.details as { minutes?: number } | undefined)?.minutes) as number | undefined;
+      setError(minutes ? t('login.locked', { n: minutes }) : errorMessage(err));
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const press = (digit: string) => {
+    void unlockAudio(); // These taps also let the staff screens play call alerts.
+    if (!person || submitting || pin.length >= 4) return;
+    const next = pin + digit;
+    setPin(next);
+    setError(null);
+    if (next.length === 4) void signIn(person, next);
   };
 
   return (
@@ -103,7 +117,12 @@ export function LoginPage() {
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <div className="rounded-[2rem] bg-surface p-6 shadow-float ring-1 ring-line sm:p-9">
-            <div className="relative mb-8 h-40 overflow-hidden rounded-[1.8rem] bg-mesh shadow-float lg:hidden">
+            <div
+              className={cn(
+                'relative mb-8 h-40 overflow-hidden rounded-[1.8rem] bg-mesh shadow-float lg:hidden',
+                person && 'hidden', // Keep the PIN pad on the first screen of a phone.
+              )}
+            >
               <img
                 src="/ornament/suzani-medallion.svg"
                 alt=""
@@ -130,51 +149,82 @@ export function LoginPage() {
               {t('login.title')}
             </h1>
             <p className="mt-1.5 text-ink-2">{t('login.subtitle')}</p>
-            <form onSubmit={submit} className="mt-8 space-y-4">
-              <Field label={t('login.username')}>
-                {(id) => (
-                  <div className="relative">
-                    <User className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-                    <Input
-                      id={id}
-                      autoComplete="username"
-                      autoCapitalize="none"
-                      required
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                )}
-              </Field>
-              <Field label={t('login.password')}>
-                {(id) => (
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-                    <Input
-                      id={id}
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                )}
-              </Field>
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl bg-late-soft px-3.5 py-2.5 text-sm font-medium text-rose-800"
+            {!person ? (
+              <ul className="mt-6 grid grid-cols-2 gap-2.5">
+                {(staff ?? []).map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void unlockAudio();
+                        setPerson(p);
+                        setPin('');
+                        setError(null);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left transition-colors hover:border-brand-500"
+                    >
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-lg font-extrabold text-white">
+                        {p.name[0]}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-bold">{p.name}</span>
+                        <span className="block text-xs text-muted">{t(`roles.${p.role}`)}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => setPerson(null)}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted"
                 >
-                  {error}
+                  <ArrowLeft className="size-4" aria-hidden /> {t('login.notMe')}
+                </button>
+                <p className="mt-3 text-lg font-bold">
+                  {t('login.enterPin', { name: person.name })}
                 </p>
-              )}
-              <Button type="submit" block size="lg" variant="brand" loading={submitting}>
-                {t('login.submit')}
-              </Button>
-            </form>
+                <div className="mt-4 flex justify-center gap-3" aria-label={t('login.pin')}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        'size-4 rounded-full border-2 border-brand-600',
+                        i < pin.length && 'bg-brand-600',
+                      )}
+                    />
+                  ))}
+                </div>
+                {error && (
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-xl bg-late-soft px-3.5 py-2.5 text-center text-sm font-medium text-rose-800"
+                  >
+                    {error}
+                  </p>
+                )}
+                <div className="mx-auto mt-5 grid max-w-xs grid-cols-3 gap-2.5">
+                  {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) =>
+                    k === '' ? (
+                      <span key="blank" />
+                    ) : (
+                      <button
+                        key={k}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => (k === 'del' ? setPin((v) => v.slice(0, -1)) : press(k))}
+                        aria-label={k === 'del' ? t('login.erase') : k}
+                        className="flex h-14 items-center justify-center rounded-2xl bg-paper-2 font-display text-2xl font-bold text-ink disabled:opacity-50"
+                      >
+                        {k === 'del' ? <Delete className="size-6" aria-hidden /> : k}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

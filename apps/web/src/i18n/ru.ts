@@ -69,7 +69,8 @@ export const ru: Dictionary = {
     UNAUTHORIZED: 'Пожалуйста, войдите снова.',
     RATE_LIMITED: 'Слишком много запросов. Попробуйте через минуту.',
     FORBIDDEN: 'Недостаточно прав для этого действия.',
-    INVALID_CREDENTIALS: 'Неверный логин или пароль.',
+    INVALID_CREDENTIALS: 'Сотрудник не найден.',
+    INVALID_PIN: 'Неверный PIN-код.',
     TABLE_NOT_FOUND: 'Стол не найден',
     TABLE_NOT_OPEN: 'Стол ещё не открыт',
     SESSION_CLOSED: 'Сессия стола завершена',
@@ -109,9 +110,14 @@ export const ru: Dictionary = {
   },
   login: {
     title: 'Добро пожаловать',
-    subtitle: 'Войдите, чтобы начать работу',
+    subtitle: 'Выберите своё имя и введите PIN-код',
     username: 'Логин',
-    password: 'Пароль',
+    pin: 'PIN-код',
+    enterPin: '{name}, введите 4-значный PIN-код',
+    notMe: 'Другой сотрудник',
+    erase: 'Стереть',
+    locked:
+      'Слишком много неверных попыток. Повторите через {n} мин или попросите у админа новый PIN.',
     submit: 'Войти',
     sideTitle: 'Весь ресторан — в одном потоке.',
     sideText: 'Приём заказов, кухня, подача и расчёт связаны в реальном времени.',
@@ -337,8 +343,6 @@ export const ru: Dictionary = {
     fullscreen: 'Во весь экран',
   },
   admin: {
-    weakPasswords:
-      'Опасно: {logins} всё ещё используют демо-пароль. Эти пароли есть в инструкции — смените их в разделе «Сотрудники».',
     nav: {
       label: 'Панель управления',
       dashboard: 'Зал',
@@ -518,8 +522,9 @@ export const ru: Dictionary = {
       inactive: 'Неактивен',
       active: 'Активен',
       phone: 'Телефон',
-      passwordHint: 'Минимум 6 символов',
-      passwordKeep: 'Оставьте пустым, чтобы не менять пароль',
+      pinHint: '4 цифры',
+      pinKeep: 'Оставьте пустым, чтобы не менять PIN. Новый PIN также снимает блокировку.',
+      locked: 'Заблокирован',
     },
     settings: {
       title: 'Настройки',

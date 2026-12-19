@@ -84,7 +84,11 @@ model User {
   id           String   @id @default(cuid())
   name         String
   username     String   @unique
+  /// bcrypt hash of the staff member's 4-digit PIN (the column predates PINs).
   passwordHash String
+  /// Wrong PINs in a row, and until when sign-in is refused after too many.
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
   /// Staff sessions issued before this moment are no longer accepted.
   passwordChangedAt DateTime @default(now())
   role         Role

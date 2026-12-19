@@ -42,7 +42,7 @@ export function CartBar({
       <button
         type="button"
         onClick={onOpen}
-        className="pointer-events-auto mx-auto flex h-15 w-full max-w-sm items-center gap-3 rounded-[1.4rem] bg-brand-grad pr-5 pl-2 text-white shadow-glow ring-2 ring-white transition active:scale-[0.98] animate-slide-up"
+        className="pointer-events-auto mx-auto flex h-15 w-full max-w-sm items-center gap-3 rounded-[1.4rem] bg-brand-grad pr-5 pl-2 text-white shadow-glow ring-2 ring-white animate-slide-up"
       >
         <span className="relative flex size-11 items-center justify-center rounded-2xl bg-white/20">
           <ShoppingBag className="size-5" aria-hidden />

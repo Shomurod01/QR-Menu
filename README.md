@@ -40,13 +40,15 @@ pnpm dev                                      # API on :4000, web on :5173
 
 Open http://localhost:5173. Staff sign in at http://localhost:5173/staff (guests never see a link to it). The seed prints a QR link for every table (e.g. `http://localhost:5173/t/AB12CD34EF`).
 
-| Role    | Login                   | Password     |
-| ------- | ----------------------- | ------------ |
-| Admin   | `admin`                 | `admin123`   |
-| Waiters | `ali`, `vali`, `sardor` | `waiter123`  |
-| Kitchen | `kitchen`               | `kitchen123` |
+Staff tap their name and type a 4-digit PIN. Demo PINs:
 
-Change these before going live (Admin → Staff).
+| Role    | Name              | PIN                    |
+| ------- | ----------------- | ---------------------- |
+| Admin   | Admin             | `1111`                 |
+| Waiters | Ali, Vali, Sardor | `2222`, `3333`, `4444` |
+| Kitchen | Oshpaz            | `5555`                 |
+
+Change these before going live (Admin → Staff). Five wrong PINs in a row lock the account for 15 minutes (longer each time); setting a new PIN unlocks it.
 
 ### Run everything with Docker
 

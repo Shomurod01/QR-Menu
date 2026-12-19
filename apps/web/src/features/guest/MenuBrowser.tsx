@@ -28,6 +28,8 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   const navRef = useRef<HTMLDivElement>(null);
   const add = cart((s) => s.add);
   const { quantityOf, addOne, removeOne } = useDishQuantities(cart);
+  // Room for the floating cart button under the last row.
+  const quantityTotal = cart((s) => s.lines.length);
 
   const tabs = (categories ?? []).filter((c) => c.items.length > 0);
   // One continuous grid: headings per category would leave a hole after every odd dish.
@@ -50,10 +52,16 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
     if (window.scrollY > top) window.scrollTo({ top });
   };
 
+  // Bring the chosen tab into view by scrolling only the tab row (scrollIntoView would also nudge
+  // the page up and down, which looks like the screen shaking).
   useEffect(() => {
-    navRef.current
-      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
-      ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!nav || !tab) return;
+    nav.scrollTo({
+      left: tab.offsetLeft - (nav.clientWidth - tab.clientWidth) / 2,
+      behavior: 'smooth',
+    });
   }, [category]);
 
   if (isLoading) {
@@ -137,7 +145,9 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
           description={t('guest.menu.nothingFoundHint')}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 px-4 pt-3.5 pb-24">
+        <ul
+          className={cn('grid grid-cols-2 gap-3 px-4 pt-3.5', quantityTotal > 0 ? 'pb-20' : 'pb-3')}
+        >
           {dishes.map(({ item, emoji }) => (
             <li key={item.id}>
               <DishCard
@@ -277,7 +287,7 @@ export function DishCard({
                   type="button"
                   onClick={onRemove}
                   aria-label={t('guest.menu.removeOne', { name })}
-                  className="flex size-10 items-center justify-center rounded-full text-brand-700 active:scale-90"
+                  className="flex size-10 items-center justify-center rounded-full text-brand-700"
                 >
                   <Minus className="size-5" strokeWidth={2.75} />
                 </button>
@@ -290,7 +300,7 @@ export function DishCard({
               type="button"
               onClick={onAdd}
               aria-label={t('guest.menu.addOne', { name })}
-              className="flex size-10 items-center justify-center rounded-full bg-brand-600 text-white transition active:scale-90"
+              className="flex size-10 items-center justify-center rounded-full bg-brand-600 text-white"
             >
               <Plus className="size-5" strokeWidth={2.75} />
             </button>

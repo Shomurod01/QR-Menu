@@ -25,7 +25,6 @@ import { useStaffAlerts } from '../staff/alerts';
 import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
-import { WeakPasswordsBanner } from './WeakPasswordsBanner';
 
 const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean }[] = [
   { to: '/admin', icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
@@ -144,7 +143,6 @@ export function AdminLayout() {
         </div>
       )}
 
-      <WeakPasswordsBanner />
       <CallAlarm />
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />

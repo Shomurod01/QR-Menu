@@ -32,7 +32,6 @@ import { actorOf } from '../plugins/auth.js';
 import { hub } from '../realtime/hub.js';
 import { dailySummary, itemRanking, revenueTrend } from '../services/analytics.service.js';
 import { getFloor } from '../services/floor.service.js';
-import { forgetWeakPasswords, weakPasswordLogins } from '../services/weak-passwords.js';
 import { listOrders } from '../services/order.service.js';
 import { listPreOrders, updatePreOrder } from '../services/preorder.service.js';
 import { toCategoryDto, toMenuItemDto } from '../services/serializers.js';
@@ -247,6 +246,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     phone: true,
     active: true,
     shifts: { where: { endedAt: null }, select: { id: true }, take: 1 },
+    lockedUntil: true,
     _count: { select: { tables: { where: { active: true } } } },
   } as const;
 
@@ -258,6 +258,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     phone: string | null;
     active: boolean;
     shifts: { id: string }[];
+    lockedUntil: Date | null;
     _count: { tables: number };
   }): StaffDto => ({
     id: u.id,
@@ -268,6 +269,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     active: u.active,
     onShift: u.shifts.length > 0,
     tablesCount: u._count.tables,
+    locked: !!u.lockedUntil && u.lockedUntil > new Date(),
   });
 
   app.get('/staff', async () => {
@@ -279,12 +281,12 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
   });
 
   app.post('/staff', async (req, reply) => {
-    const { password, username, ...rest } = parse(createStaffSchema, req.body);
+    const { pin, username, ...rest } = parse(createStaffSchema, req.body);
     const login = username.toLowerCase();
     if (await prisma.user.findUnique({ where: { username: login } }))
       throw conflict('USERNAME_TAKEN');
     const user = await prisma.user.create({
-      data: { ...rest, username: login, passwordHash: await bcrypt.hash(password, 10) },
+      data: { ...rest, username: login, passwordHash: await bcrypt.hash(pin, 10) },
       select: staffSelect,
     });
     reply.code(201);
@@ -292,7 +294,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
   });
 
   app.put<IdParams>('/staff/:id', async (req) => {
-    const { password, username, ...rest } = parse(updateStaffSchema, req.body);
+    const { pin, username, ...rest } = parse(updateStaffSchema, req.body);
     const actor = actorOf(req);
     if (
       req.params.id === actor.id &&
@@ -311,22 +313,24 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
       data: {
         ...rest,
         ...(username ? { username: username.toLowerCase() } : {}),
-        ...(password
-          ? { passwordHash: await bcrypt.hash(password, 10), passwordChangedAt: new Date() }
+        // A new PIN also unlocks the account and signs the person out everywhere.
+        ...(pin
+          ? {
+              passwordHash: await bcrypt.hash(pin, 10),
+              passwordChangedAt: new Date(),
+              failedLogins: 0,
+              lockedUntil: null,
+            }
           : {}),
       },
       select: staffSelect,
     });
-    if (password || rest.active === false) forgetWeakPasswords();
     if (rest.active === false || (rest.role && rest.role !== 'WAITER')) {
       await prisma.table.updateMany({ where: { waiterId: user.id }, data: { waiterId: null } });
       hub.floorChanged();
     }
     return toStaff(user);
   });
-
-  /** Staff still using a password from the demo data, which is published in the manual. */
-  app.get('/weak-passwords', async () => weakPasswordLogins());
 
   // ───────────── Settings
   app.get('/settings', async () => getSettings());
