@@ -345,6 +345,17 @@ export const uz = {
     fullscreen: 'Toʻliq ekran',
   },
   admin: {
+    reset: {
+      button: 'Nolga tushirish',
+      title: 'Hisobotlarni nolga tushirish',
+      what: 'Barcha buyurtmalar, toʻlovlar, stol tashriflari, chaqiruvlar va oldindan buyurtmalar oʻchiriladi. Tushum, hisobotlar va buyurtmalar tarixi 0 dan boshlanadi, band stollar boʻshaydi.',
+      kept: 'Menyu, stollar va QR-kodlar, xodimlar va sozlamalar saqlanib qoladi.',
+      warning: 'Buni qaytarib boʻlmaydi.',
+      type: 'Tasdiqlash uchun {word} deb yozing',
+      word: 'TOZALASH',
+      confirm: 'Hammasini oʻchirish',
+      done: 'Hisobotlar nolga tushirildi',
+    },
     pin: {
       button: 'PIN',
       title: 'PIN-kodni oʻzgartirish',

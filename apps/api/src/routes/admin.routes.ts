@@ -32,6 +32,7 @@ import { actorOf } from '../plugins/auth.js';
 import { hub } from '../realtime/hub.js';
 import { dailySummary, itemRanking, revenueTrend } from '../services/analytics.service.js';
 import { getFloor } from '../services/floor.service.js';
+import { resetActivity } from '../services/reset.service.js';
 import { findByPin } from '../services/pins.js';
 import { listOrders } from '../services/order.service.js';
 import { listPreOrders, updatePreOrder } from '../services/preorder.service.js';
@@ -328,6 +329,13 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     if (pin && user.id === actor.id)
       await app.issueSession(reply, { id: user.id, role: user.role });
     return toStaff(user);
+  });
+
+  /** Reports to zero (see resetActivity). The body must say so, so no stray request can do it. */
+  app.post('/reset-activity', async (req, reply) => {
+    parse(z.object({ confirm: z.literal('RESET') }), req.body);
+    await resetActivity();
+    reply.code(204);
   });
 
   // ───────────── Settings

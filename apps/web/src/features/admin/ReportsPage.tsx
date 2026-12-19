@@ -18,6 +18,7 @@ import { useMoney } from '@/hooks/useRestaurant';
 import { useLocalized, useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { PageHeader } from './AdminLayout';
+import { ResetReports } from './ResetReports';
 import { useDailySummary, useItemRanking, useTrend } from './api';
 
 const BRAND = '#2196f3';
@@ -44,14 +45,17 @@ export function ReportsPage() {
         title={t('admin.reports.title')}
         subtitle={t('admin.reports.subtitle')}
         actions={
-          <Input
-            type="date"
-            value={date}
-            max={today()}
-            onChange={(e) => setDate(e.target.value || today())}
-            className="w-44"
-            aria-label={t('common.date')}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="date"
+              value={date}
+              max={today()}
+              onChange={(e) => setDate(e.target.value || today())}
+              className="w-44"
+              aria-label={t('common.date')}
+            />
+            <ResetReports />
+          </div>
         }
       />
 
