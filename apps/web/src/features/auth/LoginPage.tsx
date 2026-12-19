@@ -1,20 +1,25 @@
-import type { MeDto } from '@qr-menu/shared';
+import type { Locale, MeDto } from '@qr-menu/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Delete } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { LanguageSwitcher, Logo } from '@/components/domain';
 import { PageLoader } from '@/components/ui/misc';
 import { useRestaurant } from '@/hooks/useRestaurant';
-import { useT } from '@/i18n';
+import { useLocaleStore, useT } from '@/i18n';
 import { ApiError, api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useErrorMessage } from '@/lib/errors';
 import { unlockAudio } from '@/lib/sound';
-import { homeFor, useMe } from './auth';
+import { homeFor, isLoginPath, useMe } from './auth';
 
-export function LoginPage() {
+/** `locale` switches the screen's language, for the Russian address. */
+export function LoginPage({ locale }: { locale?: Locale } = {}) {
   const t = useT();
+  const setLocale = useLocaleStore((s) => s.setLocale);
+  useEffect(() => {
+    if (locale) setLocale(locale);
+  }, [locale, setLocale]);
   const navigate = useNavigate();
   const location = useLocation();
   const qc = useQueryClient();
@@ -35,7 +40,7 @@ export function LoginPage() {
       const user = await api.post<MeDto>('/auth/login', { pin: code });
       qc.setQueryData(['me'], user);
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/staff' ? from : homeFor(user.role), { replace: true });
+      navigate(from && !isLoginPath(from) ? from : homeFor(user.role), { replace: true });
     } catch (err) {
       setPin('');
       const minutes = (err instanceof ApiError &&

@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { PageLoader } from '@/components/ui/misc';
+import { STAFF_LOGIN, STAFF_LOGIN_RU } from '@/features/auth/auth';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RequireRole } from '@/features/auth/RequireRole';
 import { GuestLayout } from '@/features/guest/GuestLayout';
@@ -73,8 +74,8 @@ export const router = createBrowserRouter([
   { path: '/preorder', element: <PreorderPage /> },
   { path: '/preorder/:code', element: <PreorderStatusPage /> },
   // Staff sign-in lives on its own page; nothing on the guest side links to it.
-  { path: '/staff', element: <LoginPage /> },
-  { path: '/login', element: <Navigate to="/staff" replace /> },
+  { path: STAFF_LOGIN, element: <LoginPage /> },
+  ...STAFF_LOGIN_RU.map((path) => ({ path, element: <LoginPage locale="ru" /> })),
   {
     path: '/waiter',
     element: <RequireRole roles={['WAITER', 'ADMIN']}>{s(<WaiterLayout />)}</RequireRole>,

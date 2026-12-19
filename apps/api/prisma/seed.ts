@@ -702,7 +702,7 @@ async function main() {
 
   const base = process.env.PUBLIC_BASE_URL ?? 'http://localhost:5173';
   console.log('\n✔ Seed complete\n');
-  console.log('Staff sign-in at /staff (name / PIN):');
+  console.log('Staff sign-in at /xodimlar (PIN):');
   console.log('  Admin  / 1111 → /admin');
   console.log('  Ali    / 2222 → /waiter  (tables 1–4)');
   console.log('  Vali   / 3333 → /waiter  (tables 5–8)');
