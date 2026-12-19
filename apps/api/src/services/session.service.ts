@@ -43,8 +43,8 @@ const ACTIVE_SESSION: Prisma.TableSessionWhereInput = {
   status: { in: ['OPEN', 'BILL_REQUESTED'] },
 };
 
-export function toSessionDto(s: SessionWithRelations, latePercent: number): SessionDto {
-  const orders = s.orders.map((o) => toOrderDto(o, latePercent));
+export function toSessionDto(s: SessionWithRelations, lateMinutes: number): SessionDto {
+  const orders = s.orders.map((o) => toOrderDto(o, lateMinutes));
   const subtotal = orders.reduce((sum, o) => sum + o.total, 0);
   const pct = Number(s.serviceChargePercent);
   const serviceCharge = calcServiceCharge(subtotal, pct);
@@ -65,8 +65,8 @@ export function toSessionDto(s: SessionWithRelations, latePercent: number): Sess
   };
 }
 
-export function toSessionDetailDto(s: SessionWithRelations, latePercent: number): SessionDetailDto {
-  const base = toSessionDto(s, latePercent);
+export function toSessionDetailDto(s: SessionWithRelations, lateMinutes: number): SessionDetailDto {
+  const base = toSessionDto(s, lateMinutes);
   const lines = base.orders
     .filter((o) => o.status !== 'CANCELLED')
     .flatMap((o) =>
@@ -105,15 +105,15 @@ async function loadSession(
 }
 
 export async function getSessionDto(sessionId: string): Promise<SessionDto> {
-  const { latePercent } = await getSettings();
-  return toSessionDto(await loadSession({ id: sessionId }), latePercent);
+  const { lateMinutes } = await getSettings();
+  return toSessionDto(await loadSession({ id: sessionId }), lateMinutes);
 }
 
 export async function getSessionDetail(sessionId: string, actor: Actor): Promise<SessionDetailDto> {
   const s = await loadSession({ id: sessionId });
   assertCanServeTable(actor, s.table);
-  const { latePercent } = await getSettings();
-  return toSessionDetailDto(s, latePercent);
+  const { lateMinutes } = await getSettings();
+  return toSessionDetailDto(s, lateMinutes);
 }
 
 /** Resolves the guest token sent by phones at the table. Closed sessions are rejected. */
@@ -300,8 +300,8 @@ export async function closeSession(sessionId: string, input: CloseSessionInput, 
     });
   }
 
-  const { latePercent } = await getSettings();
-  const dto = toSessionDto(s, latePercent);
+  const { lateMinutes } = await getSettings();
+  const dto = toSessionDto(s, lateMinutes);
   // No payments listed = "table is free" button: the bill counts as settled without a method.
   const paid = input.payments.reduce((sum, p) => sum + p.amount, 0);
   if (input.payments.length > 0 && paid < dto.total) {

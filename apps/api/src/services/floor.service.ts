@@ -51,7 +51,7 @@ const floorInclude = {
 } satisfies Prisma.TableInclude;
 
 export async function getFloor(filter: { waiterId?: string } = {}): Promise<FloorTableDto[]> {
-  const { latePercent } = await getSettings();
+  const { lateMinutes } = await getSettings();
   const now = Date.now();
   const tables = await prisma.table.findMany({
     where: {
@@ -90,7 +90,7 @@ export async function getFloor(filter: { waiterId?: string } = {}): Promise<Floo
         active.map((o) =>
           delayLevel(now - orderClockStart(o).getTime(), {
             targetMinutes: o.targetMinutes,
-            latePercent,
+            lateMinutes,
           }),
         ),
       ),

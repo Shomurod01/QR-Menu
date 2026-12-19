@@ -5,22 +5,22 @@ export const MINUTE_MS = 60_000;
 export interface DelayThresholds {
   /** Target ("me'yoriy") time for the order, in minutes. */
   targetMinutes: number;
-  /** Percentage of the target after which an order becomes LATE (default 150 %). */
-  latePercent: number;
+  /** Minutes past the target after which an order becomes LATE (default 5). */
+  lateMinutes: number;
 }
 
 /**
  * ON_TIME  – elapsed ≤ target
- * WARNING  – target < elapsed ≤ target × latePercent
+ * WARNING  – target < elapsed ≤ target + lateMinutes
  * LATE     – beyond that
  */
 export function delayLevel(
   elapsedMs: number,
-  { targetMinutes, latePercent }: DelayThresholds,
+  { targetMinutes, lateMinutes }: DelayThresholds,
 ): DelayLevel {
   const target = targetMinutes * MINUTE_MS;
   if (elapsedMs <= target) return 'ON_TIME';
-  if (elapsedMs <= (target * latePercent) / 100) return 'WARNING';
+  if (elapsedMs <= target + lateMinutes * MINUTE_MS) return 'WARNING';
   return 'LATE';
 }
 

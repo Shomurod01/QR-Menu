@@ -42,7 +42,7 @@ export function serviceStats(orders: TimedOrder[]): ServiceStatsDto {
     (o) =>
       delayLevel(o.deliveredAt!.getTime() - orderClockStart(o).getTime(), {
         targetMinutes: o.targetMinutes,
-        latePercent: 100,
+        lateMinutes: 100,
       }) !== 'ON_TIME',
   );
   return {

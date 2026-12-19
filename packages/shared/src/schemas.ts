@@ -195,7 +195,7 @@ export const settingsSchema = z.object({
   currency: z.string().trim().min(1).max(8),
   serviceChargePercent: z.number().min(0).max(30),
   orderGuardMode: z.enum(ORDER_GUARD_MODES),
-  latePercent: z.number().int().min(110).max(500),
+  lateMinutes: z.number().int().min(1).max(120),
   publicBaseUrl: z.string().trim().max(200),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;

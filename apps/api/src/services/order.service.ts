@@ -54,8 +54,8 @@ export async function buildOrderLines(items: OrderItemInput[]) {
 }
 
 async function toDto(order: OrderWithRelations): Promise<OrderDto> {
-  const { latePercent } = await getSettings();
-  return toOrderDto(order, latePercent);
+  const { lateMinutes } = await getSettings();
+  return toOrderDto(order, lateMinutes);
 }
 
 function emitOrder(
@@ -259,7 +259,7 @@ export async function cancelOrderItem(itemId: string, reason: string, actor: Act
 
 /** Kitchen display: everything accepted but not yet delivered, oldest first. */
 export async function listKitchenOrders(): Promise<OrderDto[]> {
-  const { latePercent } = await getSettings();
+  const { lateMinutes } = await getSettings();
   const horizon = new Date(Date.now() + 90 * 60_000); // pre-orders appear 90 min before arrival
   const orders = await prisma.order.findMany({
     where: {
@@ -269,12 +269,12 @@ export async function listKitchenOrders(): Promise<OrderDto[]> {
     include: orderInclude,
     orderBy: { createdAt: 'asc' },
   });
-  return orders.map((o) => toOrderDto(o, latePercent));
+  return orders.map((o) => toOrderDto(o, lateMinutes));
 }
 
 /** Waiter app: active orders on the waiter's tables (or all, for admins). */
 export async function listActiveOrders(actor: Actor): Promise<OrderDto[]> {
-  const { latePercent } = await getSettings();
+  const { lateMinutes } = await getSettings();
   const orders = await prisma.order.findMany({
     where: {
       status: { in: [...ACTIVE_ORDER_STATUSES] },
@@ -286,7 +286,7 @@ export async function listActiveOrders(actor: Actor): Promise<OrderDto[]> {
     include: orderInclude,
     orderBy: { createdAt: 'asc' },
   });
-  return orders.map((o) => toOrderDto(o, latePercent));
+  return orders.map((o) => toOrderDto(o, lateMinutes));
 }
 
 /** Admin order history with filters. */
@@ -297,7 +297,7 @@ export async function listOrders(q: {
   page: number;
   pageSize: number;
 }): Promise<Paginated<OrderDto>> {
-  const { latePercent } = await getSettings();
+  const { lateMinutes } = await getSettings();
   const where: Prisma.OrderWhereInput = {
     status: q.status,
     tableId: q.tableId,
@@ -317,7 +317,7 @@ export async function listOrders(q: {
     }),
   ]);
   return {
-    items: orders.map((o) => toOrderDto(o, latePercent)),
+    items: orders.map((o) => toOrderDto(o, lateMinutes)),
     total,
     page: q.page,
     pageSize: q.pageSize,

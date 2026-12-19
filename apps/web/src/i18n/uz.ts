@@ -562,8 +562,8 @@ export const uz = {
       },
       timing: 'Kechikish meʼyorlari',
       timingHint: 'Meʼyoriy vaqtlar har bir kategoriya uchun Menyu boʻlimida sozlanadi',
-      latePercent: 'Qizil chegara (%)',
-      latePercentHint: 'Meʼyordan oshsa — sariq, {p}% dan oshsa — qizil',
+      lateMinutes: 'Qizil chegara (daqiqa)',
+      lateMinutesHint: 'Meʼyoriy vaqtdan oshsa — sariq, yana {p} daqiqa oshsa — qizil',
     },
   },
 };

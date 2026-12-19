@@ -77,7 +77,7 @@ export function orderTotal(o: {
   return o.items.reduce((sum, i) => (i.cancelled ? sum : sum + i.unitPrice * i.quantity), 0);
 }
 
-export function toOrderDto(o: OrderWithRelations, latePercent: number, now = Date.now()): OrderDto {
+export function toOrderDto(o: OrderWithRelations, lateMinutes: number, now = Date.now()): OrderDto {
   const end = o.deliveredAt?.getTime() ?? o.cancelledAt?.getTime() ?? o.paidAt?.getTime() ?? now;
   const elapsed = Math.max(0, end - orderClockStart(o).getTime());
   return {
@@ -95,7 +95,7 @@ export function toOrderDto(o: OrderWithRelations, latePercent: number, now = Dat
     cancelReason: o.cancelReason,
     scheduledFor: iso(o.scheduledFor),
     targetMinutes: o.targetMinutes,
-    delay: delayLevel(elapsed, { targetMinutes: o.targetMinutes, latePercent }),
+    delay: delayLevel(elapsed, { targetMinutes: o.targetMinutes, lateMinutes }),
     total: o.status === 'CANCELLED' ? 0 : orderTotal(o),
     table: o.table ? toTableRef(o.table) : null,
     waiter: o.waiter,

@@ -709,18 +709,18 @@ export function SettingsPage() {
           />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
             <Field
-              label={t('admin.settings.latePercent')}
-              hint={t('admin.settings.latePercentHint', { p: form.latePercent })}
+              label={t('admin.settings.lateMinutes')}
+              hint={t('admin.settings.lateMinutesHint', { p: form.lateMinutes })}
             >
               {(id) => (
                 <Input
                   id={id}
                   type="number"
-                  min={110}
-                  max={500}
-                  step={10}
-                  value={form.latePercent}
-                  onChange={(e) => set('latePercent', Number(e.target.value))}
+                  min={1}
+                  max={120}
+                  step={1}
+                  value={form.lateMinutes}
+                  onChange={(e) => set('lateMinutes', Number(e.target.value))}
                 />
               )}
             </Field>

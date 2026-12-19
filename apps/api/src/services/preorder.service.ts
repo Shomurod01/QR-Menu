@@ -19,7 +19,7 @@ type PreOrderWithRelations = Prisma.PreOrderGetPayload<{ include: typeof preOrde
 /** How far around the arrival time a pre-order is linked to a newly opened table session. */
 const ATTACH_WINDOW_MS = 3 * 60 * 60_000;
 
-function toDto(p: PreOrderWithRelations, latePercent: number): PreOrderDto {
+function toDto(p: PreOrderWithRelations, lateMinutes: number): PreOrderDto {
   return {
     id: p.id,
     code: p.code,
@@ -31,7 +31,7 @@ function toDto(p: PreOrderWithRelations, latePercent: number): PreOrderDto {
     note: p.note,
     createdAt: p.createdAt.toISOString(),
     table: p.table ? toTableRef(p.table) : null,
-    order: toOrderDto(p.order, latePercent),
+    order: toOrderDto(p.order, lateMinutes),
   };
 }
 
@@ -79,8 +79,8 @@ export async function createPreOrder(input: CreatePreOrderInput): Promise<PreOrd
     { kind: 'PREORDER', tableId: created.tableId, tableNumber: created.table?.number ?? null },
     { admins: true },
   );
-  const { latePercent } = await getSettings();
-  return toDto(created, latePercent);
+  const { lateMinutes } = await getSettings();
+  return toDto(created, lateMinutes);
 }
 
 export async function getPreOrderByCode(code: string): Promise<PreOrderDto> {
@@ -89,8 +89,8 @@ export async function getPreOrderByCode(code: string): Promise<PreOrderDto> {
     include: preOrderInclude,
   });
   if (!p) throw notFound('PREORDER_NOT_FOUND');
-  const { latePercent } = await getSettings();
-  return toDto(p, latePercent);
+  const { lateMinutes } = await getSettings();
+  return toDto(p, lateMinutes);
 }
 
 export async function listPreOrders(date?: string): Promise<PreOrderDto[]> {
@@ -100,8 +100,8 @@ export async function listPreOrders(date?: string): Promise<PreOrderDto[]> {
     include: preOrderInclude,
     orderBy: { arrivalAt: 'asc' },
   });
-  const { latePercent } = await getSettings();
-  return p.map((x) => toDto(x, latePercent));
+  const { lateMinutes } = await getSettings();
+  return p.map((x) => toDto(x, lateMinutes));
 }
 
 /**
@@ -149,8 +149,8 @@ export async function updatePreOrder(
     waiterId: null,
   });
   const full = await prisma.preOrder.findUniqueOrThrow({ where: { id }, include: preOrderInclude });
-  const { latePercent } = await getSettings();
-  return toDto(full, latePercent);
+  const { lateMinutes } = await getSettings();
+  return toDto(full, lateMinutes);
 }
 
 async function seat(preOrderId: string, orderId: string, sessionId: string, tableId: string) {

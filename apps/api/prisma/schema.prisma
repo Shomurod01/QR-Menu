@@ -74,8 +74,8 @@ model Settings {
   currency             String         @default("so'm")
   serviceChargePercent Decimal        @default(0) @db.Decimal(5, 2)
   orderGuardMode       OrderGuardMode @default(WAITER_CONFIRMS)
-  /// Order turns red after target × latePercent / 100.
-  latePercent          Int            @default(150)
+  /// Order turns red this many minutes after its target time.
+  lateMinutes          Int            @default(5)
   publicBaseUrl        String         @default("http://localhost:5173")
   /// Wrong staff PINs in a row (any account), and until when PIN sign-in is refused.
   pinFailures          Int            @default(0)

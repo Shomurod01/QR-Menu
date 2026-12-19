@@ -6,7 +6,7 @@ const DEFAULTS: SettingsInput = {
   currency: "so'm",
   serviceChargePercent: 10,
   orderGuardMode: 'WAITER_CONFIRMS',
-  latePercent: 150,
+  lateMinutes: 5,
   publicBaseUrl: 'http://localhost:5173',
 };
 
@@ -23,7 +23,7 @@ export async function getSettings(): Promise<SettingsDto> {
     currency: row.currency,
     serviceChargePercent: Number(row.serviceChargePercent),
     orderGuardMode: row.orderGuardMode,
-    latePercent: row.latePercent,
+    lateMinutes: row.lateMinutes,
     publicBaseUrl: row.publicBaseUrl,
   };
   cache = { value, at: Date.now() };

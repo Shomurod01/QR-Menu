@@ -10,7 +10,7 @@ import { getSettings } from '../services/settings.service.js';
  * and both the admin and the table's waiter are warned. Each level is alerted only once.
  */
 export async function checkDelays(now = Date.now()): Promise<number> {
-  const { latePercent } = await getSettings();
+  const { lateMinutes } = await getSettings();
   const orders = await prisma.order.findMany({
     where: { status: { in: ['NEW', 'ACCEPTED', 'PREPARING', 'READY'] }, sessionId: { not: null } },
     include: { table: true },
@@ -20,7 +20,7 @@ export async function checkDelays(now = Date.now()): Promise<number> {
   for (const o of orders) {
     const level = delayLevel(now - orderClockStart(o).getTime(), {
       targetMinutes: o.targetMinutes,
-      latePercent,
+      lateMinutes,
     });
     if (DELAY_LEVELS.indexOf(level) <= DELAY_LEVELS.indexOf(o.alertLevel)) continue;
 

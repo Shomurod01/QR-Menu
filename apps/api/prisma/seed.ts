@@ -440,7 +440,7 @@ async function main() {
       currency: "so'm",
       serviceChargePercent: 10,
       orderGuardMode: 'WAITER_CONFIRMS',
-      latePercent: 150,
+      lateMinutes: 5,
       publicBaseUrl: process.env.PUBLIC_BASE_URL ?? 'http://localhost:5173',
     },
   });
