@@ -342,6 +342,16 @@ export const ru: Dictionary = {
     fullscreen: 'Во весь экран',
   },
   admin: {
+    pin: {
+      button: 'PIN',
+      title: 'Сменить PIN-код',
+      mine: 'Мой PIN-код',
+      new: 'Новый PIN-код',
+      repeat: 'Ещё раз',
+      mismatch: 'PIN-коды не совпадают',
+      note: 'Старый PIN сразу перестанет работать, сотрудник выйдет на других устройствах.',
+      saved: 'PIN-код изменён',
+    },
     nav: {
       label: 'Панель управления',
       dashboard: 'Зал',

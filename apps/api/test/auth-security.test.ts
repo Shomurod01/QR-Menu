@@ -92,4 +92,30 @@ describe('staff PIN sign-in', () => {
       payload: { pin: '3333' },
     });
   });
+
+  it('keeps admins signed in when they change their own PIN', async () => {
+    const admin = await login('1111');
+    const self = await prisma.user.findUniqueOrThrow({ where: { username: 'admin' } });
+    await new Promise((r) => setTimeout(r, 1100));
+    const put = await app.inject({
+      method: 'PUT',
+      url: `/api/admin/staff/${self.id}`,
+      headers: admin.headers,
+      payload: { pin: '8888' },
+    });
+    expect(put.statusCode).toBe(200);
+    const cookie = put.cookies.find((c) => c.name === 'qr_staff');
+    expect(cookie).toBeDefined();
+    const headers = { cookie: `qr_staff=${cookie!.value}` };
+    expect((await app.inject({ url: '/api/auth/me', headers })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/api/auth/me', headers: admin.headers })).statusCode).toBe(
+      401,
+    );
+    await app.inject({
+      method: 'PUT',
+      url: `/api/admin/staff/${self.id}`,
+      headers,
+      payload: { pin: '1111' },
+    });
+  });
 });

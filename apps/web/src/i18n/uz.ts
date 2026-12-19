@@ -345,6 +345,16 @@ export const uz = {
     fullscreen: 'Toʻliq ekran',
   },
   admin: {
+    pin: {
+      button: 'PIN',
+      title: 'PIN-kodni oʻzgartirish',
+      mine: 'Mening PIN-kodim',
+      new: 'Yangi PIN-kod',
+      repeat: 'Yana bir marta',
+      mismatch: 'PIN-kodlar bir xil emas',
+      note: 'Eski PIN darhol ishlamay qoladi va bu xodim boshqa qurilmalardan chiqariladi.',
+      saved: 'PIN-kod oʻzgartirildi',
+    },
     nav: {
       label: 'Boshqaruv paneli',
       dashboard: 'Zal',

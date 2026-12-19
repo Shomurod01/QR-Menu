@@ -9,7 +9,15 @@ import {
   type SettingsInput,
   type StaffDto,
 } from '@qr-menu/shared';
-import { CalendarClock, ChevronLeft, ChevronRight, Phone, Plus, Users } from 'lucide-react';
+import {
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  KeyRound,
+  Phone,
+  Plus,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { OrderStatusBadge } from '@/components/domain';
 import { Badge, type Tone } from '@/components/ui/Badge';
@@ -26,6 +34,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { StaffOrderCard } from '../staff/session/StaffOrderCard';
 import { useFloor } from '../staff/api';
 import { PageHeader } from './AdminLayout';
+import { PinDialog } from './PinDialog';
 import { useAdminMutation, useOrderHistory, usePreorders, useSettings, useStaff } from './api';
 import { formatTime, useFormatDate } from '@/lib/dates';
 
@@ -362,6 +371,7 @@ export function StaffPage() {
   const t = useT();
   const { data: staff, isLoading } = useStaff();
   const [editing, setEditing] = useState<StaffDto | 'new' | null>(null);
+  const [pinFor, setPinFor] = useState<StaffDto | null>(null);
   if (isLoading || !staff) return <PageLoader />;
 
   return (
@@ -422,7 +432,16 @@ export function StaffPage() {
                       <Badge tone="late">{t('admin.staff.inactive')}</Badge>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3 text-right whitespace-nowrap">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<KeyRound className="size-4" />}
+                      onClick={() => setPinFor(s)}
+                      className="mr-2"
+                    >
+                      {t('admin.pin.button')}
+                    </Button>
                     <Button size="sm" variant="secondary" onClick={() => setEditing(s)}>
                       {t('common.edit')}
                     </Button>
@@ -436,6 +455,7 @@ export function StaffPage() {
       {editing && (
         <StaffEditor member={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       )}
+      {pinFor && <PinDialog person={pinFor} onClose={() => setPinFor(null)} />}
     </>
   );
 }

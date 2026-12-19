@@ -1,5 +1,5 @@
 import type { FloorTableDto } from '@qr-menu/shared';
-import { BellRing, Clock3, ReceiptText, Users } from 'lucide-react';
+import { BellRing, Clock3, ReceiptText, UserRound, Users } from 'lucide-react';
 import { DELAY_STYLE, TABLE_STYLE } from '@/components/domain';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
@@ -48,18 +48,32 @@ export function TableTile({
         </span>
         <span className={cn('mt-1.5 size-3 rounded-full ring-4 ring-white/60', dot)} aria-hidden />
       </div>
-      <p className="mt-1.5 text-xs leading-tight font-bold break-words">
-        {variant === 'status'
-          ? t(`status.table.${table.status}`)
-          : free
-            ? t('status.table.FREE')
-            : (table.waiter?.name ?? t('admin.floor.unassigned'))}
-      </p>
+      {variant === 'status' ? (
+        <p className="mt-1.5 text-xs leading-tight font-bold break-words">
+          {t(`status.table.${table.status}`)}
+        </p>
+      ) : (
+        // Admin map: whose table it is, free or busy.
+        <p
+          className={cn(
+            'mt-1.5 flex min-w-0 items-start gap-1 text-[13px] leading-tight font-bold',
+            !table.waiter && 'text-muted',
+          )}
+        >
+          <UserRound className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">
+            {table.waiter?.name ?? t('admin.floor.unassigned')}
+          </span>
+        </p>
+      )}
       <div className="mt-auto flex w-full flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-[11px] font-bold whitespace-nowrap text-ink-2/80">
         {free ? (
-          <span className="inline-flex items-center gap-1">
-            <Users className="size-3.5" /> {table.seats}
-          </span>
+          <>
+            {variant === 'delay' && <span>{t('status.table.FREE')}</span>}
+            <span className="inline-flex items-center gap-1">
+              <Users className="size-3.5" /> {table.seats}
+            </span>
+          </>
         ) : (
           <>
             {table.elapsedMinutes !== null && (

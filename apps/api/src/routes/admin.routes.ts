@@ -292,7 +292,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     return toStaff(user);
   });
 
-  app.put<IdParams>('/staff/:id', async (req) => {
+  app.put<IdParams>('/staff/:id', async (req, reply) => {
     const { pin, username, ...rest } = parse(updateStaffSchema, req.body);
     const actor = actorOf(req);
     if (
@@ -323,6 +323,10 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
       await prisma.table.updateMany({ where: { waiterId: user.id }, data: { waiterId: null } });
       hub.floorChanged();
     }
+    // The new PIN ends every session of that person, including this one when admins change
+    // their own: sign them straight back in.
+    if (pin && user.id === actor.id)
+      await app.issueSession(reply, { id: user.id, role: user.role });
     return toStaff(user);
   });
 

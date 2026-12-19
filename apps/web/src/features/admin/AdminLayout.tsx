@@ -3,6 +3,7 @@ import {
   CalendarClock,
   ChefHat,
   LayoutDashboard,
+  KeyRound,
   ListOrdered,
   Menu as MenuIcon,
   QrCode,
@@ -25,6 +26,7 @@ import { useStaffAlerts } from '../staff/alerts';
 import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
+import { PinDialog } from './PinDialog';
 
 const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean }[] = [
   { to: '/admin', icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
@@ -42,6 +44,7 @@ export function AdminLayout() {
   const t = useT();
   const location = useLocation();
   const { data: me } = useMe();
+  const [myPin, setMyPin] = useState(false);
   const { data: restaurant } = useRestaurant();
   const notify = useStaffAlerts();
   const push = useAlertFeed((s) => s.push);
@@ -102,6 +105,13 @@ export function AdminLayout() {
         </div>
         <LogoutButton className="text-white hover:bg-white/15" />
       </div>
+      <button
+        type="button"
+        onClick={() => setMyPin(true)}
+        className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+      >
+        <KeyRound className="size-4" aria-hidden /> {t('admin.pin.mine')}
+      </button>
       <LanguageSwitcher tone="dark" />
     </div>
   );
@@ -144,6 +154,7 @@ export function AdminLayout() {
       )}
 
       <CallAlarm />
+      {myPin && me && <PinDialog person={me} onClose={() => setMyPin(false)} />}
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>
