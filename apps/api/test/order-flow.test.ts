@@ -13,12 +13,11 @@ let app: FastifyInstance;
 
 const json = <T>(res: LightMyRequestResponse) => res.json() as T;
 
-async function login(username: string, pin: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { username } });
+async function login(_username: string, pin: string) {
   const res = await app.inject({
     method: 'POST',
     url: '/api/auth/login',
-    payload: { userId: user.id, pin },
+    payload: { pin },
   });
   expect(res.statusCode).toBe(200);
   const cookie = res.cookies.find((c) => c.name === 'qr_staff');
@@ -60,15 +59,14 @@ afterAll(async () => {
 
 describe('auth', () => {
   it('rejects a wrong PIN', async () => {
-    const admin = await prisma.user.findUniqueOrThrow({ where: { username: 'admin' } });
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
-      payload: { userId: admin.id, pin: '0000' },
+      payload: { pin: '0000' },
     });
     expect(res.statusCode).toBe(401);
     expect(json<{ error: { code: string } }>(res).error.code).toBe('INVALID_PIN');
-    await prisma.user.update({ where: { id: admin.id }, data: { failedLogins: 0 } });
+    await prisma.settings.update({ where: { id: 1 }, data: { pinFailures: 0 } });
   });
 
   it('keeps staff endpoints private', async () => {

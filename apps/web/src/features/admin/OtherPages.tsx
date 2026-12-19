@@ -421,11 +421,6 @@ export function StaffPage() {
                     ) : (
                       <Badge tone="late">{t('admin.staff.inactive')}</Badge>
                     )}
-                    {s.locked && (
-                      <Badge tone="late" className="ml-1.5">
-                        {t('admin.staff.locked')}
-                      </Badge>
-                    )}
                   </td>
                   <td className="px-5 py-3 text-right">
                     <Button size="sm" variant="secondary" onClick={() => setEditing(s)}>

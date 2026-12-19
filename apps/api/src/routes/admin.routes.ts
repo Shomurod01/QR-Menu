@@ -32,6 +32,7 @@ import { actorOf } from '../plugins/auth.js';
 import { hub } from '../realtime/hub.js';
 import { dailySummary, itemRanking, revenueTrend } from '../services/analytics.service.js';
 import { getFloor } from '../services/floor.service.js';
+import { findByPin } from '../services/pins.js';
 import { listOrders } from '../services/order.service.js';
 import { listPreOrders, updatePreOrder } from '../services/preorder.service.js';
 import { toCategoryDto, toMenuItemDto } from '../services/serializers.js';
@@ -246,7 +247,6 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     phone: true,
     active: true,
     shifts: { where: { endedAt: null }, select: { id: true }, take: 1 },
-    lockedUntil: true,
     _count: { select: { tables: { where: { active: true } } } },
   } as const;
 
@@ -258,7 +258,6 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     phone: string | null;
     active: boolean;
     shifts: { id: string }[];
-    lockedUntil: Date | null;
     _count: { tables: number };
   }): StaffDto => ({
     id: u.id,
@@ -269,7 +268,6 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     active: u.active,
     onShift: u.shifts.length > 0,
     tablesCount: u._count.tables,
-    locked: !!u.lockedUntil && u.lockedUntil > new Date(),
   });
 
   app.get('/staff', async () => {
@@ -285,6 +283,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     const login = username.toLowerCase();
     if (await prisma.user.findUnique({ where: { username: login } }))
       throw conflict('USERNAME_TAKEN');
+    if (await findByPin(pin)) throw conflict('PIN_TAKEN');
     const user = await prisma.user.create({
       data: { ...rest, username: login, passwordHash: await bcrypt.hash(pin, 10) },
       select: staffSelect,
@@ -308,20 +307,15 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
       });
       if (clash) throw conflict('USERNAME_TAKEN');
     }
+    // The PIN alone says who signs in, so two active people can't share one.
+    if (pin && (await findByPin(pin, req.params.id))) throw conflict('PIN_TAKEN');
     const user = await prisma.user.update({
       where: { id: req.params.id },
       data: {
         ...rest,
         ...(username ? { username: username.toLowerCase() } : {}),
-        // A new PIN also unlocks the account and signs the person out everywhere.
-        ...(pin
-          ? {
-              passwordHash: await bcrypt.hash(pin, 10),
-              passwordChangedAt: new Date(),
-              failedLogins: 0,
-              lockedUntil: null,
-            }
-          : {}),
+        // A new PIN signs the person out everywhere.
+        ...(pin ? { passwordHash: await bcrypt.hash(pin, 10), passwordChangedAt: new Date() } : {}),
       },
       select: staffSelect,
     });

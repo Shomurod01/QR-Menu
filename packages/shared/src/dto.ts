@@ -168,15 +168,6 @@ export interface StaffDto {
   active: boolean;
   onShift: boolean;
   tablesCount: number;
-  /** Too many wrong PINs: sign-in refused until a new PIN is set or the lock runs out. */
-  locked: boolean;
-}
-
-/** A name on the staff sign-in screen. */
-export interface StaffTileDto {
-  id: string;
-  name: string;
-  role: Role;
 }
 
 export interface MeDto {

@@ -7,20 +7,19 @@ import { prisma } from '../src/lib/prisma.js';
 
 let app: FastifyInstance;
 
-async function login(username: string, pin: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { username } });
-  const res = await app.inject({
-    method: 'POST',
-    url: '/api/auth/login',
-    payload: { userId: user.id, pin },
-  });
+async function login(pin: string) {
+  const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { pin } });
   const cookie = res.cookies.find((c) => c.name === 'qr_staff');
   return {
     status: res.statusCode,
     code: (res.json() as { error?: { code: string } }).error?.code,
+    name: (res.json() as { name?: string }).name,
     headers: { cookie: `qr_staff=${cookie?.value}` },
   };
 }
+
+const resetPause = () =>
+  prisma.settings.update({ where: { id: 1 }, data: { pinFailures: 0, pinLockedUntil: null } });
 
 beforeAll(async () => {
   app = await buildApp(loadConfig({ ...process.env, NODE_ENV: 'test' }));
@@ -28,43 +27,48 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await resetPause();
   await app.close();
   await prisma.$disconnect();
 });
 
 describe('staff PIN sign-in', () => {
-  it('lists active staff names for the sign-in screen, without logins', async () => {
-    const res = await app.inject({ url: '/api/auth/staff' });
-    const tiles = res.json() as Record<string, unknown>[];
-    expect(tiles.map((t) => t.name)).toEqual(expect.arrayContaining(['Admin', 'Ali']));
-    expect(Object.keys(tiles[0]!).sort()).toEqual(['id', 'name', 'role']);
+  it('signs in by PIN alone and knows who it is', async () => {
+    expect((await login('2222')).name).toBe('Ali');
+    expect((await login('5555')).name).toBe('Oshpaz');
   });
 
-  it('locks the account after five wrong PINs and unlocks it with a new PIN', async () => {
-    const admin = await login('admin', '1111');
-    for (let i = 0; i < 5; i++) expect((await login('sardor', '9999')).code).toBe('INVALID_PIN');
-    const locked = await login('sardor', '4444');
-    expect(locked.status).toBe(429);
-    expect(locked.code).toBe('ACCOUNT_LOCKED');
+  it(
+    'pauses PIN sign-in for everyone after five wrong PINs, until a correct one later',
+    { timeout: 30_000 },
+    async () => {
+      for (let i = 0; i < 5; i++) expect((await login('9999')).code).toBe('INVALID_PIN');
+      const paused = await login('1111');
+      expect(paused.status).toBe(429);
+      expect(paused.code).toBe('PIN_LOGIN_PAUSED');
+      await prisma.settings.update({ where: { id: 1 }, data: { pinLockedUntil: new Date(0) } });
+      expect((await login('1111')).status).toBe(200);
+      const guard = await prisma.settings.findUniqueOrThrow({ where: { id: 1 } });
+      expect(guard.pinFailures).toBe(0);
+    },
+  );
 
-    const sardor = await prisma.user.findUniqueOrThrow({ where: { username: 'sardor' } });
-    const staff = await app.inject({ url: '/api/admin/staff', headers: admin.headers });
-    expect(
-      (staff.json() as { id: string; locked: boolean }[]).find((s) => s.id === sardor.id)?.locked,
-    ).toBe(true);
-
-    await app.inject({
+  it('refuses a PIN that another active staff member already has', async () => {
+    const admin = await login('1111');
+    const vali = await prisma.user.findUniqueOrThrow({ where: { username: 'vali' } });
+    const res = await app.inject({
       method: 'PUT',
-      url: `/api/admin/staff/${sardor.id}`,
+      url: `/api/admin/staff/${vali.id}`,
       headers: admin.headers,
-      payload: { pin: '4444' },
+      payload: { pin: '2222' },
     });
-    expect((await login('sardor', '4444')).status).toBe(200);
+    expect(res.statusCode).toBe(409);
+    expect((res.json() as { error: { code: string } }).error.code).toBe('PIN_TAKEN');
   });
 
   it('ends sessions opened before the PIN was changed', async () => {
-    const admin = await login('admin', '1111');
-    const waiter = await login('vali', '3333');
+    const admin = await login('1111');
+    const waiter = await login('3333');
     expect(waiter.status).toBe(200);
     const me = () => app.inject({ url: '/api/auth/me', headers: waiter.headers });
     expect((await me()).statusCode).toBe(200);
@@ -80,8 +84,7 @@ describe('staff PIN sign-in', () => {
     });
     expect(put.statusCode).toBe(200);
     expect((await me()).statusCode).toBe(401);
-    expect((await login('vali', '7777')).status).toBe(200);
-    // Back to the seed PIN for the other tests.
+    expect((await login('7777')).name).toBe('Vali');
     await app.inject({
       method: 'PUT',
       url: `/api/admin/staff/${vali.id}`,

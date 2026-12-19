@@ -31,12 +31,9 @@ const localizedLongText = z.object({
 });
 
 // ───────────── Auth ─────────────
-/** Staff sign in by picking their name and typing a 4-digit PIN. */
+/** Staff sign in with a 4-digit PIN alone; every active staff member has a different one. */
 export const pinSchema = z.string().regex(/^\d{4}$/, 'PIN must be 4 digits');
-export const loginSchema = z.object({
-  userId: id,
-  pin: pinSchema,
-});
+export const loginSchema = z.object({ pin: pinSchema });
 export type LoginInput = z.infer<typeof loginSchema>;
 
 // ───────────── Ordering ─────────────
