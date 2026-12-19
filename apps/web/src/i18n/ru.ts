@@ -337,6 +337,8 @@ export const ru: Dictionary = {
     fullscreen: 'Во весь экран',
   },
   admin: {
+    weakPasswords:
+      'Опасно: {logins} всё ещё используют демо-пароль. Эти пароли есть в инструкции — смените их в разделе «Сотрудники».',
     nav: {
       label: 'Панель управления',
       dashboard: 'Зал',

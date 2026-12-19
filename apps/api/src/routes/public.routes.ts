@@ -122,7 +122,8 @@ export async function publicRoutes(app: FastifyInstance) {
     },
   );
 
-  app.get<{ Params: { code: string } }>('/preorders/:code', async (req) =>
+  // Shows the guest's name and phone: limit guessing of codes.
+  app.get<{ Params: { code: string } }>('/preorders/:code', guestLimit, async (req) =>
     getPreOrderByCode(req.params.code),
   );
 }

@@ -27,7 +27,10 @@ async function hasPendingMigrations() {
 
 try {
   if (await hasPendingMigrations()) {
-    execFileSync('npx', ['prisma', 'migrate', 'deploy'], { stdio: 'inherit' });
+    execFileSync('npx', ['prisma', 'migrate', 'deploy'], {
+      stdio: 'inherit',
+      shell: process.platform === 'win32', // npx is npx.cmd there
+    });
   }
   await bootstrap(prisma);
 } catch (err) {

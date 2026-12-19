@@ -7,6 +7,7 @@ import fastifyStatic from '@fastify/static';
 import { Prisma } from '@prisma/client';
 import Fastify, { type FastifyError } from 'fastify';
 import type { AppConfig } from './config.js';
+import { clientIp } from './lib/client-ip.js';
 import { AppError } from './lib/errors.js';
 import authPlugin from './plugins/auth.js';
 import { adminRoutes } from './routes/admin.routes.js';
@@ -36,7 +37,12 @@ export async function buildApp(config: AppConfig) {
   });
   await app.register(cors, { origin: config.WEB_ORIGIN.split(','), credentials: true });
   // Limits protect the public guest endpoints; the integration tests make many calls from one IP.
-  await app.register(rateLimit, { global: false, allowList: () => config.NODE_ENV === 'test' });
+  await app.register(rateLimit, {
+    global: false,
+    allowList: () => config.NODE_ENV === 'test',
+    // req.ip trusts the whole X-Forwarded-For list, which visitors can write to.
+    keyGenerator: (req) => clientIp(req.headers['x-forwarded-for'], req.socket.remoteAddress ?? ''),
+  });
   await app.register(multipart);
   await app.register(authPlugin, {
     secret: config.JWT_SECRET,

@@ -32,6 +32,7 @@ import { actorOf } from '../plugins/auth.js';
 import { hub } from '../realtime/hub.js';
 import { dailySummary, itemRanking, revenueTrend } from '../services/analytics.service.js';
 import { getFloor } from '../services/floor.service.js';
+import { forgetWeakPasswords, weakPasswordLogins } from '../services/weak-passwords.js';
 import { listOrders } from '../services/order.service.js';
 import { listPreOrders, updatePreOrder } from '../services/preorder.service.js';
 import { toCategoryDto, toMenuItemDto } from '../services/serializers.js';
@@ -310,10 +311,13 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
       data: {
         ...rest,
         ...(username ? { username: username.toLowerCase() } : {}),
-        ...(password ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
+        ...(password
+          ? { passwordHash: await bcrypt.hash(password, 10), passwordChangedAt: new Date() }
+          : {}),
       },
       select: staffSelect,
     });
+    if (password || rest.active === false) forgetWeakPasswords();
     if (rest.active === false || (rest.role && rest.role !== 'WAITER')) {
       await prisma.table.updateMany({ where: { waiterId: user.id }, data: { waiterId: null } });
       hub.floorChanged();
@@ -321,15 +325,8 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     return toStaff(user);
   });
 
-  // TEMPORARY: which client-address headers reach the server (to fix rate limiting).
-  app.get('/diag/ip', async (req) => ({
-    ip: req.ip,
-    ips: req.ips,
-    socket: req.socket.remoteAddress,
-    headers: Object.fromEntries(
-      Object.entries(req.headers).filter(([k]) => /ip|forward|cf-|client|real|via|render/i.test(k)),
-    ),
-  }));
+  /** Staff still using a password from the demo data, which is published in the manual. */
+  app.get('/weak-passwords', async () => weakPasswordLogins());
 
   // ───────────── Settings
   app.get('/settings', async () => getSettings());

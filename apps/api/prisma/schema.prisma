@@ -85,6 +85,8 @@ model User {
   name         String
   username     String   @unique
   passwordHash String
+  /// Staff sessions issued before this moment are no longer accepted.
+  passwordChangedAt DateTime @default(now())
   role         Role
   phone        String?
   active       Boolean  @default(true)

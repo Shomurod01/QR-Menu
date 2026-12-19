@@ -340,6 +340,8 @@ export const uz = {
     fullscreen: 'Toʻliq ekran',
   },
   admin: {
+    weakPasswords:
+      'Xavfli: {logins} hali ham namunaviy paroldan foydalanmoqda. Bu parollar qoʻllanmada yozilgan — Xodimlar boʻlimida darhol almashtiring.',
     nav: {
       label: 'Boshqaruv paneli',
       dashboard: 'Zal',

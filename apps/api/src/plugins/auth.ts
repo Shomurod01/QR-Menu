@@ -13,6 +13,8 @@ const TOKEN_TTL_SECONDS = 60 * 60 * 14; // one long shift
 interface JwtPayload {
   sub: string;
   role: Role;
+  /** Issued at, in seconds (set by the JWT library). */
+  iat?: number;
 }
 
 declare module '@fastify/jwt' {
@@ -33,13 +35,20 @@ declare module 'fastify' {
   }
 }
 
-/** Resolves the cookie to an *active* user, so deactivated staff lose access immediately. */
-async function loadActor(userId: string): Promise<Actor | null> {
+/**
+ * Resolves the cookie to an *active* user, so deactivated staff lose access immediately, and
+ * refuses sessions signed before the user's last password change (a leaked password stops working
+ * everywhere once it is changed).
+ */
+async function loadActor(payload: JwtPayload): Promise<Actor | null> {
   const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, role: true, name: true, active: true },
+    where: { id: payload.sub },
+    select: { id: true, role: true, name: true, active: true, passwordChangedAt: true },
   });
-  return user?.active ? { id: user.id, role: user.role, name: user.name } : null;
+  if (!user?.active) return null;
+  // iat has whole seconds: allow the second in which the password was changed.
+  if ((payload.iat ?? 0) < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null;
+  return { id: user.id, role: user.role, name: user.name };
 }
 
 export default fp(async function authPlugin(
@@ -73,7 +82,7 @@ export default fp(async function authPlugin(
     } catch {
       throw unauthorized();
     }
-    const actor = await loadActor(payload.sub);
+    const actor = await loadActor(payload);
     if (!actor) throw unauthorized();
     if (roles.length > 0 && !roles.includes(actor.role)) throw forbidden();
     req.actor = actor;
@@ -85,7 +94,7 @@ export default fp(async function authPlugin(
     if (!token) return null;
     try {
       const payload = app.jwt.verify<JwtPayload>(token);
-      const actor = await loadActor(payload.sub);
+      const actor = await loadActor(payload);
       return actor ? { id: actor.id, role: actor.role } : null;
     } catch {
       return null;
