@@ -321,6 +321,16 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
     return toStaff(user);
   });
 
+  // TEMPORARY: which client-address headers reach the server (to fix rate limiting).
+  app.get('/diag/ip', async (req) => ({
+    ip: req.ip,
+    ips: req.ips,
+    socket: req.socket.remoteAddress,
+    headers: Object.fromEntries(
+      Object.entries(req.headers).filter(([k]) => /ip|forward|cf-|client|real|via|render/i.test(k)),
+    ),
+  }));
+
   // ───────────── Settings
   app.get('/settings', async () => getSettings());
   app.put('/settings', async (req) => updateSettings(parse(settingsSchema, req.body)));
