@@ -11,3 +11,4 @@ apps/api/uploads/*
 !apps/api/uploads/.gitkeep
 .vite
 *.tsbuildinfo
+e2e-uploads/
