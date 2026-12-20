@@ -214,6 +214,10 @@ export const ru: Dictionary = {
     },
   },
   preorder: {
+    rejectedShort: 'Заказ отклонён',
+    rejectedTitle: 'К сожалению, заказ отклонён',
+    rejectedReason: 'Причина',
+    rejectedHint: 'Если есть вопросы, позвоните в ресторан или сделайте новый заказ.',
     typeLabel: 'Как?',
     dineIn: 'Поем на месте',
     takeaway: 'С собой',
@@ -447,6 +451,16 @@ export const ru: Dictionary = {
       pageOf: 'Стр. {page}/{pages} · всего {total}',
     },
     preorders: {
+      rejectTitle: 'Отклонить заказ',
+      rejectHint: 'Выберите причину, гость увидит её на странице заказа.',
+      reasons: {
+        soldOut: 'Извините, это блюдо закончилось',
+        full: 'На это время мест нет',
+        closed: 'В это время ресторан не работает',
+        noContact: 'Не смогли с вами связаться',
+        other: 'Другая причина',
+        otherPlaceholder: 'Напишите причину',
+      },
       reject: 'Отклонить',
       served: 'Подано',
       handedOver: 'Выдан',

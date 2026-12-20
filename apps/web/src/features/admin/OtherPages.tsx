@@ -23,7 +23,7 @@ import { OrderStatusBadge } from '@/components/domain';
 import { Badge, type Tone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { Field, Input, Select, Switch } from '@/components/ui/Field';
+import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Field';
 import { EmptyState, PageLoader, Skeleton } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney } from '@/hooks/useRestaurant';
@@ -284,9 +284,14 @@ export function PreordersPage() {
   const money = useMoney();
   const { data: list, isLoading } = usePreorders();
   const { data: tables } = useFloor('admin');
+  const [rejecting, setRejecting] = useState<string | null>(null);
   const update = useAdminMutation(
-    (v: { id: string; status?: PreOrderStatus; tableId?: string | null }) =>
-      api.patch(`/admin/preorders/${v.id}`, { status: v.status, tableId: v.tableId }),
+    (v: { id: string; status?: PreOrderStatus; tableId?: string | null; reason?: string }) =>
+      api.patch(`/admin/preorders/${v.id}`, {
+        status: v.status,
+        tableId: v.tableId,
+        reason: v.reason,
+      }),
     ['preorders', 'kitchen'],
     t('common.saved'),
   );
@@ -394,7 +399,7 @@ export function PreordersPage() {
                           size="sm"
                           variant="ghost"
                           className="text-rose-700"
-                          onClick={() => update.mutate({ id: p.id, status: 'CANCELLED' })}
+                          onClick={() => setRejecting(p.id)}
                         >
                           {t('admin.preorders.reject')}
                         </Button>
@@ -423,7 +428,94 @@ export function PreordersPage() {
           </section>
         ))
       )}
+      {rejecting && (
+        <RejectDialog
+          busy={update.isPending}
+          onClose={() => setRejecting(null)}
+          onReject={(reason) =>
+            update.mutate(
+              { id: rejecting, status: 'CANCELLED', reason },
+              { onSuccess: () => setRejecting(null) },
+            )
+          }
+        />
+      )}
     </>
+  );
+}
+
+const REJECT_REASONS = [
+  'admin.preorders.reasons.soldOut',
+  'admin.preorders.reasons.full',
+  'admin.preorders.reasons.closed',
+  'admin.preorders.reasons.noContact',
+] as const;
+
+/** Turning a pre-order down: pick a reason (or write one); the guest sees it. */
+function RejectDialog({
+  busy,
+  onClose,
+  onReject,
+}: {
+  busy: boolean;
+  onClose: () => void;
+  onReject: (reason: string) => void;
+}) {
+  const t = useT();
+  const [choice, setChoice] = useState<string>(REJECT_REASONS[0]);
+  const [other, setOther] = useState('');
+  const reason = choice === 'other' ? other.trim() : t(choice as (typeof REJECT_REASONS)[number]);
+  return (
+    <Sheet
+      open
+      onClose={onClose}
+      side="center"
+      size="sm"
+      title={t('admin.preorders.rejectTitle')}
+      description={t('admin.preorders.rejectHint')}
+      footer={
+        <Button
+          block
+          variant="danger"
+          loading={busy}
+          disabled={!reason}
+          onClick={() => onReject(reason)}
+        >
+          {t('admin.preorders.reject')}
+        </Button>
+      }
+    >
+      <div className="grid gap-2" role="radiogroup">
+        {[...REJECT_REASONS, 'other' as const].map((k) => (
+          <label
+            key={k}
+            className={cn(
+              'flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold',
+              choice === k ? 'border-anor-500 bg-anor-50' : 'border-line',
+            )}
+          >
+            <input
+              type="radio"
+              name="reject-reason"
+              className="accent-[#c92f4a]"
+              checked={choice === k}
+              onChange={() => setChoice(k)}
+            />
+            {k === 'other' ? t('admin.preorders.reasons.other') : t(k)}
+          </label>
+        ))}
+        {choice === 'other' && (
+          <Textarea
+            autoFocus
+            rows={2}
+            maxLength={200}
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
+            placeholder={t('admin.preorders.reasons.otherPlaceholder')}
+          />
+        )}
+      </div>
+    </Sheet>
   );
 }
 

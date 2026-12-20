@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   Users,
   UtensilsCrossed,
+  XCircle,
 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -346,13 +347,19 @@ export function PreorderStatusPage() {
       </div>
 
       <div className="mt-8 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-emerald-700">
-          <CheckCircle2 className="size-8" />
-        </div>
+        {data.status === 'CANCELLED' ? (
+          <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-late-soft text-rose-700">
+            <XCircle className="size-8" />
+          </div>
+        ) : (
+          <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-ok-soft text-emerald-700">
+            <CheckCircle2 className="size-8" />
+          </div>
+        )}
         <h1 className="mt-4 font-display text-[28px] font-bold tracking-tight">
-          {t('preorder.doneTitle')}
+          {t(data.status === 'CANCELLED' ? 'preorder.rejectedShort' : 'preorder.doneTitle')}
         </h1>
-        <p className="mt-1 text-muted">{t('preorder.doneText')}</p>
+        {data.status !== 'CANCELLED' && <p className="mt-1 text-muted">{t('preorder.doneText')}</p>}
         <button
           type="button"
           onClick={() => {
@@ -373,7 +380,21 @@ export function PreorderStatusPage() {
         </div>
       </div>
 
-      {data.status !== 'CANCELLED' && <KitchenProgress order={data.order} />}
+      {data.status === 'CANCELLED' ? (
+        <Card className="mt-8 border-late/40 bg-late-soft p-5">
+          <p className="font-display text-lg font-bold text-rose-800">
+            {t('preorder.rejectedTitle')}
+          </p>
+          {data.order.cancelReason && (
+            <p className="mt-1 text-[15px] text-rose-900">
+              {t('preorder.rejectedReason')}: {data.order.cancelReason}
+            </p>
+          )}
+          <p className="mt-2 text-sm text-rose-900/80">{t('preorder.rejectedHint')}</p>
+        </Card>
+      ) : (
+        <KitchenProgress order={data.order} />
+      )}
 
       <Card className="mt-5 divide-y divide-line/60">
         <div className="grid grid-cols-2 gap-4 p-5 text-sm">

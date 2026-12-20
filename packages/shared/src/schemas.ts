@@ -120,6 +120,8 @@ export type CreatePreOrderInput = z.infer<typeof createPreOrderSchema>;
 
 export const updatePreOrderSchema = z.object({
   status: z.enum(PREORDER_STATUSES).optional(),
+  /** Why the restaurant turned it down; the guest sees it on their order page. */
+  reason: z.string().trim().max(200).optional(),
   tableId: id.nullable().optional(),
 });
 

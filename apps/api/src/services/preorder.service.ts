@@ -112,7 +112,7 @@ export async function listPreOrders(date?: string): Promise<PreOrderDto[]> {
  */
 export async function updatePreOrder(
   id: string,
-  patch: { status?: PreOrderStatus; tableId?: string | null },
+  patch: { status?: PreOrderStatus; tableId?: string | null; reason?: string },
 ): Promise<PreOrderDto> {
   const p = await prisma.preOrder.findUnique({ where: { id }, include: { order: true } });
   if (!p) throw notFound('PREORDER_NOT_FOUND');
@@ -139,7 +139,11 @@ export async function updatePreOrder(
       await tx.preOrder.update({ where: { id }, data: { status: 'CANCELLED' } });
       await tx.order.update({
         where: { id: p.orderId },
-        data: { status: 'CANCELLED', cancelledAt: now, cancelReason: 'Pre-order cancelled' },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: now,
+          cancelReason: patch.reason || null,
+        },
       });
     } else if (patch.status === 'SEATED' && p.order.takeaway) {
       // Takeaway handed over: the pre-order is done and its order delivered.

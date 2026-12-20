@@ -216,6 +216,10 @@ export const uz = {
     },
   },
   preorder: {
+    rejectedShort: 'Buyurtma rad etildi',
+    rejectedTitle: 'Afsuski, buyurtmangiz rad etildi',
+    rejectedReason: 'Sababi',
+    rejectedHint: 'Savollar boʻlsa, restoranga qoʻngʻiroq qiling yoki yangi buyurtma bering.',
     typeLabel: 'Qanday?',
     dineIn: 'Shu yerda ovqatlanaman',
     takeaway: 'Olib ketaman',
@@ -450,6 +454,16 @@ export const uz = {
       pageOf: '{page}/{pages} sahifa · {total} ta',
     },
     preorders: {
+      rejectTitle: 'Buyurtmani rad etish',
+      rejectHint: 'Sababini tanlang, mijoz uni buyurtma sahifasida koʻradi.',
+      reasons: {
+        soldOut: 'Kechirasiz, bu taom tugadi',
+        full: 'Bu vaqtga joy qolmadi',
+        closed: 'Bu vaqtda restoran ishlamaydi',
+        noContact: 'Siz bilan bogʻlana olmadik',
+        other: 'Boshqa sabab',
+        otherPlaceholder: 'Sababni yozing',
+      },
       reject: 'Rad etish',
       served: 'Stolga berildi',
       handedOver: 'Berildi',
