@@ -246,7 +246,10 @@ function PreorderProgress({ order }: { order: OrderDto }) {
     order.takeaway ? 'admin.preorders.pickedUp' : 'admin.preorders.served',
   ] as const;
   return (
-    <ol className="mx-4 mb-3 grid grid-cols-[1fr_1.45fr_1fr_1fr] gap-1.5" aria-label={t('preorder.progress.title')}>
+    <ol
+      className="mx-4 mb-3 grid grid-cols-[1fr_1.45fr_1fr_1fr] gap-1.5"
+      aria-label={t('preorder.progress.title')}
+    >
       {steps.map((k, i) => {
         const done = at >= i + 1;
         const current = at === i + 1;
