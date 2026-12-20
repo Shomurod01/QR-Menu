@@ -41,7 +41,9 @@ export function useRealtime({ sessionToken, enabled = true, onAlert }: Options =
       void qc.invalidateQueries();
     });
     socket.on('disconnect', () => setConnected(false));
-    socket.on('order:changed', () => invalidate('orders', 'session', 'kitchen', 'floor'));
+    socket.on('order:changed', () =>
+      invalidate('orders', 'session', 'kitchen', 'floor', 'preorders'),
+    );
     socket.on('session:changed', () => invalidate('session', 'floor', 'orders'));
     socket.on('call:changed', () => invalidate('session', 'floor', 'calls'));
     socket.on('floor:changed', () => invalidate('floor'));

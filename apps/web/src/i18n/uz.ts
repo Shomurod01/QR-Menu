@@ -450,6 +450,8 @@ export const uz = {
       pageOf: '{page}/{pages} sahifa · {total} ta',
     },
     preorders: {
+      reject: 'Rad etish',
+      served: 'Stolga berildi',
       handedOver: 'Berildi',
       pickedUp: 'Olib ketildi',
       title: 'Oldindan buyurtmalar',

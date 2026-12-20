@@ -447,6 +447,8 @@ export const ru: Dictionary = {
       pageOf: 'Стр. {page}/{pages} · всего {total}',
     },
     preorders: {
+      reject: 'Отклонить',
+      served: 'Подано',
       handedOver: 'Выдан',
       pickedUp: 'Забрали',
       title: 'Предзаказы',

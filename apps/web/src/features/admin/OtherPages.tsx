@@ -233,6 +233,47 @@ const PRE_TONE: Record<PreOrderStatus, Tone> = {
   CANCELLED: 'late',
 };
 
+/** After approval: where the kitchen is with this pre-order. */
+function PreorderProgress({ order }: { order: OrderDto }) {
+  const t = useT();
+  const at = { NEW: 0, ACCEPTED: 1, PREPARING: 2, READY: 3, DELIVERED: 4, PAID: 4, CANCELLED: -1 }[
+    order.status
+  ];
+  const steps = [
+    'preorder.progress.accepted',
+    'preorder.progress.preparing',
+    'preorder.progress.ready',
+    order.takeaway ? 'admin.preorders.pickedUp' : 'admin.preorders.served',
+  ] as const;
+  return (
+    <ol className="mx-4 mb-3 grid grid-cols-[1fr_1.45fr_1fr_1fr] gap-1.5" aria-label={t('preorder.progress.title')}>
+      {steps.map((k, i) => {
+        const done = at >= i + 1;
+        const current = at === i + 1;
+        return (
+          <li key={k} className="grid gap-1 text-center">
+            <span
+              className={cn(
+                'h-1.5 rounded-full',
+                done ? (current && i < 3 ? 'bg-brand-500' : 'bg-ok') : 'bg-line',
+              )}
+            />
+            <span
+              className={cn(
+                'text-[11px] leading-tight font-semibold',
+                done ? 'text-ink' : 'text-muted',
+                current && 'font-extrabold',
+              )}
+            >
+              {t(k)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function PreordersPage() {
   const fmtDate = useFormatDate();
   const t = useT();
@@ -319,6 +360,9 @@ export function PreordersPage() {
                       “{p.note}”
                     </p>
                   )}
+                  {p.status !== 'PENDING' && p.status !== 'CANCELLED' && (
+                    <PreorderProgress order={p.order} />
+                  )}
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line/60 bg-paper/50 p-3">
                     {!p.order.takeaway && (
                       <Select
@@ -349,7 +393,7 @@ export function PreordersPage() {
                           className="text-rose-700"
                           onClick={() => update.mutate({ id: p.id, status: 'CANCELLED' })}
                         >
-                          {t('common.cancel')}
+                          {t('admin.preorders.reject')}
                         </Button>
                         <Button
                           size="sm"
