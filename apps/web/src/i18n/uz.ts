@@ -273,6 +273,7 @@ export const uz = {
     tableFreed: '{table} boʻshadi',
     summon: 'Admin chaqiryapti: {table}',
     acknowledge: 'Koʻrdim, boraman',
+    open: 'Koʻrish',
     acknowledgeAll: 'Hammasini koʻrdim',
     soundOff: 'Ovoz oʻchiq — chaqiruvlar eshitilmaydi',
     soundOn: 'Ovozni yoqish',
@@ -454,6 +455,14 @@ export const uz = {
       pageOf: '{page}/{pages} sahifa · {total} ta',
     },
     preorders: {
+      stages: {
+        new: 'Yangi',
+        progress: 'Jarayonda',
+        ready: 'Tayyor',
+        done: 'Berildi',
+        cancelled: 'Bekor qilindi',
+      },
+      stageEmpty: 'Bu boʻlimda hozircha buyurtma yoʻq',
       rejectTitle: 'Buyurtmani rad etish',
       rejectHint: 'Sababini tanlang, mijoz uni buyurtma sahifasida koʻradi.',
       reasons: {

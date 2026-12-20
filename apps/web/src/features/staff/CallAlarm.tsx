@@ -1,4 +1,5 @@
-import { BellRing, ReceiptText, Volume2, VolumeX } from 'lucide-react';
+import { BellRing, CalendarClock, ReceiptText, Volume2, VolumeX } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { create } from 'zustand';
@@ -10,6 +11,8 @@ export interface RingingCall {
   key: string;
   title: string;
   bill: boolean;
+  /** Page to open when the alarm is acknowledged (a new pre-order opens the pre-order list). */
+  href?: string;
 }
 
 interface AlarmState {
@@ -44,6 +47,7 @@ export function CallAlarm() {
   const dismiss = useCallAlarm((s) => s.dismiss);
   const dismissAll = useCallAlarm((s) => s.dismissAll);
   const audioReady = useAudioReady();
+  const navigate = useNavigate();
   const ringing = calls.length > 0;
 
   useEffect(() => {
@@ -92,7 +96,13 @@ export function CallAlarm() {
               <div key={c.key} className="rounded-3xl bg-surface p-4 shadow-float animate-pop">
                 <div className="flex items-center gap-3">
                   <span className="flex size-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-late-soft text-rose-700">
-                    {c.bill ? <ReceiptText className="size-6" /> : <BellRing className="size-6" />}
+                    {c.href ? (
+                      <CalendarClock className="size-6" />
+                    ) : c.bill ? (
+                      <ReceiptText className="size-6" />
+                    ) : (
+                      <BellRing className="size-6" />
+                    )}
                   </span>
                   <p className="min-w-0 flex-1 text-lg leading-tight font-extrabold">{c.title}</p>
                 </div>
@@ -101,9 +111,12 @@ export function CallAlarm() {
                   size="lg"
                   variant="brand"
                   className="mt-3"
-                  onClick={() => dismiss(c.key)}
+                  onClick={() => {
+                    dismiss(c.key);
+                    if (c.href) navigate(c.href);
+                  }}
                 >
-                  {t('alerts.acknowledge')}
+                  {c.href ? t('alerts.open') : t('alerts.acknowledge')}
                 </Button>
               </div>
             ))}

@@ -271,6 +271,7 @@ export const ru: Dictionary = {
     tableFreed: '{table} освободился',
     summon: 'Вас зовёт админ: {table}',
     acknowledge: 'Вижу, иду',
+    open: 'Открыть',
     acknowledgeAll: 'Всё вижу',
     soundOff: 'Звук выключен — вызовы не будет слышно',
     soundOn: 'Включить звук',
@@ -451,6 +452,14 @@ export const ru: Dictionary = {
       pageOf: 'Стр. {page}/{pages} · всего {total}',
     },
     preorders: {
+      stages: {
+        new: 'Новые',
+        progress: 'Готовятся',
+        ready: 'Готовы',
+        done: 'Выданы',
+        cancelled: 'Отменены',
+      },
+      stageEmpty: 'В этом разделе пока нет заказов',
       rejectTitle: 'Отклонить заказ',
       rejectHint: 'Выберите причину, гость увидит её на странице заказа.',
       reasons: {

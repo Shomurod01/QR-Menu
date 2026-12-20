@@ -67,7 +67,15 @@ export function useStaffAlerts() {
           tone = 'ready';
           break;
       }
-      if (a.kind === 'CALL' || a.kind === 'SUMMON') {
+      if (a.kind === 'PREORDER') {
+        // A pre-order waits for the admin's yes or no: ring until someone opens it.
+        useCallAlarm.getState().ring({
+          key: `preorder-${Date.now()}`,
+          title,
+          bill: false,
+          href: '/admin/preorders',
+        });
+      } else if (a.kind === 'CALL' || a.kind === 'SUMMON') {
         // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).
         useCallAlarm.getState().ring({
           key: `${a.tableId}-${a.callType ?? a.kind}`,

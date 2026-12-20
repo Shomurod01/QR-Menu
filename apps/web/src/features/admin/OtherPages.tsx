@@ -5,6 +5,7 @@ import {
   stageDurations,
   type CreateStaffInput,
   type OrderDto,
+  type PreOrderDto,
   type PreOrderStatus,
   type SettingsInput,
   type StaffDto,
@@ -24,7 +25,7 @@ import { Badge, type Tone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Field';
-import { EmptyState, PageLoader, Skeleton } from '@/components/ui/misc';
+import { EmptyState, PageLoader, Skeleton, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useLocalized, useT } from '@/i18n';
@@ -233,6 +234,19 @@ const PRE_TONE: Record<PreOrderStatus, Tone> = {
   CANCELLED: 'late',
 };
 
+const PREORDER_STAGES = ['new', 'progress', 'ready', 'done', 'cancelled'] as const;
+type PreorderStage = (typeof PREORDER_STAGES)[number];
+
+/** Which tab a pre-order sits in: waiting for approval, cooking, ready, handed over, cancelled. */
+function preorderStage(p: PreOrderDto): PreorderStage {
+  if (p.status === 'CANCELLED') return 'cancelled';
+  if (p.status === 'PENDING') return 'new';
+  if (['DELIVERED', 'PAID'].includes(p.order.status) || (p.order.takeaway && p.status === 'SEATED'))
+    return 'done';
+  if (p.order.status === 'READY') return 'ready';
+  return 'progress';
+}
+
 /** After approval: where the kitchen is with this pre-order. */
 function PreorderProgress({ order }: { order: OrderDto }) {
   const t = useT();
@@ -285,6 +299,7 @@ export function PreordersPage() {
   const { data: list, isLoading } = usePreorders();
   const { data: tables } = useFloor('admin');
   const [rejecting, setRejecting] = useState<string | null>(null);
+  const [stage, setStage] = useState<PreorderStage>('new');
   const update = useAdminMutation(
     (v: { id: string; status?: PreOrderStatus; tableId?: string | null; reason?: string }) =>
       api.patch(`/admin/preorders/${v.id}`, {
@@ -297,8 +312,13 @@ export function PreordersPage() {
   );
 
   if (isLoading) return <PageLoader />;
+  const counts = Object.fromEntries(PREORDER_STAGES.map((s) => [s, 0])) as Record<
+    PreorderStage,
+    number
+  >;
+  for (const p of list ?? []) counts[preorderStage(p)] += 1;
   const byDay = new Map<string, NonNullable<typeof list>>();
-  for (const p of list ?? []) {
+  for (const p of (list ?? []).filter((x) => preorderStage(x) === stage)) {
     const key = fmtDate(p.arrivalAt, 'weekday');
     byDay.set(key, [...(byDay.get(key) ?? []), p]);
   }
@@ -306,12 +326,36 @@ export function PreordersPage() {
   return (
     <>
       <PageHeader title={t('admin.preorders.title')} subtitle={t('admin.preorders.subtitle')} />
+      <div className="scrollbar-none -mx-1 mb-5 overflow-x-auto px-1">
+        <Segmented
+          value={stage}
+          onChange={setStage}
+          options={PREORDER_STAGES.map((s) => ({
+            value: s,
+            label: (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                {t(`admin.preorders.stages.${s}`)}
+                <span
+                  className={cn(
+                    'min-w-5 rounded-full px-1.5 text-xs font-extrabold tabular',
+                    s === 'new' && counts[s] > 0 ? 'bg-anor-500 text-white' : 'bg-ink/10',
+                  )}
+                >
+                  {counts[s]}
+                </span>
+              </span>
+            ),
+          }))}
+        />
+      </div>
       {byDay.size === 0 ? (
         <Card>
           <EmptyState
             icon={<CalendarClock className="size-6" />}
-            title={t('admin.preorders.empty')}
-            description={t('admin.preorders.emptyHint')}
+            title={
+              (list ?? []).length ? t('admin.preorders.stageEmpty') : t('admin.preorders.empty')
+            }
+            description={(list ?? []).length ? undefined : t('admin.preorders.emptyHint')}
           />
         </Card>
       ) : (
