@@ -21,8 +21,8 @@ import { PageHeader } from './AdminLayout';
 import { ResetReports } from './ResetReports';
 import { useDailySummary, useItemRanking, useTrend } from './api';
 
-const BRAND = '#2196f3';
-const LAPIS = '#1565c0';
+const BRAND = '#0F5E63';
+const LAPIS = '#0A4246';
 const GRID = '#e3ecf6';
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD in local time
 const compact = (n: number) =>
@@ -99,8 +99,8 @@ export function ReportsPage() {
                   <BarChart data={d.hourly.filter((h) => h.hour >= 8)} margin={{ left: 0, top: 8 }}>
                     <defs>
                       <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1565c0" />
-                        <stop offset="100%" stopColor="#64b5f6" />
+                        <stop offset="0%" stopColor="#0A4246" />
+                        <stop offset="100%" stopColor="#3C9A98" />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} stroke={GRID} />

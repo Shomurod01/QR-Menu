@@ -1,5 +1,5 @@
 import type { MenuItemDto } from '@qr-menu/shared';
-import { Clock3, Minus, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, Minus, Plus, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { artUrl, DishImage, hashSeed } from '@/components/domain';
 import { Badge } from '@/components/ui/Badge';
@@ -37,7 +37,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   const dishes = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (categories ?? [])
-      .filter((c) => !category || c.id === category)
+      .filter((c) => q.length > 0 || !category || c.id === category)
       .flatMap((c) => c.items.map((item) => ({ item, emoji: item.emoji ?? c.icon })))
       .filter(
         ({ item: { name, description } }) =>
@@ -88,56 +88,115 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
     );
   }
 
+  const current = tabs.find((c) => c.id === category);
+  const searching = query.trim().length > 0;
+  const searchBox = (
+    <label className="relative mx-4 block">
+      <span className="sr-only">{t('guest.menu.search')}</span>
+      <Search
+        className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted"
+        aria-hidden
+      />
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t('guest.menu.search')}
+        className="h-11 w-full rounded-full border border-line bg-surface pr-10 pl-11 text-base placeholder:text-muted/80 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none"
+      />
+      {query && (
+        <button
+          type="button"
+          onClick={() => setQuery('')}
+          aria-label={t('common.clear')}
+          className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted"
+        >
+          <X className="size-4" />
+        </button>
+      )}
+    </label>
+  );
+
+  // First screen: the categories as big cards, like a printed menu's contents page.
+  if (!category && !searching) {
+    return (
+      <div className="pb-4">
+        <div className="relative px-4 pt-6 pb-4">
+          <Rosette className="pointer-events-none absolute top-3 right-3 size-20 opacity-25" />
+          <h1 className="font-serif text-[32px] leading-[1.05] font-semibold tracking-tight">
+            {t('guest.menu.chooseCategory')}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">{t('guest.menu.chooseCategoryHint')}</p>
+        </div>
+        {searchBox}
+        <ul className="grid grid-cols-2 gap-3 px-4 pt-4">
+          {tabs.map((c, i) => (
+            <li key={c.id}>
+              <CategoryCard
+                name={loc(c.name)}
+                icon={c.icon}
+                count={c.items.length}
+                tone={i % CATEGORY_TONES.length}
+                onClick={() => openCategory(c.id)}
+              />
+            </li>
+          ))}
+        </ul>
+        <RestaurantInfo className={cn('mx-4 mt-5', quantityTotal > 0 ? 'mb-24' : 'mb-4')} />
+        <DishSheet
+          selection={selected}
+          onClose={() => setSelected(null)}
+          onAdd={(qty, note) => {
+            if (selected) add(selected.item.id, qty, note);
+            setSelected(null);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
-      <label className="relative mx-4 mt-3 block">
-        <span className="sr-only">{t('guest.menu.search')}</span>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
-        <input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setCategory(null); // Search looks through the whole menu.
-          }}
-          placeholder={t('guest.menu.search')}
-          className="h-11 w-full rounded-2xl border border-line bg-surface pr-10 pl-11 text-base placeholder:text-muted/80 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 focus:outline-none"
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            aria-label={t('common.clear')}
-            className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted"
-          >
-            <X className="size-4" />
-          </button>
-        )}
-      </label>
-
       <div ref={tabsTop} />
       <nav
         ref={navRef}
         style={{ top: stickyTop }}
-        className="scrollbar-none sticky z-20 flex gap-2 overflow-x-auto border-b border-line/50 px-4 py-2.5 glass"
+        className="scrollbar-none sticky z-20 flex items-center gap-2 overflow-x-auto border-b border-line/60 bg-paper px-4 py-2.5"
         aria-label={t('guest.menu.categories')}
       >
-        <CategoryTab active={category === null} onClick={() => openCategory(null)}>
-          {t('guest.menu.all')}
-        </CategoryTab>
+        <button
+          type="button"
+          onClick={() => {
+            setQuery('');
+            setCategory(null);
+            window.scrollTo({ top: 0 });
+          }}
+          aria-label={t('guest.menu.allCategories')}
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink"
+        >
+          <ArrowLeft className="size-5" />
+        </button>
         {tabs.map((c) => (
           <CategoryTab
             key={c.id}
             icon={c.icon}
-            active={category === c.id}
+            active={category === c.id && !searching}
             onClick={() => openCategory(c.id)}
           >
             {loc(c.name)}
           </CategoryTab>
         ))}
       </nav>
+
+      <div className="relative px-4 pt-5 pb-3">
+        <Rosette className="pointer-events-none absolute top-2 right-3 size-16 opacity-25" />
+        <h1 className="font-serif text-[30px] leading-[1.05] font-semibold tracking-tight">
+          {searching ? t('guest.menu.searchResults') : current ? loc(current.name) : ''}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          {t('guest.menu.dishesCount', { n: dishes.length })}
+        </p>
+      </div>
+      {searchBox}
 
       {dishes.length === 0 ? (
         <EmptyState
@@ -146,7 +205,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
           description={t('guest.menu.nothingFoundHint')}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 px-4 pt-3.5 pb-3">
+        <ul className="grid grid-cols-2 gap-3 px-4 pt-4 pb-3">
           {dishes.map(({ item, emoji }) => (
             <li key={item.id}>
               <DishCard
@@ -175,6 +234,89 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   );
 }
 
+/** Colours of the category cards, in turn: teal, pomegranate, gold, night. */
+const CATEGORY_TONES = [
+  'bg-brand-600 text-white',
+  'bg-anor-500 text-white',
+  'bg-zar text-tun',
+  'bg-tun text-white',
+  'bg-brand-700 text-white',
+  'bg-[#b5683a] text-white',
+];
+
+function CategoryCard({
+  name,
+  icon,
+  count,
+  tone,
+  onClick,
+}: {
+  name: string;
+  icon?: string;
+  count: number;
+  tone: number;
+  onClick: () => void;
+}) {
+  const t = useT();
+  const art = icon ? artUrl(icon) : undefined;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'relative flex h-44 w-full flex-col overflow-hidden rounded-3xl p-3.5 text-left shadow-card transition active:scale-[0.98]',
+        CATEGORY_TONES[tone],
+      )}
+    >
+      <span className="pointer-events-none absolute inset-0 bg-ornament opacity-70" aria-hidden />
+      <span className="relative font-serif text-[19px] leading-tight font-semibold">{name}</span>
+      <span className="relative mt-0.5 text-xs font-semibold opacity-80">
+        {t('guest.menu.dishesCount', { n: count })}
+      </span>
+      <span
+        className="pointer-events-none absolute -right-3 -bottom-3 flex size-28 items-center justify-center"
+        aria-hidden
+      >
+        {art ? (
+          <img src={art} alt="" className="size-24 drop-shadow-[0_10px_14px_rgb(0_0_0/0.3)]" />
+        ) : (
+          <span className="text-6xl">{icon}</span>
+        )}
+      </span>
+      <span className="relative mt-auto flex size-9 items-center justify-center rounded-full bg-white/90 text-tun">
+        <ArrowRight className="size-4.5" />
+      </span>
+    </button>
+  );
+}
+
+/** Suzani flower: twelve petals around a teal heart, from the brand book. */
+export function Rosette({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      <g fill="#C9A14A">
+        {Array.from({ length: 12 }, (_, i) => (
+          <ellipse key={i} cx="50" cy="24" rx="7" ry="18" transform={`rotate(${i * 30} 50 50)`} />
+        ))}
+      </g>
+      <circle cx="50" cy="50" r="20" fill="#0F5E63" />
+      <g fill="#F0EEE9">
+        {Array.from({ length: 12 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx="50"
+            cy="36"
+            rx="4"
+            ry="10"
+            transform={`rotate(${15 + i * 30} 50 50)`}
+          />
+        ))}
+      </g>
+      <circle cx="50" cy="50" r="7" fill="#C9A14A" />
+    </svg>
+  );
+}
+
 function CategoryTab({
   active,
   icon,
@@ -194,7 +336,7 @@ function CategoryTab({
       aria-pressed={active}
       className={cn(
         'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold whitespace-nowrap transition-colors',
-        active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-ink-2',
+        active ? 'border-tun bg-tun text-white' : 'border-line bg-surface text-ink-2',
       )}
     >
       {icon && <span aria-hidden>{art ? <img src={art} alt="" className="size-5" /> : icon}</span>}
@@ -250,14 +392,14 @@ export function DishCard({
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors',
-        quantity > 0 ? 'border-brand-500' : 'border-line/70',
+        'relative flex h-full flex-col rounded-3xl border bg-surface p-1.5 shadow-card transition-colors',
+        quantity > 0 ? 'border-brand-500' : 'border-transparent',
       )}
     >
       <button
         type="button"
         onClick={onOpen}
-        className="absolute inset-0 z-[1] rounded-2xl"
+        className="absolute inset-0 z-[1] rounded-3xl"
         aria-label={name}
       />
       <div className="relative">
@@ -266,57 +408,65 @@ export function DishCard({
           alt=""
           emoji={emoji}
           seed={hashSeed(item.id)}
-          className={cn('aspect-[3/2] w-full', soldOut && 'opacity-50 grayscale')}
-          rounded="rounded-none"
-          artScale="w-[46%]"
+          className={cn('aspect-square w-full', soldOut && 'opacity-50 grayscale')}
+          rounded="rounded-[1.25rem]"
+          artScale="w-[58%]"
         />
-        {soldOut ? (
-          <span className="absolute inset-x-2 bottom-2 rounded-full bg-ink py-1 text-center text-xs font-bold text-white">
+        {soldOut && (
+          <span className="absolute inset-x-2 bottom-2 rounded-full bg-tun py-1 text-center text-xs font-bold text-white">
             {t('guest.menu.soldOut')}
           </span>
-        ) : (
-          <div
-            className={cn(
-              'absolute right-2 bottom-2 z-10 flex items-center rounded-full shadow-float',
-              quantity > 0 ? 'bg-surface' : 'bg-brand-600',
-            )}
-          >
-            {quantity > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={onRemove}
-                  aria-label={t('guest.menu.removeOne', { name })}
-                  className="flex size-10 items-center justify-center rounded-full text-brand-700"
-                >
-                  <Minus className="size-5" strokeWidth={2.75} />
-                </button>
-                <span className="min-w-6 text-center font-extrabold tabular" aria-live="polite">
-                  {quantity}
-                </span>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onAdd}
-              aria-label={t('guest.menu.addOne', { name })}
-              className="flex size-10 items-center justify-center rounded-full bg-brand-600 text-white"
-            >
-              <Plus className="size-5" strokeWidth={2.75} />
-            </button>
-          </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-2.5 pt-2 pb-2.5">
-        <h3 className="line-clamp-2 text-[15px] leading-tight font-bold">{name}</h3>
-        <p className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-1">
-          <span className="text-[15px] font-extrabold tracking-tight whitespace-nowrap text-brand-700 tabular">
+      <div className="flex flex-1 flex-col px-1.5 pt-2.5 pb-1">
+        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold">{name}</h3>
+        {item.portion && <p className="mt-0.5 text-xs text-muted">{item.portion}</p>}
+        <div
+          className={cn(
+            'mt-auto flex items-center justify-between gap-1 pt-2',
+            // In the cart: the price on its own line, the − n + control full width under it.
+            quantity > 0 && 'flex-wrap',
+          )}
+        >
+          <span className="text-[15px] font-bold tracking-tight whitespace-nowrap tabular">
             {money(item.price)}
           </span>
-          {item.portion && (
-            <span className="text-xs whitespace-nowrap text-muted">{item.portion}</span>
+          {!soldOut && (
+            <div
+              className={cn(
+                'relative z-10 flex shrink-0 items-center rounded-full',
+                quantity > 0 && 'w-full justify-between bg-brand-50',
+              )}
+            >
+              {quantity > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onRemove}
+                    aria-label={t('guest.menu.removeOne', { name })}
+                    className="flex size-9 items-center justify-center rounded-full text-brand-700"
+                  >
+                    <Minus className="size-4.5" strokeWidth={2.75} />
+                  </button>
+                  <span
+                    className="min-w-4 text-center text-sm font-extrabold tabular"
+                    aria-live="polite"
+                  >
+                    {quantity}
+                  </span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onAdd}
+                aria-label={t('guest.menu.addOne', { name })}
+                className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-glow"
+              >
+                <Plus className="size-4.5" strokeWidth={2.75} />
+              </button>
+            </div>
           )}
-        </p>
+        </div>
       </div>
     </div>
   );
@@ -408,10 +558,10 @@ function DishSheet({
       </div>
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-[26px] leading-tight font-bold tracking-tight">
+          <h2 className="font-serif text-[28px] leading-tight font-semibold tracking-tight">
             {loc(item.name)}
           </h2>
-          <p className="pt-1 text-lg font-extrabold whitespace-nowrap tabular">
+          <p className="pt-1.5 text-lg font-extrabold whitespace-nowrap text-brand-700 tabular">
             {money(item.price)}
           </p>
         </div>

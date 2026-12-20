@@ -1,9 +1,10 @@
-import { CalendarClock, QrCode } from 'lucide-react';
+import { ArrowRight, CalendarClock, QrCode } from 'lucide-react';
 import { Link } from 'react-router';
-import { LanguageSwitcher, Logo } from '@/components/domain';
-import { Button } from '@/components/ui/Button';
+import { LanguageSwitcher, LogoMark } from '@/components/domain';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
+import { Rosette } from './MenuBrowser';
+import { RestaurantInfo } from './RestaurantInfo';
 
 const STEPS: TKey[] = [
   'landing.steps.s1',
@@ -14,93 +15,69 @@ const STEPS: TKey[] = [
   'landing.steps.s6',
 ];
 
+/** The restaurant's front door: a teal cover with girih lattice, then how ordering works. */
 export function LandingPage() {
   const t = useT();
   const { data: restaurant } = useRestaurant();
 
   return (
-    <div className="min-h-dvh bg-paper bg-ornament">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Logo name={restaurant?.name} className="text-lg" />
-        <LanguageSwitcher />
-      </header>
+    <div className="min-h-dvh bg-paper">
+      <section className="relative overflow-hidden rounded-b-[2.5rem] bg-mesh text-white">
+        <Rosette className="pointer-events-none absolute -right-24 -bottom-24 size-80 opacity-30" />
+        <div className="relative mx-auto flex min-h-[78dvh] max-w-xl flex-col px-5 pt-5 pb-8">
+          <header className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <LogoMark className="size-10 rounded-[0.8rem] ring-2 ring-zar/70" />
+              <span className="truncate font-serif text-xl font-semibold">
+                {restaurant?.name ?? ''}
+              </span>
+            </div>
+            <LanguageSwitcher tone="dark" />
+          </header>
 
-      <main className="mx-auto max-w-6xl px-5">
-        <section className="grid items-center gap-10 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-200">
+          <div className="mt-auto pt-16">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-zar ring-1 ring-zar/40">
               <QrCode className="size-3.5" /> {t('landing.kicker')}
             </p>
-            <h1 className="mt-5 font-display text-[40px] leading-[1.05] font-bold tracking-tight sm:text-6xl">
+            <h1 className="mt-5 font-serif text-[46px] leading-[1.02] font-semibold tracking-tight">
               {t('landing.title')}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-ink-2">{t('landing.subtitle')}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/preorder">
-                <Button size="xl" variant="brand" icon={<CalendarClock className="size-5" />}>
-                  {t('landing.preorder')}
-                </Button>
-              </Link>
-            </div>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/85">
+              {t('landing.subtitle')}
+            </p>
+            <Link
+              to="/preorder"
+              className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-white pr-2 pl-6 text-base font-bold text-tun shadow-float"
+            >
+              <CalendarClock className="size-5 text-brand-600" />
+              {t('landing.preorder')}
+              <span className="flex size-10 items-center justify-center rounded-full bg-anor-500 text-white">
+                <ArrowRight className="size-5" />
+              </span>
+            </Link>
           </div>
+        </div>
+        <div className="h-3.5 bg-jiyak" aria-hidden />
+      </section>
 
-          <div className="relative mx-auto w-full max-w-sm">
-            <div
-              className="absolute -inset-6 -z-0 rounded-[3rem] bg-gradient-to-br from-brand-200/70 via-brand-50 to-lapis-100 blur-2xl"
-              aria-hidden
-            />
-            <div className="relative rounded-[2.5rem] border-[10px] border-brand-100 bg-paper-2 p-4 shadow-float">
-              <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-ink/15" />
-              <p className="font-display text-xl font-bold tracking-tight">
-                {restaurant?.name ?? 'Choyxona'}
-              </p>
-              <p className="text-xs font-semibold text-muted">
-                {t('common.tableN', { n: 12 })} · Terrasa
-              </p>
-              <div className="mt-4 space-y-2.5">
-                {[
-                  ['🍛', 'Toshkent oshi', '45 000'],
-                  ['🍢', "Qo'y go'shti shashlik", '55 000'],
-                  ['🥗', 'Achchiq-chuchuk', '24 000'],
-                ].map(([e, n, p]) => (
-                  <div
-                    key={n}
-                    className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 shadow-card"
-                  >
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-50 to-brand-100 text-2xl">
-                      {e}
-                    </span>
-                    <span className="flex-1 text-sm font-bold">{n}</span>
-                    <span className="text-sm font-extrabold tabular">{p}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 flex h-12 items-center justify-between rounded-2xl bg-brand-grad shadow-glow px-4 text-sm font-bold text-white">
-                <span>{t('guest.cart.view')} · 3</span>
-                <span className="tabular">124 000</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="pb-20">
-          <h2 className="font-display text-3xl font-bold tracking-tight">
-            {t('landing.howTitle')}
-          </h2>
-          <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {STEPS.map((k, i) => (
-              <li
-                key={k}
-                className="flex gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line"
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-grad text-sm font-bold text-white tabular">
-                  {i + 1}
-                </span>
-                <span className="text-sm font-medium text-ink-2">{t(k)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <main className="mx-auto max-w-xl px-5 pt-10 pb-12">
+        <h2 className="font-serif text-[30px] leading-tight font-semibold tracking-tight">
+          {t('landing.howTitle')}
+        </h2>
+        <ol className="mt-5 grid gap-3">
+          {STEPS.map((k, i) => (
+            <li
+              key={k}
+              className="flex items-center gap-3.5 rounded-3xl bg-surface p-4 shadow-card"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-serif text-base font-semibold text-white tabular">
+                {i + 1}
+              </span>
+              <span className="text-[15px] font-medium text-ink-2">{t(k)}</span>
+            </li>
+          ))}
+        </ol>
+        <RestaurantInfo className="mt-8" />
       </main>
     </div>
   );

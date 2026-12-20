@@ -141,6 +141,11 @@ export const uz = {
       rescan: 'Yangi buyurtma boshlash',
     },
     menu: {
+      chooseCategory: 'Kategoriyani tanlang',
+      chooseCategoryHint: 'Bugun nima tanovul qilamiz?',
+      allCategories: 'Barcha kategoriyalar',
+      searchResults: 'Qidiruv natijalari',
+      dishesCount: '{n} ta taom',
       search: 'Taom qidirish',
       all: 'Hammasi',
       categories: 'Kategoriyalar',

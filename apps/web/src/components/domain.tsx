@@ -63,14 +63,14 @@ export function DelayBadge({ level, minutes }: { level: DelayLevel; minutes?: nu
   );
 }
 
-/** Soft colour washes behind dish art; they read well on both the light and night themes. */
+/** Warm washes behind dish art in the brand colours: saffron, teal, pomegranate, clay. */
 const TINTS = [
-  ['33 150 243', '144 202 249'],
-  ['100 181 246', '187 222 251'],
-  ['66 165 245', '129 212 250'],
-  ['30 136 229', '179 229 252'],
-  ['79 195 247', '144 202 249'],
-  ['41 182 246', '187 222 251'],
+  ['201 161 74', '233 215 166'],
+  ['15 94 99', '159 205 201'],
+  ['201 47 74', '240 200 190'],
+  ['216 106 42', '233 205 160'],
+  ['19 119 122', '201 161 74'],
+  ['176 120 70', '226 200 160'],
 ];
 
 /** Dish photo, or a 3D illustration on a soft colour wash when no photo is uploaded. */
@@ -267,8 +267,8 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={cn('size-8 shrink-0', className)} aria-hidden>
       <defs>
         <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#42a5f5" />
-          <stop offset="1" stopColor="#1565c0" />
+          <stop offset="0" stopColor="#13777A" />
+          <stop offset="1" stopColor="#0A4246" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill="url(#logo-grad)" />
@@ -295,21 +295,21 @@ export function LogoMark({ className }: { className?: string }) {
         <circle cx="29.5" cy="18.3" r="2.4" fill="#fff" />
         <path
           d="M17 37.5h25"
-          stroke="#1976d2"
+          stroke="#0F5E63"
           strokeWidth="1.8"
           strokeDasharray="0.1 3.6"
           strokeLinecap="round"
         />
         <path
           d="M41.5 47.5h16c0 4.8-3.6 8.5-8 8.5s-8-3.7-8-8.5z"
-          fill="#bbdefb"
+          fill="#E9D7A6"
           stroke="#fff"
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
         <path
           d="M45 51.3h9"
-          stroke="#1976d2"
+          stroke="#0F5E63"
           strokeWidth="1.6"
           strokeDasharray="0.1 2.6"
           strokeLinecap="round"

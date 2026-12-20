@@ -1,33 +1,44 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/playfair-display';
 
 /*
- * Design tokens.
- * Cool white neutrals, a light-blue brand gradient and a lapis secondary.
+ * Design tokens, from the brand book (2026 palette, Samarkand tiles):
+ * teal "Feruza" #0F5E63 (close to WGSN/Coloro 2026 "Transformative Teal"), "Cloud" #F0EEE9
+ * (Pantone 2026 "Cloud Dancer"), pomegranate "Anor" #C92F4A for the main action, gold "Zarhal"
+ * #C9A14A for ornament only, and "Tun" #16282A for text.
  * Status colours are reserved for service state so they always mean the same thing.
- * Light mode only: white surfaces with a light-blue brand.
  */
 @theme {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display:
     'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
+  /* Warm editorial headings on the guest side. */
+  --font-serif: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
 
-  --color-paper: #ffffff;
-  --color-paper-2: #f0f6fd;
+  --color-paper: #f5f3ee;
+  --color-paper-2: #f0eee9;
   --color-surface: #ffffff;
-  --color-line: #dbe6f3;
-  --color-ink: #0f1b2d;
-  --color-ink-2: #334155;
-  --color-muted: #5b6b80;
+  --color-line: #e6e0d6;
+  --color-ink: #16282a;
+  --color-ink-2: #34484a;
+  --color-muted: #6b6560;
 
-  --color-brand-50: #eef7ff;
-  --color-brand-100: #d9eefe;
-  --color-brand-200: #b5dcfc;
-  --color-brand-400: #5cb3f5;
-  --color-brand-500: #1e88e5;
-  --color-brand-600: #1976d2;
-  --color-brand-700: #1565c0;
+  --color-brand-50: #e7f2f1;
+  --color-brand-100: #cfe6e4;
+  --color-brand-200: #9fcdc9;
+  --color-brand-400: #3c9a98;
+  --color-brand-500: #13777a;
+  --color-brand-600: #0f5e63;
+  --color-brand-700: #0a4246;
+
+  --color-anor-50: #fbe7ea;
+  --color-anor-500: #c92f4a;
+  --color-anor-600: #b0263f;
+  --color-zar: #c9a14a;
+  --color-zar-soft: #f6ecd3;
+  --color-tun: #16282a;
 
   --color-lapis-50: #eef3ff;
   --color-lapis-100: #dbe5ff;
@@ -45,9 +56,9 @@
   --radius-card: 1.5rem;
   --shadow-card:
     0 1px 1px rgb(15 27 45 / 0.03), 0 2px 6px -1px rgb(15 27 45 / 0.04),
-    0 12px 32px -12px rgb(21 101 192 / 0.12);
-  --shadow-float: 0 20px 50px -12px rgb(21 101 192 / 0.3);
-  --shadow-glow: 0 12px 32px -8px rgb(33 150 243 / 0.45);
+    0 12px 32px -12px rgb(15 94 99 / 0.12);
+  --shadow-float: 0 20px 50px -12px rgb(22 40 42 / 0.28);
+  --shadow-glow: 0 12px 28px -10px rgb(15 94 99 / 0.45);
 
   --animate-pop: pop 180ms ease-out;
   --animate-slide-up: slide-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -106,7 +117,7 @@
     font-feature-settings: 'tnum' 0;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-zar;
   }
   button {
     cursor: pointer;
@@ -117,11 +128,11 @@
 }
 
 @utility bg-brand-grad {
-  background-image: linear-gradient(135deg, #1976d2 0%, #1769c8 55%, #1565c0 100%);
+  background-image: linear-gradient(135deg, #13777a 0%, #0f5e63 55%, #0a4246 100%);
 }
 
 @utility text-brand-grad {
-  background-image: linear-gradient(120deg, #1e88e5 0%, #1976d2 50%, #1565c0 100%);
+  background-image: linear-gradient(120deg, #13777a 0%, #0f5e63 50%, #0a4246 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -129,26 +140,24 @@
 
 /* Ambient colour wash used behind hero headers. */
 @utility bg-mesh {
-  background-color: #1976d2;
+  background-color: #0f5e63;
   background-image:
-    url('/ornament/girih-white.svg?v=3'),
-    radial-gradient(60% 80% at 10% 0%, rgb(144 202 249 / 0.16) 0%, transparent 60%),
-    radial-gradient(50% 70% at 95% 10%, rgb(66 165 245 / 0.2) 0%, transparent 60%),
-    linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23C9A14A' stroke-width='1.1' stroke-opacity='0.32'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M28 16l3.5 8.5L40 28l-8.5 3.5L28 40l-3.5-8.5L16 28l8.5-3.5z'/%3E%3Cpath d='M0 28h13.9M42.1 28H56M28 0v13.9M28 42.1V56M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(70% 90% at 90% 0%, rgb(201 161 74 / 0.18) 0%, transparent 60%),
+    linear-gradient(160deg, #13777a 0%, #0f5e63 45%, #0a4246 100%);
   background-size:
-    80px 80px,
-    auto,
+    56px 56px,
     auto,
     auto;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-repeat: repeat, no-repeat, no-repeat;
 }
 
 /* Staff sidebar: deep blue without the lattice so menu labels stay crisp; a single ornamental band at the foot. */
 @utility bg-sidebar {
-  background-color: #1565c0;
+  background-color: #0a4246;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-linejoin='round'%3E%3Cline x1='0' y1='1' x2='48' y2='1' stroke-opacity='0.5'/%3E%3Cline x1='0' y1='27' x2='48' y2='27' stroke-opacity='0.5'/%3E%3Cpolygon points='24.00,5.00 26.07,9.01 30.36,7.64 28.99,11.93 33.00,14.00 28.99,16.07 30.36,20.36 26.07,18.99 24.00,23.00 21.93,18.99 17.64,20.36 19.01,16.07 15.00,14.00 19.01,11.93 17.64,7.64 21.93,9.01' stroke-opacity='0.55'/%3E%3Ccircle cx='24' cy='14' r='2.4' fill='%23ffffff' fill-opacity='0.45' stroke='none'/%3E%3Cpolygon points='0,8 6,14 0,20 -6,14' stroke-opacity='0.45'/%3E%3Cpolygon points='48,8 54,14 48,20 42,14' stroke-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(180deg, #1976d2 0%, #1259b0 100%);
+    linear-gradient(180deg, #0f5e63 0%, #0a4246 100%);
   background-size:
     48px 28px,
     auto;
@@ -160,9 +169,16 @@
 
 /* Uzbek girih lattice (original artwork in public/ornament), faint blue on white surfaces. */
 @utility bg-ornament {
-  background-image: url('/ornament/girih-blue.svg');
-  background-size: 80px 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23C9A14A' stroke-width='1.1' stroke-opacity='0.16'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M28 16l3.5 8.5L40 28l-8.5 3.5L28 40l-3.5-8.5L16 28l8.5-3.5z'/%3E%3Cpath d='M0 28h13.9M42.1 28H56M28 0v13.9M28 42.1V56M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
   background-repeat: repeat;
+}
+
+/* Jiyak: the rhombus border from doppi and chopon hems, as a thin gold divider. */
+@utility bg-jiyak {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7L7 0L14 7L21 0L28 7M0 7L7 14L14 7L21 14L28 7' fill='none' stroke='%23C9A14A' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='0' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='28' cy='7' r='2' fill='%23C9A14A'/%3E%3C/svg%3E");
+  background-size: 28px 14px;
+  background-repeat: repeat-x;
 }
 
 /* Solid bars: see-through ones let the menu show behind them and blur flickers while scrolling. */

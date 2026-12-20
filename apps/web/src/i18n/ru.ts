@@ -139,6 +139,11 @@ export const ru: Dictionary = {
       rescan: 'Начать новый заказ',
     },
     menu: {
+      chooseCategory: 'Выберите категорию',
+      chooseCategoryHint: 'Что сегодня попробуем?',
+      allCategories: 'Все категории',
+      searchResults: 'Результаты поиска',
+      dishesCount: 'Блюд: {n}',
       search: 'Найти блюдо',
       all: 'Все',
       categories: 'Категории',
