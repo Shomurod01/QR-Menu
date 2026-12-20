@@ -124,7 +124,7 @@ export function AdminLayout() {
         {sidebarFooter}
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line/60 bg-paper/95 px-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 box-content safe-top items-center gap-2 border-b border-line/60 bg-paper px-3 lg:hidden">
         <IconButton label={t('admin.nav.label')} onClick={() => setMobileOpen(true)}>
           <MenuIcon className="size-5" />
         </IconButton>

@@ -159,7 +159,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
       <div ref={tabsTop} />
       <nav
         ref={navRef}
-        style={{ top: stickyTop }}
+        style={{ top: `calc(${stickyTop}px + env(safe-area-inset-top))` }}
         className="scrollbar-none sticky z-20 flex items-center gap-2 overflow-x-auto border-b border-line/60 bg-paper px-4 py-2.5"
         aria-label={t('guest.menu.categories')}
       >

@@ -50,7 +50,7 @@ export function PreorderPage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-4">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-paper/95 px-4 backdrop-blur">
+      <header className="sticky top-0 z-30 flex h-16 box-content safe-top items-center justify-between gap-3 border-b border-line/60 bg-paper px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <ArrowLeft className="size-5 shrink-0" aria-hidden />
           <span className="truncate font-display text-lg font-bold tracking-tight">

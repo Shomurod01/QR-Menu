@@ -125,11 +125,18 @@
   }
   html {
     color-scheme: light;
+    /*
+     * The page itself never bounces: pulling past the top or bottom used to open an empty strip
+     * above the header. The root scroller is <html>, so the rule must sit here as well as on body,
+     * and its colour matches the page in case a browser still shows a sliver.
+     */
+    overscroll-behavior: none;
+    background-color: var(--color-paper);
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
     /* No rubber-band bounce at the ends of the page. */
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
     font-feature-settings: 'tnum' 0;
   }
   :focus-visible {
@@ -211,6 +218,11 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Sticky headers start below the phone's status bar when the site runs from the home screen. */
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
 }
 
 @utility safe-bottom {
