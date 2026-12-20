@@ -472,6 +472,7 @@ export const ru: Dictionary = {
       confirm: 'Подтвердить',
     },
     reports: {
+      takeawayPart: 'Из них с собой: {sum} ({n})',
       title: 'Отчёты',
       subtitle: 'Дневные продажи, популярные блюда и персонал',
       revenue: 'Выручка',

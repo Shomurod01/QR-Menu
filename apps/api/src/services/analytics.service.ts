@@ -58,6 +58,18 @@ export function serviceStats(orders: TimedOrder[]): ServiceStatsDto {
   };
 }
 
+/** Takeaway pre-orders handed to the guest in [from, to): they never reach a table bill. */
+function handedOverTakeaway(from: Date, to: Date) {
+  return prisma.order.findMany({
+    where: {
+      takeaway: true,
+      status: { in: ['DELIVERED', 'PAID'] },
+      deliveredAt: { gte: from, lt: to },
+    },
+    include: { items: true },
+  });
+}
+
 export async function dailySummary(date?: string): Promise<DailySummaryDto> {
   const from = parseLocalDate(date);
   const to = addDays(from, 1);
@@ -72,9 +84,15 @@ export async function dailySummary(date?: string): Promise<DailySummaryDto> {
     }),
     prisma.payment.findMany({ where: { createdAt: { gte: from, lt: to } } }),
   ]);
+  const takeaway = await handedOverTakeaway(from, to);
 
-  const revenue = sessions.reduce((s, x) => s + x.total, 0);
-  const guestsCount = sessions.reduce((s, x) => s + Math.max(1, x.guests.length), 0);
+  // Table visits closed that day (pre-orders eaten in are part of their table's bill), plus
+  // takeaway pre-orders handed over that day, each a check of its own.
+  const takeawayRevenue = takeaway.reduce((s, o) => s + orderTotal(o), 0);
+  const revenue = sessions.reduce((s, x) => s + x.total, 0) + takeawayRevenue;
+  const checks = sessions.length + takeaway.length;
+  const guestsCount =
+    sessions.reduce((s, x) => s + Math.max(1, x.guests.length), 0) + takeaway.length;
   const validOrders = orders.filter((o) => o.status !== 'CANCELLED');
 
   const hourly = Array.from({ length: 24 }, (_, hour) => ({ hour, revenue: 0, orders: 0 }));
@@ -119,8 +137,10 @@ export async function dailySummary(date?: string): Promise<DailySummaryDto> {
     revenue,
     ordersCount: validOrders.length,
     sessionsCount: sessions.length,
+    takeawayCount: takeaway.length,
+    takeawayRevenue,
     guestsCount,
-    avgCheck: sessions.length ? Math.round(revenue / sessions.length) : 0,
+    avgCheck: checks ? Math.round(revenue / checks) : 0,
     avgCheckPerGuest: guestsCount ? Math.round(revenue / guestsCount) : 0,
     cancelledOrders: orders.length - validOrders.length,
     hourly,
@@ -201,7 +221,7 @@ export async function itemRanking(period: Period, date?: string): Promise<ItemRa
 export async function revenueTrend(days = 14): Promise<RevenueTrendDto> {
   const to = addDays(startOfDay(new Date()), 1);
   const from = addDays(to, -days);
-  const [sessions, orders] = await Promise.all([
+  const [sessions, orders, takeaway] = await Promise.all([
     prisma.tableSession.findMany({
       where: { status: 'CLOSED', closedAt: { gte: from, lt: to } },
       select: { closedAt: true, total: true },
@@ -210,6 +230,7 @@ export async function revenueTrend(days = 14): Promise<RevenueTrendDto> {
       where: { createdAt: { gte: from, lt: to }, status: { not: 'CANCELLED' } },
       select: { createdAt: true },
     }),
+    handedOverTakeaway(from, to),
   ]);
   const buckets = new Map<string, { date: string; revenue: number; orders: number }>();
   for (let i = 0; i < days; i++) {
@@ -219,6 +240,10 @@ export async function revenueTrend(days = 14): Promise<RevenueTrendDto> {
   for (const s of sessions) {
     const b = buckets.get(toLocalDateString(s.closedAt!));
     if (b) b.revenue += s.total;
+  }
+  for (const o of takeaway) {
+    const b = buckets.get(toLocalDateString(o.deliveredAt!));
+    if (b) b.revenue += orderTotal(o);
   }
   for (const o of orders) {
     const b = buckets.get(toLocalDateString(o.createdAt));

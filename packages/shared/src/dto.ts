@@ -224,6 +224,9 @@ export interface DailySummaryDto {
   revenue: number;
   ordersCount: number;
   sessionsCount: number;
+  /** Takeaway pre-orders handed over that day, already included in revenue. */
+  takeawayCount: number;
+  takeawayRevenue: number;
   guestsCount: number;
   avgCheck: number;
   avgCheckPerGuest: number;

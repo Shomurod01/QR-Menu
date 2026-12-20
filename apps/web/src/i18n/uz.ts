@@ -475,6 +475,7 @@ export const uz = {
       confirm: 'Tasdiqlash',
     },
     reports: {
+      takeawayPart: 'Shundan olib ketish: {sum} ({n} ta)',
       title: 'Hisobotlar',
       subtitle: 'Kunlik savdo, eng koʻp sotiladigan taomlar va xodimlar',
       revenue: 'Tushum',

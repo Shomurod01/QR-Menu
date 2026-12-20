@@ -68,7 +68,19 @@ export function ReportsPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Stat label={t('admin.reports.revenue')} value={money(d.revenue)} strong />
+            <Stat
+              label={t('admin.reports.revenue')}
+              value={money(d.revenue)}
+              hint={
+                d.takeawayCount
+                  ? t('admin.reports.takeawayPart', {
+                      n: d.takeawayCount,
+                      sum: money(d.takeawayRevenue),
+                    })
+                  : undefined
+              }
+              strong
+            />
             <Stat
               label={t('admin.reports.orders')}
               value={String(d.ordersCount)}
