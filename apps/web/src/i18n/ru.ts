@@ -88,6 +88,7 @@ export const ru: Dictionary = {
     ZONE_NOT_EMPTY: 'В зоне есть столы.',
     ARRIVAL_TOO_SOON: 'Время прихода — не раньше чем через 15 минут.',
     PREORDER_NOT_FOUND: 'Предзаказ не найден',
+    TAKEAWAY_HAS_NO_TABLE: 'К заказу с собой стол не привязывается',
     VALIDATION_ERROR: 'Проверьте правильность заполнения полей.',
     CANNOT_DEMOTE_SELF: 'Нельзя отключить собственную учётную запись.',
     UNSUPPORTED_FILE_TYPE: 'Только изображения JPG, PNG или WEBP.',
@@ -446,6 +447,8 @@ export const ru: Dictionary = {
       pageOf: 'Стр. {page}/{pages} · всего {total}',
     },
     preorders: {
+      handedOver: 'Выдан',
+      pickedUp: 'Забрали',
       title: 'Предзаказы',
       subtitle: 'По времени прихода — после подтверждения кухня готовит к сроку',
       empty: 'Предзаказов нет',

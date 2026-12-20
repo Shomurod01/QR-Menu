@@ -118,9 +118,12 @@ export async function updatePreOrder(
   if (!p) throw notFound('PREORDER_NOT_FOUND');
   if (p.status === 'SEATED' || p.status === 'CANCELLED') throw conflict('PREORDER_FINISHED');
 
+  // Takeaway is picked up at the counter: no table to choose.
+  if (p.order.takeaway && patch.tableId) throw badRequest('TAKEAWAY_HAS_NO_TABLE');
+
   const now = new Date();
   await prisma.$transaction(async (tx) => {
-    if (patch.tableId !== undefined) {
+    if (patch.tableId !== undefined && !p.order.takeaway) {
       await tx.preOrder.update({ where: { id }, data: { tableId: patch.tableId } });
       await tx.order.update({ where: { id: p.orderId }, data: { tableId: patch.tableId } });
     }
@@ -138,6 +141,15 @@ export async function updatePreOrder(
         where: { id: p.orderId },
         data: { status: 'CANCELLED', cancelledAt: now, cancelReason: 'Pre-order cancelled' },
       });
+    } else if (patch.status === 'SEATED' && p.order.takeaway) {
+      // Takeaway handed over: the pre-order is done and its order delivered.
+      await tx.preOrder.update({ where: { id }, data: { status: 'SEATED' } });
+      if (!['DELIVERED', 'PAID', 'CANCELLED'].includes(p.order.status)) {
+        await tx.order.update({
+          where: { id: p.orderId },
+          data: { status: 'DELIVERED', deliveredAt: now },
+        });
+      }
     } else if (patch.status === 'SEATED') {
       throw badRequest('SEATED_IS_AUTOMATIC', 'Pre-orders are seated when the table session opens');
     }
@@ -182,6 +194,8 @@ export async function linkPreOrderByCode(code: string, sessionId: string, tableI
   const p = await prisma.preOrder.findUnique({ where: { code: code.toUpperCase() } });
   if (!p) throw notFound('PREORDER_NOT_FOUND');
   if (p.status === 'CANCELLED') throw conflict('PREORDER_CANCELLED');
+  const order = await prisma.order.findUnique({ where: { id: p.orderId } });
+  if (order?.takeaway) throw badRequest('TAKEAWAY_HAS_NO_TABLE');
   if (p.status === 'SEATED') return;
   await seat(p.id, p.orderId, sessionId, tableId);
 }

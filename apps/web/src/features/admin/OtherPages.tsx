@@ -295,7 +295,9 @@ export function PreordersPage() {
                     </div>
                     <div className="text-right">
                       <Badge tone={PRE_TONE[p.status]} dot>
-                        {t(`status.preorder.${p.status}`)}
+                        {p.order.takeaway && p.status === 'SEATED'
+                          ? t('admin.preorders.pickedUp')
+                          : t(`status.preorder.${p.status}`)}
                       </Badge>
                       <p className="mt-1 font-mono text-xs text-muted">{p.code}</p>
                     </div>
@@ -318,20 +320,24 @@ export function PreordersPage() {
                     </p>
                   )}
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line/60 bg-paper/50 p-3">
-                    <Select
-                      value={p.table?.id ?? ''}
-                      disabled={p.status === 'SEATED' || p.status === 'CANCELLED'}
-                      onChange={(e) => update.mutate({ id: p.id, tableId: e.target.value || null })}
-                      className="h-9 w-36 text-sm"
-                      aria-label={t('preorder.table')}
-                    >
-                      <option value="">{t('preorder.anyTable')}</option>
-                      {tables?.map((tb) => (
-                        <option key={tb.id} value={tb.id}>
-                          {t('common.tableN', { n: tb.number })}
-                        </option>
-                      ))}
-                    </Select>
+                    {!p.order.takeaway && (
+                      <Select
+                        value={p.table?.id ?? ''}
+                        disabled={p.status === 'SEATED' || p.status === 'CANCELLED'}
+                        onChange={(e) =>
+                          update.mutate({ id: p.id, tableId: e.target.value || null })
+                        }
+                        className="h-9 w-36 text-sm"
+                        aria-label={t('preorder.table')}
+                      >
+                        <option value="">{t('preorder.anyTable')}</option>
+                        {tables?.map((tb) => (
+                          <option key={tb.id} value={tb.id}>
+                            {t('common.tableN', { n: tb.number })}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
                     <span className="mr-auto text-sm font-extrabold tabular">
                       {money(p.order.total)}
                     </span>
@@ -353,6 +359,15 @@ export function PreordersPage() {
                           {t('admin.preorders.confirm')}
                         </Button>
                       </>
+                    )}
+                    {p.order.takeaway && p.status === 'CONFIRMED' && (
+                      <Button
+                        size="sm"
+                        variant="success"
+                        onClick={() => update.mutate({ id: p.id, status: 'SEATED' })}
+                      >
+                        {t('admin.preorders.handedOver')}
+                      </Button>
                     )}
                   </div>
                 </Card>

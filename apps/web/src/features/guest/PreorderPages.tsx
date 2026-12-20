@@ -366,7 +366,9 @@ export function PreorderStatusPage() {
         </button>
         <div className="mt-3">
           <Badge tone={PREORDER_TONE[data.status]} dot>
-            {t(`status.preorder.${data.status}`)}
+            {data.order.takeaway && data.status === 'SEATED'
+              ? t('admin.preorders.pickedUp')
+              : t(`status.preorder.${data.status}`)}
           </Badge>
         </div>
       </div>

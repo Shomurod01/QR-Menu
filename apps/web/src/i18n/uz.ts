@@ -91,6 +91,7 @@ export const uz = {
     ZONE_NOT_EMPTY: 'Zonada stollar bor.',
     ARRIVAL_TOO_SOON: 'Kelish vaqti kamida 15 daqiqadan keyin boʻlishi kerak.',
     PREORDER_NOT_FOUND: 'Oldindan buyurtma topilmadi',
+    TAKEAWAY_HAS_NO_TABLE: 'Olib ketish buyurtmasiga stol biriktirilmaydi',
     VALIDATION_ERROR: 'Maydonlarni toʻgʻri toʻldiring.',
     CANNOT_DEMOTE_SELF: 'Oʻz hisobingizni oʻchira olmaysiz.',
     UNSUPPORTED_FILE_TYPE: 'Faqat JPG, PNG yoki WEBP rasm.',
@@ -449,6 +450,8 @@ export const uz = {
       pageOf: '{page}/{pages} sahifa · {total} ta',
     },
     preorders: {
+      handedOver: 'Berildi',
+      pickedUp: 'Olib ketildi',
       title: 'Oldindan buyurtmalar',
       subtitle: 'Kelish vaqti boʻyicha — tasdiqlangach oshxona vaqtida tayyorlaydi',
       empty: 'Oldindan buyurtma yoʻq',
