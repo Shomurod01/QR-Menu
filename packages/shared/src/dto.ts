@@ -22,6 +22,11 @@ export interface RestaurantInfoDto {
   serviceChargePercent: number;
   orderGuardMode: OrderGuardMode;
   locales: Locale[];
+  address: string;
+  openHours: string;
+  phone: string;
+  instagram: string;
+  telegram: string;
 }
 
 export interface MenuItemDto {
@@ -80,6 +85,8 @@ export interface OrderDto {
   number: number;
   status: OrderStatus;
   source: OrderSource;
+  /** Pre-order to pick up, not eaten in. */
+  takeaway: boolean;
   note: string | null;
   createdAt: string;
   acceptedAt: string | null;

@@ -45,6 +45,11 @@ export async function publicRoutes(app: FastifyInstance) {
       serviceChargePercent: s.serviceChargePercent,
       orderGuardMode: s.orderGuardMode,
       locales: [...LOCALES],
+      address: s.address,
+      openHours: s.openHours,
+      phone: s.phone,
+      instagram: s.instagram,
+      telegram: s.telegram,
     };
   });
 

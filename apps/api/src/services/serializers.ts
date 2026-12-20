@@ -85,6 +85,7 @@ export function toOrderDto(o: OrderWithRelations, lateMinutes: number, now = Dat
     number: o.number,
     status: o.status,
     source: o.source,
+    takeaway: o.takeaway,
     note: o.note,
     createdAt: o.createdAt.toISOString(),
     acceptedAt: iso(o.acceptedAt),

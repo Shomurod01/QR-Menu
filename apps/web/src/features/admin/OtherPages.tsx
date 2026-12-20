@@ -283,10 +283,15 @@ export function PreordersPage() {
                         >
                           <Phone className="size-3" /> {p.phone}
                         </a>
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="size-3" /> {p.partySize}
-                        </span>
+                        {!p.order.takeaway && (
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="size-3" /> {p.partySize}
+                          </span>
+                        )}
                       </p>
+                      <Badge tone={p.order.takeaway ? 'warn' : 'lapis'} className="mt-1.5">
+                        {t(p.order.takeaway ? 'preorder.takeaway' : 'preorder.dineIn')}
+                      </Badge>
                     </div>
                     <div className="text-right">
                       <Badge tone={PRE_TONE[p.status]} dot>
@@ -666,6 +671,65 @@ export function SettingsPage() {
                   id={id}
                   value={form.publicBaseUrl}
                   onChange={(e) => set('publicBaseUrl', e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title={t('admin.settings.contacts')}
+            subtitle={t('admin.settings.contactsHint')}
+          />
+          <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <Field label={t('admin.settings.address')}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={form.address}
+                  placeholder={t('admin.settings.addressPlaceholder')}
+                  onChange={(e) => set('address', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t('admin.settings.openHours')}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={form.openHours}
+                  placeholder={t('admin.settings.openHoursPlaceholder')}
+                  onChange={(e) => set('openHours', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t('admin.settings.phone')}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={form.phone}
+                  placeholder={t('admin.settings.phonePlaceholder')}
+                  onChange={(e) => set('phone', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t('admin.settings.instagram')}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={form.instagram}
+                  placeholder={t('admin.settings.instagramPlaceholder')}
+                  onChange={(e) => set('instagram', e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t('admin.settings.telegram')}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={form.telegram}
+                  placeholder={t('admin.settings.telegramPlaceholder')}
+                  onChange={(e) => set('telegram', e.target.value)}
                 />
               )}
             </Field>

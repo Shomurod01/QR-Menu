@@ -44,8 +44,10 @@ export async function createPreOrder(input: CreatePreOrderInput): Promise<PreOrd
   if (arrivalAt.getTime() > Date.now() + 30 * 24 * 60 * 60_000) {
     throw badRequest('ARRIVAL_TOO_FAR');
   }
-  if (input.tableId) {
-    const table = await prisma.table.findUnique({ where: { id: input.tableId } });
+  // Takeaway: no table, no party.
+  const tableId = input.takeaway ? undefined : input.tableId;
+  if (tableId) {
+    const table = await prisma.table.findUnique({ where: { id: tableId } });
     if (!table || !table.active) throw notFound('TABLE_NOT_FOUND');
   }
 
@@ -55,16 +57,17 @@ export async function createPreOrder(input: CreatePreOrderInput): Promise<PreOrd
       code: shortCode(6),
       customerName: input.customerName,
       phone: input.phone,
-      partySize: input.partySize,
+      partySize: input.takeaway ? 1 : input.partySize,
       arrivalAt,
       note: input.note?.trim() || null,
-      table: input.tableId ? { connect: { id: input.tableId } } : undefined,
+      table: tableId ? { connect: { id: tableId } } : undefined,
       order: {
         create: {
           source: 'PREORDER',
+          takeaway: input.takeaway,
           status: 'NEW',
           scheduledFor: arrivalAt,
-          table: input.tableId ? { connect: { id: input.tableId } } : undefined,
+          table: tableId ? { connect: { id: tableId } } : undefined,
           note: input.note?.trim() || null,
           targetMinutes,
           items: { create: lines },

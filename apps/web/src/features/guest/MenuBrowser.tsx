@@ -11,6 +11,7 @@ import { useLocalized, useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useMenu } from './api';
+import { RestaurantInfo } from './RestaurantInfo';
 import type { CartStore } from './store';
 
 /**
@@ -145,9 +146,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
           description={t('guest.menu.nothingFoundHint')}
         />
       ) : (
-        <ul
-          className={cn('grid grid-cols-2 gap-3 px-4 pt-3.5', quantityTotal > 0 ? 'pb-20' : 'pb-3')}
-        >
+        <ul className="grid grid-cols-2 gap-3 px-4 pt-3.5 pb-3">
           {dishes.map(({ item, emoji }) => (
             <li key={item.id}>
               <DishCard
@@ -162,6 +161,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
           ))}
         </ul>
       )}
+      <RestaurantInfo className={cn('mx-4 mt-3', quantityTotal > 0 ? 'mb-24' : 'mb-4')} />
 
       <DishSheet
         selection={selected}

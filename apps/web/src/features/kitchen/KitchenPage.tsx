@@ -1,6 +1,6 @@
 import { minutesBetween, type OrderDto, type OrderStatus } from '@qr-menu/shared';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, ChefHat, Maximize2 } from 'lucide-react';
+import { CalendarClock, ChefHat, Maximize2, ShoppingBag } from 'lucide-react';
 import { LanguageSwitcher, Logo } from '@/components/domain';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useLocalized, useT, type TKey } from '@/i18n';
@@ -123,10 +123,11 @@ function Ticket({ order }: { order: OrderDto }) {
       </div>
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 font-display text-2xl leading-none font-extrabold tabular">
-          {order.table?.number ?? '—'}
+          {order.takeaway ? <ShoppingBag className="size-6" /> : (order.table?.number ?? '—')}
         </span>
         <div className="min-w-0 text-xs leading-tight text-muted">
           <p className="font-bold text-ink">#{order.number}</p>
+          {order.takeaway && <p className="font-bold text-amber-700">{t('preorder.takeaway')}</p>}
           <p className="truncate">{order.waiter?.name ?? ''}</p>
         </div>
         <span

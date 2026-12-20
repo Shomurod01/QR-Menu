@@ -109,6 +109,8 @@ export const createPreOrderSchema = z.object({
     .trim()
     .regex(/^\+?[0-9\s()-]{7,20}$/, 'Invalid phone number'),
   partySize: z.number().int().min(1).max(100),
+  /** Picks the food up instead of eating in. */
+  takeaway: z.boolean().default(false),
   arrivalAt: z.iso.datetime({ offset: true }),
   tableId: id.optional(),
   note: note.optional(),
@@ -197,6 +199,12 @@ export const settingsSchema = z.object({
   orderGuardMode: z.enum(ORDER_GUARD_MODES),
   lateMinutes: z.number().int().min(1).max(120),
   publicBaseUrl: z.string().trim().max(200),
+  address: z.string().trim().max(160).default(''),
+  openHours: z.string().trim().max(60).default(''),
+  phone: z.string().trim().max(40).default(''),
+  /** Username or link; the guest page turns either into a link. */
+  instagram: z.string().trim().max(120).default(''),
+  telegram: z.string().trim().max(120).default(''),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

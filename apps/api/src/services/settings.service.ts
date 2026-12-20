@@ -8,6 +8,11 @@ const DEFAULTS: SettingsInput = {
   orderGuardMode: 'WAITER_CONFIRMS',
   lateMinutes: 5,
   publicBaseUrl: 'http://localhost:5173',
+  address: 'Namangan viloyati, Chust tumani',
+  openHours: '09:00 – 23:00',
+  phone: '',
+  instagram: '',
+  telegram: '',
 };
 
 let cache: { value: SettingsDto; at: number } | null = null;
@@ -25,6 +30,11 @@ export async function getSettings(): Promise<SettingsDto> {
     orderGuardMode: row.orderGuardMode,
     lateMinutes: row.lateMinutes,
     publicBaseUrl: row.publicBaseUrl,
+    address: row.address,
+    openHours: row.openHours,
+    phone: row.phone,
+    instagram: row.instagram,
+    telegram: row.telegram,
   };
   cache = { value, at: Date.now() };
   return value;

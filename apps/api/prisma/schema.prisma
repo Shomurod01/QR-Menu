@@ -77,6 +77,12 @@ model Settings {
   /// Order turns red this many minutes after its target time.
   lateMinutes          Int            @default(5)
   publicBaseUrl        String         @default("http://localhost:5173")
+  /// Shown to guests under the menu; empty fields are hidden.
+  address              String         @default("Namangan viloyati, Chust tumani")
+  openHours            String         @default("09:00 – 23:00")
+  phone                String         @default("")
+  instagram            String         @default("")
+  telegram             String         @default("")
   /// Wrong staff PINs in a row (any account), and until when PIN sign-in is refused.
   pinFailures          Int            @default(0)
   pinLockedUntil       DateTime?
@@ -225,6 +231,8 @@ model Order {
   id            String        @id @default(cuid())
   /// Human-friendly running number.
   number        Int           @default(autoincrement())
+  /// Pre-order the guest picks up instead of eating in.
+  takeaway      Boolean       @default(false)
   sessionId     String?
   session       TableSession? @relation(fields: [sessionId], references: [id])
   tableId       String?
