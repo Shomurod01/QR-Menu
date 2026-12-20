@@ -215,7 +215,7 @@ function ServiceSheet({
             type="button"
             disabled={busy !== null}
             onClick={() => call(o.type)}
-            className="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 text-left transition hover:border-brand-500/50 active:scale-[0.99] disabled:opacity-60"
+            className="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 text-left transition hover:border-brand-500/50 disabled:opacity-60"
           >
             <span
               className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-paper-2"

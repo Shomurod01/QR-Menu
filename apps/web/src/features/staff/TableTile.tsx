@@ -35,11 +35,11 @@ export function TableTile({
       onClick={onClick}
       aria-label={t('common.tableN', { n: table.number })}
       className={cn(
-        'group relative flex min-h-32 min-w-0 flex-col overflow-hidden rounded-[1.35rem] border p-3.5 text-left transition hover:-translate-y-0.5 hover:shadow-float active:translate-y-0',
+        'group relative flex min-h-32 min-w-0 flex-col overflow-hidden rounded-[1.35rem] border p-3.5 text-left transition hover:shadow-float',
         free ? 'border-dashed border-line bg-surface/60' : cn('shadow-card', tile),
         selected && 'ring-4 ring-ink/15',
-        hasCall && 'animate-pulse-ring',
-        table.delay === 'LATE' && variant === 'delay' && 'animate-pulse-ring',
+        hasCall && 'ring-4 ring-late/35',
+        table.delay === 'LATE' && variant === 'delay' && 'ring-4 ring-late/35',
       )}
     >
       <div className="flex w-full items-start justify-between gap-2">

@@ -35,7 +35,7 @@ export function SessionPanel({ session, role }: { session: SessionDetailDto; rol
           {session.calls.map((c) => (
             <div
               key={c.id}
-              className="flex items-center gap-3 rounded-2xl bg-late-soft p-3 text-rose-900 animate-pulse-ring"
+              className="flex items-center gap-3 rounded-2xl bg-late-soft p-3 text-rose-900 ring-4 ring-late/35"
             >
               <BellRing className="size-5 shrink-0" />
               <p className="flex-1 text-sm font-bold">

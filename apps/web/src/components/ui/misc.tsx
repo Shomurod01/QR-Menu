@@ -85,7 +85,7 @@ export function QuantityStepper({
         disabled={value <= min}
         className={cn(
           btn,
-          'flex items-center justify-center bg-surface text-ink shadow-sm transition active:scale-90 disabled:opacity-40',
+          'flex items-center justify-center bg-surface text-ink shadow-sm transition disabled:opacity-40',
         )}
       >
         <Minus className="size-4" />
@@ -103,7 +103,7 @@ export function QuantityStepper({
         disabled={value >= max}
         className={cn(
           btn,
-          'flex items-center justify-center bg-brand-600 text-white shadow-sm transition active:scale-90 disabled:opacity-40',
+          'flex items-center justify-center bg-brand-600 text-white shadow-sm transition disabled:opacity-40',
         )}
       >
         <Plus className="size-4" />

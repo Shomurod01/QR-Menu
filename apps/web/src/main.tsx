@@ -16,6 +16,18 @@ const queryClient = new QueryClient({
 
 document.documentElement.lang = useLocaleStore.getState().locale;
 
+// No zooming on phones. iPhone Safari ignores user-scalable=no, so stop its pinch gesture here;
+// double-tap zoom is already off through touch-action in index.css (quick taps on + still count).
+const stop = (e: Event) => e.preventDefault();
+document.addEventListener('gesturestart', stop, { passive: false });
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  },
+  { passive: false },
+);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>

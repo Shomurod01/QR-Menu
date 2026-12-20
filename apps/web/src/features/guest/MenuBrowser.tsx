@@ -264,7 +264,7 @@ function CategoryCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'relative flex h-44 w-full flex-col overflow-hidden rounded-3xl p-3.5 text-left shadow-card transition active:scale-[0.98]',
+        'relative flex h-44 w-full flex-col overflow-hidden rounded-3xl p-3.5 text-left shadow-card transition',
         CATEGORY_TONES[tone],
       )}
     >

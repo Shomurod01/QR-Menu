@@ -141,6 +141,5 @@ export function playTone(tone: Tone): void {
   }
 }
 
-export function vibrate(pattern: number | number[]): void {
-  if ('vibrate' in navigator) navigator.vibrate(pattern);
-}
+/** Phone vibration is switched off: the owner asked for no shaking on any screen. Sound stays. */
+export function vibrate(_pattern: number | number[]): void {}
