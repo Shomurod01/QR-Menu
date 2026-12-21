@@ -16,7 +16,7 @@ const DISH_EMOJI = [
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Field';
+import { Field, Input, NumberInput, Select, Switch, Textarea } from '@/components/ui/Field';
 import { EmptyState, PageLoader, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney } from '@/hooks/useRestaurant';
@@ -425,14 +425,12 @@ function ItemEditor({
           </Field>
           <Field label={t('admin.menu.price')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
                 min={0}
-                step={500}
                 required
                 value={form.price}
-                onChange={(e) => setForm((f) => ({ ...f, price: Number(e.target.value) }))}
+                onChange={(n) => setForm((f) => ({ ...f, price: n }))}
               />
             )}
           </Field>
@@ -448,13 +446,12 @@ function ItemEditor({
           </Field>
           <Field label={t('admin.menu.prepMinutes')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
                 min={0}
                 max={240}
                 value={form.prepMinutes}
-                onChange={(e) => setForm((f) => ({ ...f, prepMinutes: Number(e.target.value) }))}
+                onChange={(n) => setForm((f) => ({ ...f, prepMinutes: n }))}
               />
             )}
           </Field>
@@ -597,24 +594,22 @@ function CategoryEditor({
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('admin.menu.targetMinutes')} hint={t('admin.menu.targetHint')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
                 min={1}
                 max={240}
                 value={form.targetMinutes}
-                onChange={(e) => setForm((f) => ({ ...f, targetMinutes: Number(e.target.value) }))}
+                onChange={(n) => setForm((f) => ({ ...f, targetMinutes: n }))}
               />
             )}
           </Field>
           <Field label={t('admin.menu.sortOrder')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
                 min={0}
                 value={form.sortOrder}
-                onChange={(e) => setForm((f) => ({ ...f, sortOrder: Number(e.target.value) }))}
+                onChange={(n) => setForm((f) => ({ ...f, sortOrder: n }))}
               />
             )}
           </Field>

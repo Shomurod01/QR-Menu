@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Input, Select } from '@/components/ui/Field';
+import { Input, NumberInput, Select } from '@/components/ui/Field';
 import { EmptyState, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney, useRestaurant } from '@/hooks/useRestaurant';
@@ -398,13 +398,12 @@ export function CloseBillSheet({
             <li key={r.key} className="rounded-2xl border border-line p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold">{r.label}</span>
-                <Input
-                  type="number"
+                <NumberInput
                   min={0}
                   value={r.amount}
-                  onChange={(e) => {
+                  onChange={(n) => {
                     const next = [...effectiveRows];
-                    next[idx] = { ...r, amount: Math.max(0, Math.round(Number(e.target.value))) };
+                    next[idx] = { ...r, amount: Math.max(0, Math.round(n)) };
                     setRows(next);
                   }}
                   className="h-9 w-36 text-right font-bold tabular"

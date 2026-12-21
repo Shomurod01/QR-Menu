@@ -20,7 +20,7 @@ import { LanguageSwitcher } from '@/components/domain';
 import { Badge, type Tone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Field, Input, Select, Textarea } from '@/components/ui/Field';
+import { Field, Input, NumberInput, Select, Textarea } from '@/components/ui/Field';
 import { EmptyState, PageLoader } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney, useRestaurant } from '@/hooks/useRestaurant';
@@ -245,14 +245,13 @@ function CheckoutSheet({ open, onClose }: { open: boolean; onClose: () => void }
         {!form.takeaway && (
           <Field label={t('preorder.partySize')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
                 required
-                type="number"
                 min={1}
                 max={100}
                 value={form.partySize}
-                onChange={(e) => set('partySize', Number(e.target.value))}
+                onChange={(n) => set('partySize', n)}
               />
             )}
           </Field>

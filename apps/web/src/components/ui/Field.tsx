@@ -1,12 +1,14 @@
 import {
   forwardRef,
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/lib/cn';
+import { cleanNumberText, numberFromText } from '@/lib/numberText';
 
 const control =
   'w-full min-w-0 rounded-xl border border-slate-300 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
@@ -47,6 +49,54 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     return <input ref={ref} className={cn(control, 'h-11', className)} {...rest} />;
   },
 );
+
+/**
+ * Number field that can really be emptied: it keeps the typed text itself, because a plain number
+ * state turns "" into 0 and the next digit then reads "01". Out-of-range values settle on blur.
+ */
+export function NumberInput({
+  value,
+  onChange,
+  min = 0,
+  max,
+  decimals = false,
+  onBlur,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type' | 'min' | 'max'> & {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  decimals?: boolean;
+}) {
+  const [text, setText] = useState(String(value));
+  // Follow changes that did not come from typing here (another record opened, amounts re-split).
+  const shown = numberFromText(text) === value ? text : String(value);
+
+  return (
+    <Input
+      {...rest}
+      type="text"
+      inputMode={decimals ? 'decimal' : 'numeric'}
+      autoComplete="off"
+      value={shown}
+      onChange={(e) => {
+        const next = cleanNumberText(e.target.value, decimals);
+        setText(next);
+        onChange(numberFromText(next));
+      }}
+      onBlur={(e) => {
+        // A required field left empty stays empty, so the form asks for it.
+        if (shown !== '' || !rest.required) {
+          const settled = Math.min(max ?? Infinity, Math.max(min, numberFromText(shown)));
+          setText(String(settled));
+          if (settled !== value) onChange(settled);
+        }
+        onBlur?.(e);
+      }}
+    />
+  );
+}
 
 export const Textarea = forwardRef<
   HTMLTextAreaElement,

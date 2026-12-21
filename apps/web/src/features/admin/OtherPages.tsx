@@ -24,7 +24,7 @@ import { OrderStatusBadge } from '@/components/domain';
 import { Badge, type Tone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Field';
+import { Field, Input, NumberInput, Select, Switch, Textarea } from '@/components/ui/Field';
 import { EmptyState, PageLoader, Skeleton, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney } from '@/hooks/useRestaurant';
@@ -852,14 +852,13 @@ export function SettingsPage() {
               hint={t('admin.settings.serviceChargeHint')}
             >
               {(id) => (
-                <Input
+                <NumberInput
                   id={id}
-                  type="number"
                   min={0}
                   max={30}
-                  step={0.5}
+                  decimals
                   value={form.serviceChargePercent}
-                  onChange={(e) => set('serviceChargePercent', Number(e.target.value))}
+                  onChange={(n) => set('serviceChargePercent', n)}
                 />
               )}
             </Field>
@@ -975,14 +974,12 @@ export function SettingsPage() {
               hint={t('admin.settings.lateMinutesHint', { p: form.lateMinutes })}
             >
               {(id) => (
-                <Input
+                <NumberInput
                   id={id}
-                  type="number"
                   min={1}
                   max={120}
-                  step={1}
                   value={form.lateMinutes}
-                  onChange={(e) => set('lateMinutes', Number(e.target.value))}
+                  onChange={(n) => set('lateMinutes', n)}
                 />
               )}
             </Field>

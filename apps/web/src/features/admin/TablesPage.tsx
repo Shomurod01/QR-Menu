@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { TABLE_STYLE } from '@/components/domain';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Field, Input, Select } from '@/components/ui/Field';
+import { Field, Input, NumberInput, Select } from '@/components/ui/Field';
 import { PageLoader } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useT } from '@/i18n';
@@ -345,24 +345,22 @@ function TableEditor({
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('admin.tables.number')}>
           {(id) => (
-            <Input
+            <NumberInput
               id={id}
-              type="number"
               min={1}
               value={form.number}
-              onChange={(e) => setForm((f) => ({ ...f, number: Number(e.target.value) }))}
+              onChange={(n) => setForm((f) => ({ ...f, number: n }))}
             />
           )}
         </Field>
         <Field label={t('admin.tables.seats')}>
           {(id) => (
-            <Input
+            <NumberInput
               id={id}
-              type="number"
               min={1}
               max={50}
               value={form.seats}
-              onChange={(e) => setForm((f) => ({ ...f, seats: Number(e.target.value) }))}
+              onChange={(n) => setForm((f) => ({ ...f, seats: n }))}
             />
           )}
         </Field>
