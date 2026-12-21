@@ -338,7 +338,7 @@ export function PreordersPage() {
                 <span
                   className={cn(
                     'min-w-5 rounded-full px-1.5 text-xs font-extrabold tabular',
-                    s === 'new' && counts[s] > 0 ? 'bg-anor-500 text-white' : 'bg-ink/10',
+                    s === 'new' && counts[s] > 0 ? 'bg-accent-500 text-on-accent' : 'bg-ink/10',
                   )}
                 >
                   {counts[s]}
@@ -535,13 +535,13 @@ function RejectDialog({
             key={k}
             className={cn(
               'flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold',
-              choice === k ? 'border-anor-500 bg-anor-50' : 'border-line',
+              choice === k ? 'border-accent-500 bg-accent-50' : 'border-line',
             )}
           >
             <input
               type="radio"
               name="reject-reason"
-              className="accent-[#c92f4a]"
+              className="accent-accent-500"
               checked={choice === k}
               onChange={() => setChoice(k)}
             />

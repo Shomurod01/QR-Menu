@@ -1,7 +1,6 @@
-import type { FloorTableDto } from '@qr-menu/shared';
-import { BellRing, Clock3, ReceiptText, UserRound, Users } from 'lucide-react';
+import { formatAmount, type FloorTableDto } from '@qr-menu/shared';
+import { BellRing, Clock3, ReceiptText, Users } from 'lucide-react';
 import { DELAY_STYLE, TABLE_STYLE } from '@/components/domain';
-import { useMoney } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 
@@ -22,7 +21,6 @@ export function TableTile({
   selected?: boolean;
 }) {
   const t = useT();
-  const money = useMoney();
   const free = table.status === 'FREE';
   const delayKey = free ? 'FREE' : (table.delay ?? 'ON_TIME');
   const tile = variant === 'status' ? TABLE_STYLE[table.status].tile : DELAY_STYLE[delayKey].tile;
@@ -56,14 +54,11 @@ export function TableTile({
         // Admin map: whose table it is, free or busy.
         <p
           className={cn(
-            'mt-1.5 flex min-w-0 items-start gap-1 text-[13px] leading-tight font-bold',
+            'mt-1.5 max-w-full truncate text-[13px] leading-tight font-bold',
             !table.waiter && 'text-muted',
           )}
         >
-          <UserRound className="mt-px size-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0 break-words">
-            {table.waiter?.name ?? t('admin.floor.unassigned')}
-          </span>
+          {table.waiter?.name ?? t('admin.floor.unassigned')}
         </p>
       )}
       <div className="mt-auto flex w-full flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-[11px] font-bold whitespace-nowrap text-ink-2/80">
@@ -83,7 +78,7 @@ export function TableTile({
               </span>
             )}
             {table.sessionTotal > 0 && (
-              <span className="ml-auto tabular">{money(table.sessionTotal)}</span>
+              <span className="ml-auto tabular">{formatAmount(table.sessionTotal)}</span>
             )}
           </>
         )}

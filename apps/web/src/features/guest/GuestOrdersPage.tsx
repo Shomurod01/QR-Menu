@@ -84,7 +84,7 @@ export function GuestOrdersPage() {
           </Link>
           <Button
             block
-            className="bg-white text-[#121115] hover:bg-white/90"
+            className="bg-white text-night hover:bg-white/90"
             icon={<BellRing className="size-4" />}
             onClick={openService}
           >

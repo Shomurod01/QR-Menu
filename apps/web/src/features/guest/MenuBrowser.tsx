@@ -1,6 +1,7 @@
 import type { MenuItemDto } from '@qr-menu/shared';
 import { ArrowLeft, Clock3, Minus, Plus, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TeaSet } from '@/components/Dasturxon';
 import { artUrl, DishImage, hashSeed } from '@/components/domain';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +13,6 @@ import { cn } from '@/lib/cn';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useMenu } from './api';
 import { RestaurantInfo } from './RestaurantInfo';
-import { Rosette } from './Rosette';
 import type { CartStore } from './store';
 
 /**
@@ -99,7 +99,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
     <label className={cn('relative block', home ? 'mt-3' : 'min-w-0 flex-1')}>
       <span className="sr-only">{t('guest.menu.search')}</span>
       <Search
-        className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 left-4 z-10 size-4.5 -translate-y-1/2 text-muted"
         aria-hidden
       />
       <input
@@ -129,7 +129,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
         <nav
           ref={navRef}
           style={{ top: `calc(${stickyTop}px + env(safe-area-inset-top))` }}
-          className="scrollbar-none sticky z-20 flex items-center gap-2 overflow-x-auto border-b border-line/60 bg-paper px-4 py-2.5"
+          className="scrollbar-none sticky z-20 flex items-center gap-2 overflow-x-auto border-b border-line/60 glass px-4 py-2.5"
           aria-label={t('guest.menu.categories')}
         >
           <button
@@ -160,7 +160,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
       <div className={cn('px-4', home ? 'relative pt-4' : 'flex items-center gap-3 pt-3')}>
         <div className={home ? undefined : 'max-w-[55%] shrink-0'}>
           {home && (
-            <Rosette className="pointer-events-none absolute top-2 right-3 size-14 opacity-25" />
+            <TeaSet className="pointer-events-none absolute top-1.5 right-4 w-17 text-brand-600 opacity-35" />
           )}
           <h1
             className={cn(
@@ -185,13 +185,12 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
 
       {home ? (
         <ul className="grid grid-cols-2 gap-2.5 px-4 pt-3">
-          {tabs.map((c, i) => (
+          {tabs.map((c) => (
             <li key={c.id}>
               <CategoryCard
                 name={loc(c.name)}
                 icon={c.icon}
                 count={c.items.length}
-                tone={i % CATEGORY_TONES.length}
                 onClick={() => openCategory(c.id)}
               />
             </li>
@@ -233,27 +232,15 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
   );
 }
 
-/** Colours of the category cards, in turn: teal, pomegranate, gold, night. */
-const CATEGORY_TONES = [
-  'bg-brand-600 text-white',
-  'bg-anor-500 text-white',
-  'bg-zar text-tun',
-  'bg-tun text-white',
-  'bg-brand-700 text-white',
-  'bg-[#b5683a] text-white',
-];
-
 function CategoryCard({
   name,
   icon,
   count,
-  tone,
   onClick,
 }: {
   name: string;
   icon?: string;
   count: number;
-  tone: number;
   onClick: () => void;
 }) {
   const t = useT();
@@ -262,14 +249,11 @@ function CategoryCard({
     <button
       type="button"
       onClick={onClick}
-      className={cn(
-        'relative flex h-28 w-full flex-col overflow-hidden rounded-[1.25rem] p-3 text-left shadow-card transition',
-        CATEGORY_TONES[tone],
-      )}
+      className="relative flex h-28 w-full flex-col overflow-hidden rounded-[1.25rem] p-3 text-left shadow-card transition bg-surface"
     >
-      <span className="pointer-events-none absolute inset-0 bg-ornament opacity-70" aria-hidden />
+      <span className="absolute -right-6 -bottom-8 size-28 rounded-full bg-white/70" aria-hidden />
       <span className="relative font-brand text-sm leading-tight font-semibold">{name}</span>
-      <span className="relative mt-0.5 text-xs font-semibold opacity-80">
+      <span className="relative mt-0.5 text-xs font-medium text-muted">
         {t('guest.menu.dishesCount', { n: count })}
       </span>
       <span
@@ -305,7 +289,7 @@ function CategoryTab({
       aria-pressed={active}
       className={cn(
         'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold whitespace-nowrap transition-colors',
-        active ? 'border-tun bg-tun text-white' : 'border-line bg-surface text-ink-2',
+        active ? 'border-night bg-night text-white' : 'border-line bg-surface text-ink-2',
       )}
     >
       {icon && <span aria-hidden>{art ? <img src={art} alt="" className="size-5" /> : icon}</span>}
@@ -382,7 +366,7 @@ export function DishCard({
           artScale="w-[42%]"
         />
         {soldOut ? (
-          <span className="absolute inset-x-2 bottom-2 rounded-full bg-tun py-1 text-center text-xs font-bold text-white">
+          <span className="absolute inset-x-2 bottom-2 rounded-full bg-night py-1 text-center text-xs font-bold text-white">
             {t('guest.menu.soldOut')}
           </span>
         ) : (
@@ -390,7 +374,7 @@ export function DishCard({
           <div
             className={cn(
               'absolute right-1.5 bottom-1.5 z-10 flex items-center rounded-full shadow-card ring-2 ring-white',
-              quantity > 0 && 'bg-white',
+              quantity > 0 && 'bg-white/75 backdrop-blur-md',
             )}
           >
             {quantity > 0 && (

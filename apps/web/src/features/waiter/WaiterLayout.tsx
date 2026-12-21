@@ -35,7 +35,7 @@ export function WaiterLayout() {
 
   if (me && me.role === 'WAITER' && !me.shift) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-8 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center px-8 text-center">
         <p className="text-5xl">👋</p>
         <h1 className="mt-4 text-2xl font-extrabold">{t('waiter.hello', { name: me.name })}</h1>
         <p className="mt-2 text-muted">{t('waiter.startShiftHint')}</p>
@@ -57,7 +57,7 @@ export function WaiterLayout() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl bg-paper pb-28">
+    <div className="mx-auto min-h-dvh max-w-2xl pb-28">
       <CallAlarm />
       <header className="sticky top-0 z-30 flex h-16 box-content safe-top items-center gap-2 border-b border-line/60 px-4 glass">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-grad font-display text-lg font-extrabold text-white shadow-glow">

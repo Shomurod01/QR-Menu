@@ -63,17 +63,7 @@ export function DelayBadge({ level, minutes }: { level: DelayLevel; minutes?: nu
   );
 }
 
-/** Warm washes behind dish art in the brand colours: saffron, teal, pomegranate, clay. */
-const TINTS = [
-  ['201 161 74', '233 215 166'],
-  ['15 94 99', '159 205 201'],
-  ['201 47 74', '240 200 190'],
-  ['216 106 42', '233 205 160'],
-  ['19 119 122', '201 161 74'],
-  ['176 120 70', '226 200 160'],
-];
-
-/** Dish photo, or a 3D illustration on a soft colour wash when no photo is uploaded. */
+/** Dish photo, or a 3D illustration on a plain brand tint when no photo is uploaded. */
 export function DishImage({
   src,
   alt,
@@ -103,18 +93,14 @@ export function DishImage({
       />
     );
   }
-  const [a, b] = TINTS[Math.abs(seed) % TINTS.length]!;
   const art = artUrl(emoji);
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center overflow-hidden bg-paper-2',
+        'relative flex items-center justify-center overflow-hidden bg-brand-50',
         rounded,
         className,
       )}
-      style={{
-        backgroundImage: `radial-gradient(90% 90% at 20% 15%, rgb(${a} / 0.30), transparent 65%), radial-gradient(80% 80% at 90% 100%, rgb(${b} / 0.26), transparent 60%)`,
-      }}
       role="img"
       aria-label={alt}
     >
@@ -154,7 +140,7 @@ export function LanguageSwitcher({
     <div
       className={cn(
         'inline-flex items-center gap-0.5 rounded-full p-1',
-        tone === 'light' ? 'bg-surface/80 ring-1 ring-line backdrop-blur' : 'bg-white/10',
+        tone === 'light' ? 'bg-white/80 ring-1 ring-line backdrop-blur' : 'bg-white/10',
         className,
       )}
       role="group"
@@ -176,7 +162,7 @@ export function LanguageSwitcher({
             locale === l
               ? tone === 'light'
                 ? 'bg-brand-600 text-white'
-                : 'bg-surface text-ink'
+                : 'bg-white text-ink'
               : tone === 'light'
                 ? 'text-muted hover:text-ink'
                 : 'text-white/70 hover:text-white',
@@ -261,17 +247,11 @@ export function OrderProgress({ order }: { order: OrderDto }) {
   );
 }
 
-/** Brand mark: an original choynak (teapot) and piyola (tea bowl) on the light-blue tile. */
+/** Brand mark: an original choynak (teapot) and piyola (tea bowl) on the brand tile. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={cn('size-8 shrink-0', className)} aria-hidden>
-      <defs>
-        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#13777A" />
-          <stop offset="1" stopColor="#0A4246" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="18" fill="url(#logo-grad)" />
+      <rect width="64" height="64" rx="18" fill="var(--color-brand-500)" />
       <g>
         <path
           d="M15 37 Q9 34 7.5 27"
@@ -295,21 +275,21 @@ export function LogoMark({ className }: { className?: string }) {
         <circle cx="29.5" cy="18.3" r="2.4" fill="#fff" />
         <path
           d="M17 37.5h25"
-          stroke="#0F5E63"
+          stroke="var(--color-brand-600)"
           strokeWidth="1.8"
           strokeDasharray="0.1 3.6"
           strokeLinecap="round"
         />
         <path
           d="M41.5 47.5h16c0 4.8-3.6 8.5-8 8.5s-8-3.7-8-8.5z"
-          fill="#E9D7A6"
+          fill="var(--color-trim-soft)"
           stroke="#fff"
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
         <path
           d="M45 51.3h9"
-          stroke="#0F5E63"
+          stroke="var(--color-brand-600)"
           strokeWidth="1.6"
           strokeDasharray="0.1 2.6"
           strokeLinecap="round"

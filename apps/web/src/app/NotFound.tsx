@@ -6,7 +6,7 @@ import { useT } from '@/i18n';
 export function NotFound() {
   const t = useT();
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-paper">
+    <div className="flex min-h-dvh items-center justify-center">
       <EmptyState
         icon="🧭"
         title={t('errors.notFoundTitle')}

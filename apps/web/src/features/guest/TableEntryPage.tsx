@@ -55,7 +55,7 @@ export function TableEntryPage() {
   if (!code) return <Navigate to="/" replace />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col">
       <div className="flex justify-end p-4">
         <LanguageSwitcher />
       </div>

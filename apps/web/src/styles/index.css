@@ -3,10 +3,9 @@
 @import '@fontsource-variable/unbounded';
 
 /*
- * Design tokens, from the brand book (2026 palette, Samarkand tiles):
- * teal "Feruza" #0F5E63 (close to WGSN/Coloro 2026 "Transformative Teal"), "Cloud" #F0EEE9
- * (Pantone 2026 "Cloud Dancer"), pomegranate "Anor" #C92F4A for the main action, gold "Zarhal"
- * #C9A14A for ornament only, and "Tun" #16282A for text.
+ * Design tokens: the "Muz" (ice) palette from the brand book, chosen by the owner.
+ * Deep blue brand, one warm red accent for the main action, mint for ornament lines, and frosted
+ * white surfaces over a soft sky, mint and lilac wash.
  * Status colours are reserved for service state so they always mean the same thing.
  */
 @theme {
@@ -16,28 +15,32 @@
   /* Wide geometric headings on the guest side. */
   --font-brand: 'Unbounded Variable', 'Onest Variable', ui-sans-serif, sans-serif;
 
-  --color-paper: #f5f3ee;
-  --color-paper-2: #f0eee9;
-  --color-surface: #ffffff;
-  --color-line: #e6e0d6;
-  --color-ink: #16282a;
-  --color-ink-2: #34484a;
-  --color-muted: #6b6560;
+  --color-paper: #f1f7fd;
+  --color-paper-2: #e5eff8;
+  /* Frosted card: white glass over the ice wash behind every page. */
+  --color-surface: rgb(255 255 255 / 0.66);
+  --color-line: #d3e1ee;
+  --color-ink: #0b1f33;
+  --color-ink-2: #33475c;
+  --color-muted: #465a70;
 
-  --color-brand-50: #e7f2f1;
-  --color-brand-100: #cfe6e4;
-  --color-brand-200: #9fcdc9;
-  --color-brand-400: #3c9a98;
-  --color-brand-500: #13777a;
-  --color-brand-600: #0f5e63;
-  --color-brand-700: #0a4246;
+  --color-brand-50: #e4f1fd;
+  --color-brand-100: #cbe4fb;
+  --color-brand-200: #97c8f5;
+  --color-brand-400: #3f8fd8;
+  --color-brand-500: #1669b8;
+  --color-brand-600: #0d4f92;
+  --color-brand-700: #083566;
 
-  --color-anor-50: #fbe7ea;
-  --color-anor-500: #c92f4a;
-  --color-anor-600: #b0263f;
-  --color-zar: #c9a14a;
-  --color-zar-soft: #f6ecd3;
-  --color-tun: #16282a;
+  --color-accent-50: #ffece8;
+  --color-accent-500: #d83f31;
+  --color-accent-600: #b02c20;
+  /* Text on the accent. */
+  --color-on-accent: #ffffff;
+  /* Ornament lines only, never text on a light surface. */
+  --color-trim: #8fe3d6;
+  --color-trim-soft: #d2f5ef;
+  --color-night: #0b1f33;
 
   --color-lapis-50: #eef3ff;
   --color-lapis-100: #dbe5ff;
@@ -55,9 +58,9 @@
   --radius-card: 1.5rem;
   --shadow-card:
     0 1px 1px rgb(15 27 45 / 0.03), 0 2px 6px -1px rgb(15 27 45 / 0.04),
-    0 12px 32px -12px rgb(15 94 99 / 0.12);
-  --shadow-float: 0 20px 50px -12px rgb(22 40 42 / 0.28);
-  --shadow-glow: 0 12px 28px -10px rgb(15 94 99 / 0.45);
+    0 12px 32px -14px rgb(8 53 102 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  --shadow-float: 0 20px 50px -12px rgb(0 0 0 / 0.24);
+  --shadow-glow: 0 12px 28px -10px color-mix(in srgb, var(--color-brand-600) 40%, transparent);
 
   --animate-pop: fade-in 150ms ease-out;
   --animate-slide-up: fade-in 180ms ease-out;
@@ -133,13 +136,25 @@
     background-color: var(--color-paper);
   }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply font-sans text-ink antialiased;
     /* No rubber-band bounce at the ends of the page. */
     overscroll-behavior: none;
     font-feature-settings: 'tnum' 0;
   }
+  /* The wash the glass sits on. A fixed layer, so it stays still while the page scrolls. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -1;
+    background:
+      radial-gradient(60vmax 50vmax at 0% 8%, #b5dbff, transparent 70%),
+      radial-gradient(55vmax 50vmax at 105% 38%, #a9f0e4, transparent 70%),
+      radial-gradient(60vmax 45vmax at 10% 100%, #d9cfff, transparent 70%), var(--color-paper);
+  }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-zar;
+    @apply outline-2 outline-offset-2 outline-trim;
   }
   button {
     cursor: pointer;
@@ -161,36 +176,31 @@
 }
 
 @utility bg-brand-grad {
-  background-image: linear-gradient(135deg, #13777a 0%, #0f5e63 55%, #0a4246 100%);
+  background-color: var(--color-brand-600);
 }
 
-@utility text-brand-grad {
-  background-image: linear-gradient(120deg, #13777a 0%, #0f5e63 50%, #0a4246 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Ambient colour wash used behind hero headers. */
+/* Deep cover for heroes and key figures: brand blue with a warm glow in one corner. */
 @utility bg-mesh {
-  background-color: #0f5e63;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23C9A14A' stroke-width='1.1' stroke-opacity='0.32'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M28 16l3.5 8.5L40 28l-8.5 3.5L28 40l-3.5-8.5L16 28l8.5-3.5z'/%3E%3Cpath d='M0 28h13.9M42.1 28H56M28 0v13.9M28 42.1V56M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(70% 90% at 90% 0%, rgb(201 161 74 / 0.18) 0%, transparent 60%),
-    linear-gradient(160deg, #13777a 0%, #0f5e63 45%, #0a4246 100%);
-  background-size:
-    56px 56px,
-    auto,
-    auto;
-  background-repeat: repeat, no-repeat, no-repeat;
+  background:
+    radial-gradient(
+      75% 60% at 100% 0%,
+      color-mix(in srgb, var(--color-accent-500) 50%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 0% 100%,
+      color-mix(in srgb, var(--color-brand-400) 60%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(160deg, var(--color-brand-600), var(--color-brand-700));
 }
 
-/* Staff sidebar: deep blue without the lattice so menu labels stay crisp; a single ornamental band at the foot. */
+/* Staff sidebar: deep brand colour without the lattice so menu labels stay crisp; a single ornamental band at the foot. */
 @utility bg-sidebar {
-  background-color: #0a4246;
+  background-color: var(--color-brand-700);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-linejoin='round'%3E%3Cline x1='0' y1='1' x2='48' y2='1' stroke-opacity='0.5'/%3E%3Cline x1='0' y1='27' x2='48' y2='27' stroke-opacity='0.5'/%3E%3Cpolygon points='24.00,5.00 26.07,9.01 30.36,7.64 28.99,11.93 33.00,14.00 28.99,16.07 30.36,20.36 26.07,18.99 24.00,23.00 21.93,18.99 17.64,20.36 19.01,16.07 15.00,14.00 19.01,11.93 17.64,7.64 21.93,9.01' stroke-opacity='0.55'/%3E%3Ccircle cx='24' cy='14' r='2.4' fill='%23ffffff' fill-opacity='0.45' stroke='none'/%3E%3Cpolygon points='0,8 6,14 0,20 -6,14' stroke-opacity='0.45'/%3E%3Cpolygon points='48,8 54,14 48,20 42,14' stroke-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(180deg, #0f5e63 0%, #0a4246 100%);
+    linear-gradient(180deg, var(--color-brand-600) 0%, var(--color-brand-700) 100%);
   background-size:
     48px 28px,
     auto;
@@ -200,23 +210,22 @@
     center;
 }
 
-/* Uzbek girih lattice (original artwork in public/ornament), faint blue on white surfaces. */
-@utility bg-ornament {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23C9A14A' stroke-width='1.1' stroke-opacity='0.16'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M28 16l3.5 8.5L40 28l-8.5 3.5L28 40l-3.5-8.5L16 28l8.5-3.5z'/%3E%3Cpath d='M0 28h13.9M42.1 28H56M28 0v13.9M28 42.1V56M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
-  background-repeat: repeat;
-}
-
 /* Jiyak: the rhombus border from doppi and chopon hems, as a thin gold divider. */
 @utility bg-jiyak {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7L7 0L14 7L21 0L28 7M0 7L7 14L14 7L21 14L28 7' fill='none' stroke='%23C9A14A' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='0' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='28' cy='7' r='2' fill='%23C9A14A'/%3E%3C/svg%3E");
-  background-size: 28px 14px;
-  background-repeat: repeat-x;
+  background-color: var(--color-trim);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7L7 0L14 7L21 0L28 7M0 7L7 14L14 7L21 14L28 7' fill='none' stroke='%23C9A14A' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='0' cy='7' r='2' fill='%23C9A14A'/%3E%3Ccircle cx='28' cy='7' r='2' fill='%23C9A14A'/%3E%3C/svg%3E");
+  mask-size: 28px 14px;
+  mask-repeat: repeat-x;
 }
 
-/* Solid bars: see-through ones let the menu show behind them and blur flickers while scrolling. */
+/*
+ * Frosted bars that stay on screen (headers, tab bars, dialogs). Mostly opaque, so what scrolls
+ * behind is a soft tint and never readable. Real blur only here: on every card it would make
+ * phones stutter, and over the still wash it would look the same.
+ */
 @utility glass {
-  background-color: var(--color-surface);
+  background-color: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(20px) saturate(1.6);
 }
 
 @utility tabular {
@@ -254,6 +263,9 @@
   }
   body {
     background: white;
+  }
+  body::before {
+    display: none;
   }
 }
 

@@ -145,7 +145,7 @@ export function MenuPage() {
           {items.length === 0 ? (
             <EmptyState icon="🍽️" title={t('admin.menu.empty')} />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {items.map((i) => (
                 <Card key={i.id} className={cn('flex gap-3 p-3', !i.available && 'bg-paper')}>
                   <DishImage
@@ -156,8 +156,8 @@ export function MenuPage() {
                     className={cn('size-20', !i.available && 'grayscale')}
                     rounded="rounded-xl"
                   />
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="truncate font-bold">{loc(i.name)}</p>
+                  <div className="relative flex min-w-0 flex-1 flex-col">
+                    <p className="line-clamp-2 pr-8 leading-snug font-bold">{loc(i.name)}</p>
                     <p className="truncate text-xs text-muted">
                       {i.categoryName} · {i.portion || '—'}
                     </p>
@@ -178,7 +178,7 @@ export function MenuPage() {
                       </span>
                       <IconButton
                         label={t('common.edit')}
-                        className="ml-auto size-8"
+                        className="absolute -top-1.5 -right-1.5 size-9"
                         onClick={() => setEditingItem(i)}
                       >
                         <Pencil className="size-4" />

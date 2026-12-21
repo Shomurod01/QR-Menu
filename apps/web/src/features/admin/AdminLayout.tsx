@@ -117,14 +117,14 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="min-h-dvh bg-paper lg:pl-64">
+    <div className="min-h-dvh lg:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-11 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
         {nav}
         {sidebarFooter}
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 box-content safe-top items-center gap-2 border-b border-line/60 bg-paper px-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 box-content safe-top items-center gap-2 border-b border-line/60 glass px-3 lg:hidden">
         <IconButton label={t('admin.nav.label')} onClick={() => setMobileOpen(true)}>
           <MenuIcon className="size-5" />
         </IconButton>

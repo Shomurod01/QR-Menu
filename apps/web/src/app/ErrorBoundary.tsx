@@ -15,7 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   override render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-paper p-8 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="text-4xl">😕</p>
         <p className="font-bold">Something went wrong · Xatolik yuz berdi</p>
         <button

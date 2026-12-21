@@ -93,7 +93,7 @@ export function CallAlarm() {
         >
           <div className="w-full max-w-md space-y-2.5">
             {calls.map((c) => (
-              <div key={c.key} className="rounded-3xl bg-surface p-4 shadow-float animate-pop">
+              <div key={c.key} className="rounded-3xl bg-white p-4 shadow-float animate-pop">
                 <div className="flex items-center gap-3">
                   <span className="flex size-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-late-soft text-rose-700">
                     {c.href ? (

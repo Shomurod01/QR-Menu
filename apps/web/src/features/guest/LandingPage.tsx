@@ -1,10 +1,10 @@
 import { ArrowRight, CalendarClock, QrCode } from 'lucide-react';
 import { Link } from 'react-router';
+import { Dasturxon } from '@/components/Dasturxon';
 import { LanguageSwitcher, LogoMark } from '@/components/domain';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { RestaurantInfo } from './RestaurantInfo';
-import { Rosette } from './Rosette';
 
 const STEPS: TKey[] = [
   'landing.steps.s1',
@@ -21,13 +21,12 @@ export function LandingPage() {
   const { data: restaurant } = useRestaurant();
 
   return (
-    <div className="min-h-dvh bg-paper">
+    <div className="min-h-dvh">
       <section className="relative overflow-hidden rounded-b-[2.5rem] bg-mesh text-white">
-        <Rosette className="pointer-events-none absolute -right-24 -bottom-24 size-80 opacity-30" />
         <div className="relative mx-auto flex min-h-[78dvh] max-w-xl flex-col px-5 pt-5 pb-8">
           <header className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <LogoMark className="size-10 rounded-[0.8rem] ring-2 ring-zar/70" />
+              <LogoMark className="size-10 rounded-[0.8rem] ring-2 ring-trim/70" />
               <span className="truncate font-brand text-base font-semibold">
                 {restaurant?.name ?? ''}
               </span>
@@ -35,8 +34,10 @@ export function LandingPage() {
             <LanguageSwitcher tone="dark" />
           </header>
 
-          <div className="mt-auto pt-16">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-zar ring-1 ring-zar/40">
+          <Dasturxon className="mx-auto mt-auto w-full max-w-xs pt-8 text-trim" />
+
+          <div className="mt-auto pt-8">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-trim ring-1 ring-trim/40">
               <QrCode className="size-3.5" /> {t('landing.kicker')}
             </p>
             <h1 className="mt-5 font-brand text-[31px] leading-[1.15] font-semibold tracking-tight">
@@ -47,11 +48,11 @@ export function LandingPage() {
             </p>
             <Link
               to="/preorder"
-              className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-white pr-2 pl-6 text-base font-bold text-tun shadow-float"
+              className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-white pr-2 pl-6 text-base font-bold text-night shadow-float"
             >
               <CalendarClock className="size-5 text-brand-600" />
               {t('landing.preorder')}
-              <span className="flex size-10 items-center justify-center rounded-full bg-anor-500 text-white">
+              <span className="flex size-10 items-center justify-center rounded-full bg-accent-500 text-on-accent">
                 <ArrowRight className="size-5" />
               </span>
             </Link>

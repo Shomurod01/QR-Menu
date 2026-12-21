@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Delete } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Dasturxon } from '@/components/Dasturxon';
 import { LanguageSwitcher, Logo } from '@/components/domain';
 import { PageLoader } from '@/components/ui/misc';
 import { useRestaurant } from '@/hooks/useRestaurant';
@@ -63,23 +64,10 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-mesh p-12 text-white lg:flex lg:flex-col">
-        <div
-          className="absolute -top-24 -left-24 size-96 rounded-full bg-brand-600/25 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="absolute -right-20 -bottom-32 size-96 rounded-full bg-lapis-600/25 blur-3xl"
-          aria-hidden
-        />
-        <img
-          src="/ornament/suzani-medallion.svg"
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-28 size-[28rem] opacity-[0.14]"
-        />
+        <Dasturxon className="pointer-events-none absolute top-1/4 left-1/2 w-4/5 max-w-lg -translate-x-1/2 text-trim" />
         <Logo className="relative text-lg text-white" name={restaurant?.name} />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b3d91]/85 via-[#0d47a1]/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-brand-700 via-brand-700/40 to-transparent"
           aria-hidden
         />
         <div className="relative mt-auto max-w-md">
@@ -90,24 +78,8 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
         </div>
       </div>
 
-      <div className="relative isolate flex flex-col overflow-hidden bg-paper px-6 py-6">
-        {/* Decoration: soft blue washes, an Uzbek ornamental band and a faint suzani medallion. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 -right-40 size-[28rem] rounded-full bg-brand-100 blur-3xl" />
-          <div className="absolute -bottom-48 -left-40 size-[30rem] rounded-full bg-lapis-100/80 blur-3xl" />
-          <div className="absolute inset-x-0 top-0 h-7 bg-[url('/ornament/border-band.svg')] bg-repeat-x opacity-70" />
-          <div className="absolute inset-x-0 bottom-0 h-7 bg-[url('/ornament/border-band.svg')] bg-repeat-x opacity-70" />
-          <img
-            src="/ornament/suzani-medallion-blue.svg"
-            alt=""
-            className="absolute -right-32 -bottom-32 size-[26rem] opacity-[0.12]"
-          />
-          <img
-            src="/ornament/suzani-medallion-blue.svg"
-            alt=""
-            className="absolute -top-24 -left-24 size-64 opacity-[0.08]"
-          />
-        </div>
+      <div className="relative isolate flex flex-col overflow-hidden px-6 py-6">
+        <div className="absolute inset-x-0 top-0 h-3.5 bg-jiyak opacity-70" aria-hidden />
         <div className="mt-5 flex items-center justify-between">
           <Link to="/" className="lg:invisible">
             <Logo name={restaurant?.name} />
@@ -121,12 +93,6 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
                 'relative mb-8 h-40 overflow-hidden rounded-[1.8rem] bg-mesh shadow-float lg:hidden',
               )}
             >
-              <img
-                src="/ornament/suzani-medallion.svg"
-                alt=""
-                aria-hidden
-                className="absolute -top-10 -right-10 size-52 opacity-30"
-              />
               <img
                 src="/art/1f35b.webp"
                 alt=""

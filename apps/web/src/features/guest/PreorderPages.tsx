@@ -49,8 +49,8 @@ export function PreorderPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl bg-paper pb-4">
-      <header className="sticky top-0 z-30 flex h-16 box-content safe-top items-center justify-between gap-3 border-b border-line/60 bg-paper px-4">
+    <div className="mx-auto min-h-dvh max-w-xl pb-4">
+      <header className="sticky top-0 z-30 flex h-16 box-content safe-top items-center justify-between gap-3 border-b border-line/60 glass px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <ArrowLeft className="size-5 shrink-0" aria-hidden />
           <span className="truncate font-display text-lg font-bold tracking-tight">
@@ -61,7 +61,7 @@ export function PreorderPage() {
       </header>
       <div className="px-4 pt-3">
         <div className="flex items-center gap-3 rounded-[1.25rem] bg-brand-grad px-3.5 py-3 text-white">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-zar ring-1 ring-zar/50">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-trim ring-1 ring-trim/50">
             <CalendarClock className="size-5" aria-hidden />
           </span>
           <p className="text-[15px] leading-snug font-bold">{t('preorder.heroTitle')}</p>
@@ -326,7 +326,7 @@ export function PreorderStatusPage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl bg-paper px-4 pt-6 pb-12">
+    <div className="mx-auto min-h-dvh max-w-xl px-4 pt-6 pb-12">
       <div className="flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
           <ArrowLeft className="size-4" />

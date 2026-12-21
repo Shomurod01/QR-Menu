@@ -66,7 +66,7 @@ export function Sheet({
   return createPortal(
     <div className="fixed inset-0 z-50">
       <div
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
         aria-hidden
       />
@@ -77,7 +77,7 @@ export function Sheet({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         className={cn(
-          'absolute flex flex-col bg-surface shadow-float outline-none',
+          'absolute flex flex-col bg-white/92 shadow-float backdrop-blur-2xl outline-none',
           position,
           WIDTHS[size],
           side === 'right' && 'sm:max-w-xl',
