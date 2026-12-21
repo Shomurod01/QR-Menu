@@ -34,6 +34,7 @@ import { cn } from '@/lib/cn';
 import { useQueryClient } from '@tanstack/react-query';
 import { StaffOrderCard } from '../staff/session/StaffOrderCard';
 import { useFloor } from '../staff/api';
+import { RestaurantInfo } from '../guest/RestaurantInfo';
 import { PageHeader } from './AdminLayout';
 import { PinDialog } from './PinDialog';
 import { useAdminMutation, useOrderHistory, usePreorders, useSettings, useStaff } from './api';
@@ -822,8 +823,84 @@ export function SettingsPage() {
             onSuccess: () => void qc.invalidateQueries({ queryKey: ['restaurant'] }),
           });
         }}
-        className="grid max-w-4xl gap-6"
+        className="grid max-w-5xl gap-6"
       >
+        <Card>
+          <CardHeader
+            title={t('admin.settings.contacts')}
+            subtitle={t('admin.settings.contactsHint')}
+          />
+          <div className="grid gap-6 p-5 lg:grid-cols-[1fr_22rem]">
+            <div className="grid content-start gap-4 sm:grid-cols-2">
+              <Field label={t('admin.settings.phone')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    type="tel"
+                    value={form.phone}
+                    placeholder={t('admin.settings.phonePlaceholder')}
+                    onChange={(e) => set('phone', e.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t('admin.settings.openHours')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    value={form.openHours}
+                    placeholder={t('admin.settings.openHoursPlaceholder')}
+                    onChange={(e) => set('openHours', e.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t('admin.settings.telegram')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    value={form.telegram}
+                    placeholder={t('admin.settings.telegramPlaceholder')}
+                    onChange={(e) => set('telegram', e.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t('admin.settings.instagram')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    value={form.instagram}
+                    placeholder={t('admin.settings.instagramPlaceholder')}
+                    onChange={(e) => set('instagram', e.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t('admin.settings.address')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    value={form.address}
+                    placeholder={t('admin.settings.addressPlaceholder')}
+                    onChange={(e) => set('address', e.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t('admin.settings.mapPlace')} hint={t('admin.settings.mapPlaceHint')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    value={form.mapPlace}
+                    placeholder={t('admin.settings.mapPlacePlaceholder')}
+                    onChange={(e) => set('mapPlace', e.target.value)}
+                  />
+                )}
+              </Field>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-semibold text-ink-2">{t('admin.settings.preview')}</p>
+              <RestaurantInfo preview={{ ...form, name: form.restaurantName }} />
+            </div>
+          </div>
+        </Card>
+
         <Card>
           <CardHeader title={t('admin.settings.general')} />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
@@ -868,65 +945,6 @@ export function SettingsPage() {
                   id={id}
                   value={form.publicBaseUrl}
                   onChange={(e) => set('publicBaseUrl', e.target.value)}
-                />
-              )}
-            </Field>
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title={t('admin.settings.contacts')}
-            subtitle={t('admin.settings.contactsHint')}
-          />
-          <div className="grid gap-4 p-5 sm:grid-cols-2">
-            <Field label={t('admin.settings.address')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  value={form.address}
-                  placeholder={t('admin.settings.addressPlaceholder')}
-                  onChange={(e) => set('address', e.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t('admin.settings.openHours')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  value={form.openHours}
-                  placeholder={t('admin.settings.openHoursPlaceholder')}
-                  onChange={(e) => set('openHours', e.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t('admin.settings.phone')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  value={form.phone}
-                  placeholder={t('admin.settings.phonePlaceholder')}
-                  onChange={(e) => set('phone', e.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t('admin.settings.instagram')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  value={form.instagram}
-                  placeholder={t('admin.settings.instagramPlaceholder')}
-                  onChange={(e) => set('instagram', e.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t('admin.settings.telegram')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  value={form.telegram}
-                  placeholder={t('admin.settings.telegramPlaceholder')}
-                  onChange={(e) => set('telegram', e.target.value)}
                 />
               )}
             </Field>

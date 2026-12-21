@@ -207,6 +207,8 @@ export const settingsSchema = z.object({
   /** Username or link; the guest page turns either into a link. */
   instagram: z.string().trim().max(120).default(''),
   telegram: z.string().trim().max(120).default(''),
+  /** Map link, or a place name to search for on the map. */
+  mapPlace: z.string().trim().max(500).default(''),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

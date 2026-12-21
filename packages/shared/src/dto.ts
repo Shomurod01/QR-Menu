@@ -27,6 +27,7 @@ export interface RestaurantInfoDto {
   phone: string;
   instagram: string;
   telegram: string;
+  mapPlace: string;
 }
 
 export interface MenuItemDto {

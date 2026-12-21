@@ -68,7 +68,6 @@ export function DishImage({
   src,
   alt,
   emoji,
-  seed = 0,
   className,
   rounded = 'rounded-2xl',
   artScale = 'w-[68%]',
@@ -76,7 +75,6 @@ export function DishImage({
   src: string | null | undefined;
   alt: string;
   emoji: string;
-  seed?: number;
   className?: string;
   rounded?: string;
   artScale?: string;
@@ -120,12 +118,6 @@ export function DishImage({
       )}
     </div>
   );
-}
-
-export function hashSeed(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return h;
 }
 
 export function LanguageSwitcher({

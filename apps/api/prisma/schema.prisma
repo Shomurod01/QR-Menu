@@ -83,6 +83,8 @@ model Settings {
   phone                String         @default("")
   instagram            String         @default("")
   telegram             String         @default("")
+  /// Map link, or a place name to search for on the map.
+  mapPlace             String         @default("")
   /// Wrong staff PINs in a row (any account), and until when PIN sign-in is refused.
   pinFailures          Int            @default(0)
   pinLockedUntil       DateTime?

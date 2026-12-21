@@ -30,6 +30,7 @@ import { api } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
 import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
+import { RestaurantInfo } from './RestaurantInfo';
 import { RecommendationsSheet, useCartSteps } from './Recommendations';
 import { useGuestStore, usePreorderCart } from './store';
 import { formatTime, useFormatDate } from '@/lib/dates';
@@ -446,6 +447,7 @@ export function PreorderStatusPage() {
         <QrCode className="size-5 shrink-0" />
         <p>{t('preorder.scanHint')}</p>
       </div>
+      <RestaurantInfo className="mt-5" />
     </div>
   );
 }

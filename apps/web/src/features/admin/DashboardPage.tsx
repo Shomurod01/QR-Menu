@@ -6,20 +6,23 @@ import {
   ChefHat,
   CheckCircle2,
   Clock3,
+  Contact,
   Receipt,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { DELAY_STYLE } from '@/components/domain';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState, PageLoader, Skeleton } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
-import { useMoney } from '@/hooks/useRestaurant';
+import { useMoney, useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { PATHS } from '@/lib/paths';
 import { useFloor, useSessionDetail, useSummonWaiter } from '../staff/api';
 import { SessionPanel } from '../staff/session/SessionPanel';
 import { TableTile } from '../staff/TableTile';
@@ -34,6 +37,31 @@ const LEGEND: { key: keyof typeof DELAY_STYLE; label: TKey }[] = [
   { key: 'WARNING', label: 'admin.floor.legend.waiting' },
   { key: 'LATE', label: 'admin.floor.legend.late' },
 ];
+
+/** Until they are filled in, guests don't see these buttons: name them and lead to the form. */
+function MissingContacts() {
+  const t = useT();
+  const { data: r } = useRestaurant();
+  if (!r) return null;
+  const missing = [
+    !r.phone && t('admin.settings.phone'),
+    !r.telegram && 'Telegram',
+    !r.instagram && 'Instagram',
+  ].filter(Boolean);
+  if (missing.length === 0) return null;
+  return (
+    <Link
+      to={PATHS.adminSettings}
+      className="mb-4 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-700 ring-1 ring-brand-200"
+    >
+      <Contact className="size-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">
+        {t('admin.settings.missing', { list: missing.join(', ') })}
+      </span>
+      <span className="shrink-0 font-bold">{t('admin.settings.fill')}</span>
+    </Link>
+  );
+}
 
 /** Live floor map + today's numbers + alert feed (sections 7.1, 7.2, 7.4). */
 export function DashboardPage() {
@@ -54,6 +82,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={t('admin.dashboard.title')} subtitle={fmtDate(new Date(), 'weekday')} />
+      <MissingContacts />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi

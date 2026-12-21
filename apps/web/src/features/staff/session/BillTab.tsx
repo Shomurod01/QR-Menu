@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Input, NumberInput, Select } from '@/components/ui/Field';
+import { NumberInput, Select } from '@/components/ui/Field';
 import { EmptyState, Segmented } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useMoney, useRestaurant } from '@/hooks/useRestaurant';

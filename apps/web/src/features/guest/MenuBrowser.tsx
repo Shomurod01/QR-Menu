@@ -2,7 +2,7 @@ import type { MenuItemDto } from '@qr-menu/shared';
 import { ArrowLeft, Clock3, Minus, Plus, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TeaSet } from '@/components/Dasturxon';
-import { artUrl, DishImage, hashSeed } from '@/components/domain';
+import { artUrl, DishImage } from '@/components/domain';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Field';
@@ -362,7 +362,6 @@ export function DishCard({
           src={item.imageUrl}
           alt=""
           emoji={emoji}
-          seed={hashSeed(item.id)}
           className={cn('aspect-[8/5] w-full', soldOut && 'opacity-50 grayscale')}
           rounded="rounded-2xl"
           artScale="w-[42%]"
@@ -493,7 +492,6 @@ function DishSheet({
           src={item.imageUrl}
           alt={loc(item.name)}
           emoji={selection.emoji}
-          seed={hashSeed(item.id)}
           className="aspect-[16/11] w-full"
           rounded="rounded-none sm:rounded-t-[1.75rem]"
           artScale="w-[46%]"

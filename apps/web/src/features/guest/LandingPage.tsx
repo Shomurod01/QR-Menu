@@ -62,8 +62,9 @@ export function LandingPage() {
         <div className="h-3.5 bg-jiyak" aria-hidden />
       </section>
 
-      <main className="mx-auto max-w-xl px-5 pt-10 pb-12">
-        <h2 className="font-brand text-[22px] leading-tight font-semibold tracking-tight">
+      <main className="mx-auto max-w-xl px-5 pt-5 pb-12">
+        <RestaurantInfo />
+        <h2 className="mt-9 font-brand text-[22px] leading-tight font-semibold tracking-tight">
           {t('landing.howTitle')}
         </h2>
         <ol className="mt-5 grid gap-3">
@@ -79,7 +80,6 @@ export function LandingPage() {
             </li>
           ))}
         </ol>
-        <RestaurantInfo className="mt-8" />
       </main>
     </div>
   );

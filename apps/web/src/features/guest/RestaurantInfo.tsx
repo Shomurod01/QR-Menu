@@ -1,16 +1,11 @@
+import type { RestaurantInfoDto } from '@qr-menu/shared';
 import { Clock3, MapPin, Phone, Send } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { TeaSet } from '@/components/Dasturxon';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
-
-/** "@navroz", "navroz" or a full link → a link to the profile. */
-function socialUrl(value: string, base: string): string {
-  const v = value.trim();
-  if (/^https?:\/\//i.test(v)) return v;
-  return `${base}${v.replace(/^@/, '').replace(/^(www\.)?(instagram\.com|t\.me)\//i, '')}`;
-}
+import { mapUrl, profileUrl, telUrl } from '@/lib/contacts';
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -43,6 +38,11 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
   );
 }
 
+type ContactDetails = Pick<
+  RestaurantInfoDto,
+  'name' | 'address' | 'openHours' | 'phone' | 'instagram' | 'telegram' | 'mapPlace'
+>;
+
 const ACTION =
   'flex h-12 min-w-0 flex-1 basis-28 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold whitespace-nowrap';
 
@@ -50,10 +50,20 @@ const ACTION =
  * The menu's back cover: address, hours, phone and social links on teal with the girih lattice.
  * Empty fields are left out.
  */
-export function RestaurantInfo({ className }: { className?: string }) {
+export function RestaurantInfo({
+  className,
+  preview,
+}: {
+  className?: string;
+  /** Unsaved details from the settings form, to show the admin what guests will see. */
+  preview?: ContactDetails;
+}) {
   const t = useT();
-  const { data: r } = useRestaurant();
-  if (!r || !(r.address || r.openHours || r.phone || r.instagram || r.telegram)) return null;
+  const { data } = useRestaurant();
+  const r: ContactDetails | undefined = preview ?? data;
+  if (!r) return null;
+  const hasMap = Boolean(r.address || r.mapPlace);
+  if (!(hasMap || r.openHours || r.phone || r.instagram || r.telegram)) return null;
 
   return (
     <section
@@ -91,16 +101,13 @@ export function RestaurantInfo({ className }: { className?: string }) {
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
           {r.phone && (
-            <a
-              href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}
-              className={cn(ACTION, 'bg-accent-500 text-on-accent')}
-            >
+            <a href={telUrl(r.phone)} className={cn(ACTION, 'bg-accent-500 text-on-accent')}>
               <Phone className="size-4.5 shrink-0" aria-hidden /> {t('guest.info.call')}
             </a>
           )}
-          {r.address && (
+          {hasMap && (
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.address}`)}`}
+              href={mapUrl(r)}
               target="_blank"
               rel="noreferrer"
               className={cn(ACTION, 'bg-white text-night')}
@@ -111,7 +118,7 @@ export function RestaurantInfo({ className }: { className?: string }) {
           )}
           {r.instagram && (
             <a
-              href={socialUrl(r.instagram, 'https://instagram.com/')}
+              href={profileUrl(r.instagram, 'instagram.com')}
               target="_blank"
               rel="noreferrer"
               className={cn(ACTION, 'bg-white/10 text-white ring-1 ring-trim/60')}
@@ -121,7 +128,7 @@ export function RestaurantInfo({ className }: { className?: string }) {
           )}
           {r.telegram && (
             <a
-              href={socialUrl(r.telegram, 'https://t.me/')}
+              href={profileUrl(r.telegram, 't.me')}
               target="_blank"
               rel="noreferrer"
               className={cn(ACTION, 'bg-white/10 text-white ring-1 ring-trim/60')}

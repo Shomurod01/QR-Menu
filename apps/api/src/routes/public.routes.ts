@@ -50,6 +50,7 @@ export async function publicRoutes(app: FastifyInstance) {
       phone: s.phone,
       instagram: s.instagram,
       telegram: s.telegram,
+      mapPlace: s.mapPlace,
     };
   });
 

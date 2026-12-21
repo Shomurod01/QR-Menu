@@ -13,6 +13,7 @@ const DEFAULTS: SettingsInput = {
   phone: '',
   instagram: '',
   telegram: '',
+  mapPlace: '',
 };
 
 let cache: { value: SettingsDto; at: number } | null = null;
@@ -35,6 +36,7 @@ export async function getSettings(): Promise<SettingsDto> {
     phone: row.phone,
     instagram: row.instagram,
     telegram: row.telegram,
+    mapPlace: row.mapPlace,
   };
   cache = { value, at: Date.now() };
   return value;

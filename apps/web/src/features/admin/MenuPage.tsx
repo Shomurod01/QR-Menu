@@ -8,7 +8,7 @@ import {
 } from '@qr-menu/shared';
 import { ImagePlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { artUrl, DishImage, hashSeed } from '@/components/domain';
+import { artUrl, DishImage } from '@/components/domain';
 
 const DISH_EMOJI = [
   ...'🥗🍅🥒🫒🥬🍲🥣🍜🍝🥟🫕🍛🍚🥘🍢🍖🍗🥩🍔🌯🫓🥙🍕🍟🍳🍞🍤🐟🍵☕🫖🥤🧃🥛🍹🧋🍯🍰🎂🧁🍨🍦🍮🍪🍩🥧🍫🍉🍇',
@@ -152,7 +152,6 @@ export function MenuPage() {
                     src={i.imageUrl}
                     alt={loc(i.name)}
                     emoji={i.emoji}
-                    seed={hashSeed(i.id)}
                     className={cn('size-20', !i.available && 'grayscale')}
                     rounded="rounded-xl"
                   />
@@ -320,7 +319,6 @@ function ItemEditor({
             src={form.imageUrl}
             alt=""
             emoji={emoji}
-            seed={item ? hashSeed(item.id) : 0}
             className="size-24"
             rounded="rounded-2xl"
           />

@@ -1,7 +1,7 @@
 import { calcServiceCharge } from '@qr-menu/shared';
 import { MessageSquareText, ShoppingBag, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { DishImage, hashSeed } from '@/components/domain';
+import { DishImage } from '@/components/domain';
 import { Input } from '@/components/ui/Field';
 import { EmptyState, QuantityStepper } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
@@ -111,7 +111,6 @@ export function CartSheet({
                     src={item.imageUrl}
                     alt={loc(item.name)}
                     emoji={item.emoji}
-                    seed={hashSeed(item.id)}
                     className="size-16"
                     rounded="rounded-2xl"
                   />
