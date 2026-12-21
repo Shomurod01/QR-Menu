@@ -5,7 +5,7 @@
 /*
  * Design tokens: the "Muz" (ice) palette from the brand book, chosen by the owner.
  * Deep blue brand, one warm red accent for the main action, mint for ornament lines, and frosted
- * white surfaces over a soft sky, mint and lilac wash.
+ * white surfaces over a soft sky-blue wash (plain grey for staff).
  * Status colours are reserved for service state so they always mean the same thing.
  */
 @theme {
@@ -127,19 +127,28 @@
   }
   html {
     color-scheme: light;
-    /*
-     * The page itself never bounces: pulling past the top or bottom used to open an empty strip
-     * above the header. The root scroller is <html>, so the rule must sit here as well as on body,
-     * and its colour matches the page in case a browser still shows a sliver.
-     */
-    overscroll-behavior: none;
     background-color: var(--color-paper);
   }
   body {
     @apply font-sans text-ink antialiased;
-    /* No rubber-band bounce at the ends of the page. */
-    overscroll-behavior: none;
     font-feature-settings: 'tnum' 0;
+  }
+  /*
+   * The app scrolls inside #root and the document itself never moves. When the document scrolls,
+   * iPhone browsers shrink their address bar and leave sticky headers hanging below the top edge,
+   * with the page showing through the gap. It also rules out the rubber-band bounce.
+   */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  #root {
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
   }
   /* The wash the glass sits on. A fixed layer, so it stays still while the page scrolls. */
   body::before {
@@ -149,9 +158,12 @@
     height: 100lvh;
     z-index: -1;
     background:
-      radial-gradient(60vmax 50vmax at 0% 8%, #b5dbff, transparent 70%),
-      radial-gradient(55vmax 50vmax at 105% 38%, #a9f0e4, transparent 70%),
-      radial-gradient(60vmax 45vmax at 10% 100%, #d9cfff, transparent 70%), var(--color-paper);
+      radial-gradient(70vmax 55vmax at 0% 0%, #c3e0fd, transparent 70%),
+      radial-gradient(60vmax 50vmax at 105% 60%, #d9ebfd, transparent 70%), var(--color-paper);
+  }
+  /* Staff work here all day: a plain, even light grey instead of the wash. */
+  body:has([data-staff])::before {
+    background: #f2f4f7;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-trim;
@@ -179,12 +191,12 @@
   background-color: var(--color-brand-600);
 }
 
-/* Deep cover for heroes and key figures: brand blue with a warm glow in one corner. */
+/* Deep cover for heroes and key figures: brand blue, lighter towards two corners. */
 @utility bg-mesh {
   background:
     radial-gradient(
       75% 60% at 100% 0%,
-      color-mix(in srgb, var(--color-accent-500) 50%, transparent),
+      color-mix(in srgb, var(--color-brand-400) 55%, transparent),
       transparent 70%
     ),
     radial-gradient(
@@ -266,6 +278,12 @@
   }
   body::before {
     display: none;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
   }
 }
 

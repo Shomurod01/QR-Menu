@@ -117,7 +117,7 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div data-staff className="min-h-dvh lg:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-11 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
         {nav}

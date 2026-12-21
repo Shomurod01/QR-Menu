@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import { router } from './app/router';
 import { useLocaleStore } from './i18n';
+import { pageScroller } from './lib/pageScroll';
 import './styles/index.css';
 
 const queryClient = new QueryClient({
@@ -15,6 +16,13 @@ const queryClient = new QueryClient({
 });
 
 document.documentElement.lang = useLocaleStore.getState().locale;
+
+// A new page starts at its top; Back keeps the place.
+let pathname = router.state.location.pathname;
+router.subscribe(({ location, historyAction }) => {
+  if (location.pathname !== pathname && historyAction !== 'POP') pageScroller().scrollTop = 0;
+  pathname = location.pathname;
+});
 
 // No zooming on phones. iPhone Safari ignores user-scalable=no, so stop its pinch gesture here;
 // double-tap zoom is already off through touch-action in index.css (quick taps on + still count).

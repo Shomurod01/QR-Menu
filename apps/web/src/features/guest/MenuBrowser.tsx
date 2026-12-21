@@ -10,6 +10,7 @@ import { EmptyState, QuantityStepper, Skeleton } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
 import { useLocalized, useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { pageScroller } from '@/lib/pageScroll';
 import { useMoney } from '@/hooks/useRestaurant';
 import { useMenu } from './api';
 import { RestaurantInfo } from './RestaurantInfo';
@@ -52,8 +53,9 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
     // Show the new list from its first dish, with the tabs kept at the top of the screen.
     const row = tabsTop.current;
     // Coming from the category cards there is no tab row yet: start at the top of the page.
-    const top = row ? row.getBoundingClientRect().top + window.scrollY - stickyTop : 0;
-    if (window.scrollY > top) window.scrollTo({ top });
+    const page = pageScroller();
+    const top = row ? row.getBoundingClientRect().top + page.scrollTop - stickyTop : 0;
+    if (page.scrollTop > top) page.scrollTop = top;
   };
 
   // Bring the chosen tab into view by scrolling only the tab row (scrollIntoView would also nudge
@@ -137,7 +139,7 @@ export function MenuBrowser({ cart, stickyTop = 0 }: { cart: CartStore; stickyTo
             onClick={() => {
               setQuery('');
               setCategory(null);
-              window.scrollTo({ top: 0 });
+              pageScroller().scrollTop = 0;
             }}
             aria-label={t('guest.menu.allCategories')}
             className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink"

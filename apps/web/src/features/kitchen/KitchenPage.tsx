@@ -35,8 +35,8 @@ export function KitchenPage() {
   });
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-100 text-ink">
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-line bg-surface px-5">
+    <div className="flex h-dvh flex-col bg-[#dfe2e7] text-ink">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-[#cfd3da] bg-white px-5">
         <Logo name={restaurant?.name} className="text-lg text-ink" />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm font-bold text-brand-700">
           <ChefHat className="size-4" /> {t('kitchen.title')}
@@ -61,7 +61,7 @@ export function KitchenPage() {
           return (
             <section
               key={col.status}
-              className="flex min-h-0 flex-col rounded-[1.8rem] bg-paper-2 ring-1 ring-slate-300"
+              className="flex min-h-0 flex-col rounded-[1.8rem] bg-[#eceef1] ring-1 ring-[#cfd3da]"
             >
               <h2 className="flex items-center gap-2.5 border-b border-line px-5 py-4 font-display text-xl font-bold tracking-tight text-ink">
                 <span className={cn('size-3 rounded-full ring-4 ring-white', col.accent)} />
@@ -70,7 +70,7 @@ export function KitchenPage() {
                   {list.length}
                 </span>
               </h2>
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
                 {list.length === 0 ? (
                   <p className="py-10 text-center text-base font-semibold text-ink-2">
                     {t('kitchen.empty')}
