@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { Rosette } from './Rosette';
 
 /** "@navroz", "navroz" or a full link → a link to the profile. */
 function socialUrl(value: string, base: string): string {
@@ -28,67 +29,94 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-function Row({ icon, children, href }: { icon: ReactNode; children: ReactNode; href?: string }) {
-  const body = (
-    <>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3.5">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-zar ring-1 ring-zar/50">
         {icon}
       </span>
-      <span className="min-w-0 break-words">{children}</span>
-    </>
-  );
-  const cls = 'flex items-center gap-3 py-1.5 text-sm font-semibold text-ink-2';
-  return href ? (
-    <a
-      href={href}
-      target={href.startsWith('http') ? '_blank' : undefined}
-      rel="noreferrer"
-      className={cn(cls, 'hover:text-brand-700')}
-    >
-      {body}
-    </a>
-  ) : (
-    <div className={cls}>{body}</div>
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-white/75">{label}</dt>
+        <dd className="text-[15px] leading-snug font-bold break-words">{children}</dd>
+      </div>
+    </div>
   );
 }
 
-/** Address, hours, phone and social links, under the menu. Empty fields are left out. */
+const ACTION =
+  'flex h-12 min-w-0 flex-1 basis-28 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold whitespace-nowrap';
+
+/**
+ * The menu's back cover: address, hours, phone and social links on teal with the girih lattice.
+ * Empty fields are left out.
+ */
 export function RestaurantInfo({ className }: { className?: string }) {
   const t = useT();
   const { data: r } = useRestaurant();
   if (!r || !(r.address || r.openHours || r.phone || r.instagram || r.telegram)) return null;
 
   return (
-    <section className={cn('rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line', className)}>
-      <h2 className="mb-1 font-display text-base font-bold">{r.name}</h2>
-      {r.address && (
-        <Row
-          icon={<MapPin className="size-4" />}
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.address}`)}`}
-        >
-          {r.address}
-        </Row>
+    <section
+      className={cn(
+        'relative overflow-hidden rounded-[1.75rem] bg-mesh text-white shadow-card',
+        className,
       )}
-      {r.openHours && (
-        <Row icon={<Clock3 className="size-4" />}>
-          {t('guest.info.hours')}: {r.openHours}
-        </Row>
-      )}
-      {r.phone && (
-        <Row icon={<Phone className="size-4" />} href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}>
-          {r.phone}
-        </Row>
-      )}
-      {(r.instagram || r.telegram) && (
-        <div className="mt-2 grid grid-cols-2 gap-2">
+    >
+      {/* Quiets the lattice behind the text, so it stays easy to read. */}
+      <span
+        className="absolute inset-0 bg-linear-to-r from-brand-700/90 via-brand-700/70 to-brand-700/10"
+        aria-hidden
+      />
+      <Rosette className="pointer-events-none absolute -top-9 -right-9 size-32 opacity-70" />
+      <div className="relative p-5">
+        <h2 className="pr-24 font-serif text-[28px] leading-tight font-semibold tracking-tight">
+          {r.name}
+        </h2>
+        <dl className="mt-5 grid gap-4">
+          {r.address && (
+            <Row icon={<MapPin className="size-5" />} label={t('guest.info.address')}>
+              {r.address}
+            </Row>
+          )}
+          {r.openHours && (
+            <Row icon={<Clock3 className="size-5" />} label={t('guest.info.hours')}>
+              <span className="tabular">{r.openHours}</span>
+            </Row>
+          )}
+          {r.phone && (
+            <Row icon={<Phone className="size-5" />} label={t('guest.info.phone')}>
+              <span className="tabular">{r.phone}</span>
+            </Row>
+          )}
+        </dl>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {r.phone && (
+            <a
+              href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}
+              className={cn(ACTION, 'bg-anor-500 text-white')}
+            >
+              <Phone className="size-4.5 shrink-0" aria-hidden /> {t('guest.info.call')}
+            </a>
+          )}
+          {r.address && (
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.address}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(ACTION, 'bg-white text-tun')}
+            >
+              <MapPin className="size-4.5 shrink-0 text-brand-600" aria-hidden />{' '}
+              {t('guest.info.map')}
+            </a>
+          )}
           {r.instagram && (
             <a
               href={socialUrl(r.instagram, 'https://instagram.com/')}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] px-3 py-2.5 text-sm font-bold text-white"
+              className={cn(ACTION, 'bg-white/10 text-white ring-1 ring-zar/60')}
             >
-              <InstagramIcon className="size-4" /> Instagram
+              <InstagramIcon className="size-4.5 shrink-0 text-zar" /> Instagram
             </a>
           )}
           {r.telegram && (
@@ -96,13 +124,14 @@ export function RestaurantInfo({ className }: { className?: string }) {
               href={socialUrl(r.telegram, 'https://t.me/')}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-3 py-2.5 text-sm font-bold text-white"
+              className={cn(ACTION, 'bg-white/10 text-white ring-1 ring-zar/60')}
             >
-              <Send className="size-4" /> Telegram
+              <Send className="size-4.5 shrink-0 text-zar" aria-hidden /> Telegram
             </a>
           )}
         </div>
-      )}
+      </div>
+      <div className="relative h-3.5 bg-jiyak" aria-hidden />
     </section>
   );
 }

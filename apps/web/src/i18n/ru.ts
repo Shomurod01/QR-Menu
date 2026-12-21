@@ -123,7 +123,13 @@ export const ru: Dictionary = {
     sideText: 'Приём заказов, кухня, подача и расчёт связаны в реальном времени.',
   },
   guest: {
-    info: { hours: 'Время работы' },
+    info: {
+      hours: 'Время работы',
+      address: 'Адрес',
+      phone: 'Телефон',
+      call: 'Позвонить',
+      map: 'Карта',
+    },
     header: { table: 'Стол {n}' },
     nav: { label: 'Главное меню', menu: 'Меню', orders: 'Мои заказы', service: 'Сервис' },
     entry: {

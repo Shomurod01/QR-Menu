@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { LanguageSwitcher, LogoMark } from '@/components/domain';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
-import { Rosette } from './MenuBrowser';
 import { RestaurantInfo } from './RestaurantInfo';
+import { Rosette } from './Rosette';
 
 const STEPS: TKey[] = [
   'landing.steps.s1',

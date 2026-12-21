@@ -126,7 +126,13 @@ export const uz = {
     sideText: 'Buyurtma olish, oshxona, yetkazish va hisob-kitob real vaqtda bogʻlangan.',
   },
   guest: {
-    info: { hours: 'Ish vaqti' },
+    info: {
+      hours: 'Ish vaqti',
+      address: 'Manzil',
+      phone: 'Telefon',
+      call: 'Qoʻngʻiroq',
+      map: 'Xarita',
+    },
     header: { table: 'Stol {n}' },
     nav: { label: 'Asosiy menyu', menu: 'Menyu', orders: 'Buyurtmalarim', service: 'Xizmat' },
     entry: {
