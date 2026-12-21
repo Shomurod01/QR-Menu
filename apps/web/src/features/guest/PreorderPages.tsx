@@ -196,7 +196,7 @@ function CheckoutSheet({ open, onClose }: { open: boolean; onClose: () => void }
                 aria-checked={on}
                 onClick={() => set('takeaway', takeaway)}
                 className={cn(
-                  'flex flex-col items-center gap-1 rounded-2xl border-2 px-3 py-3 text-sm font-bold transition',
+                  'flex flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center text-sm leading-tight font-bold transition',
                   on ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-2',
                 )}
               >
@@ -231,34 +231,32 @@ function CheckoutSheet({ open, onClose }: { open: boolean; onClose: () => void }
             />
           )}
         </Field>
-        <div className={cn('grid gap-3', !form.takeaway && 'grid-cols-2')}>
-          <Field label={t(form.takeaway ? 'preorder.pickupAt' : 'preorder.arrival')}>
+        <Field label={t(form.takeaway ? 'preorder.pickupAt' : 'preorder.arrival')}>
+          {(id) => (
+            <Input
+              id={id}
+              required
+              type="datetime-local"
+              value={form.arrival}
+              onChange={(e) => set('arrival', e.target.value)}
+            />
+          )}
+        </Field>
+        {!form.takeaway && (
+          <Field label={t('preorder.partySize')}>
             {(id) => (
               <Input
                 id={id}
                 required
-                type="datetime-local"
-                value={form.arrival}
-                onChange={(e) => set('arrival', e.target.value)}
+                type="number"
+                min={1}
+                max={100}
+                value={form.partySize}
+                onChange={(e) => set('partySize', Number(e.target.value))}
               />
             )}
           </Field>
-          {!form.takeaway && (
-            <Field label={t('preorder.partySize')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  required
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={form.partySize}
-                  onChange={(e) => set('partySize', Number(e.target.value))}
-                />
-              )}
-            </Field>
-          )}
-        </div>
+        )}
         {!form.takeaway && (
           <Field label={t('preorder.table')} hint={t('preorder.tableHint')}>
             {(id) => (

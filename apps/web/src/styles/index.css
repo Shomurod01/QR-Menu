@@ -144,6 +144,17 @@
   button {
     cursor: pointer;
   }
+  /* iPhones give date and time fields a width of their own, wider than their column. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+  }
   button:disabled {
     cursor: not-allowed;
   }

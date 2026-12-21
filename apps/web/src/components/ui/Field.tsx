@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-xl border border-slate-300 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
+  'w-full min-w-0 rounded-xl border border-slate-300 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-paper-2';
 
 export function Field({
   label,
@@ -26,7 +26,7 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <div className={cn('space-y-1.5', className)}>
+    <div className={cn('min-w-0 space-y-1.5', className)}>
       {label && (
         <label htmlFor={id} className="block text-sm font-semibold text-ink-2">
           {label}

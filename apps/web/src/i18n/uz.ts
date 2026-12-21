@@ -225,9 +225,9 @@ export const uz = {
     rejectedTitle: 'Afsuski, buyurtmangiz rad etildi',
     rejectedReason: 'Sababi',
     rejectedHint: 'Savollar boʻlsa, restoranga qoʻngʻiroq qiling yoki yangi buyurtma bering.',
-    typeLabel: 'Qanday?',
-    dineIn: 'Shu yerda ovqatlanaman',
-    takeaway: 'Olib ketaman',
+    typeLabel: 'Buyurtma turi',
+    dineIn: 'Restoranda ovqatlanish',
+    takeaway: 'Olib ketish',
     pickupAt: 'Olib ketish vaqti',
     progress: {
       title: 'Buyurtma holati',

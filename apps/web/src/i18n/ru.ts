@@ -223,9 +223,9 @@ export const ru: Dictionary = {
     rejectedTitle: 'К сожалению, заказ отклонён',
     rejectedReason: 'Причина',
     rejectedHint: 'Если есть вопросы, позвоните в ресторан или сделайте новый заказ.',
-    typeLabel: 'Как?',
-    dineIn: 'Поем на месте',
-    takeaway: 'С собой',
+    typeLabel: 'Тип заказа',
+    dineIn: 'В ресторане',
+    takeaway: 'На вынос',
     pickupAt: 'Время самовывоза',
     progress: {
       title: 'Статус заказа',
