@@ -69,7 +69,7 @@ export function RestaurantInfo({ className }: { className?: string }) {
       />
       <Rosette className="pointer-events-none absolute -top-9 -right-9 size-32 opacity-70" />
       <div className="relative p-5">
-        <h2 className="pr-24 font-serif text-[28px] leading-tight font-semibold tracking-tight">
+        <h2 className="pr-24 font-brand text-[22px] leading-tight font-semibold tracking-tight">
           {r.name}
         </h2>
         <dl className="mt-5 grid gap-4">

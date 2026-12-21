@@ -1,7 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/unbounded';
 
 /*
  * Design tokens, from the brand book (2026 palette, Samarkand tiles):
@@ -11,11 +10,11 @@
  * Status colours are reserved for service state so they always mean the same thing.
  */
 @theme {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
-  /* Warm editorial headings on the guest side. */
-  --font-serif: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
+  /* The brand book's pair; both draw Uzbek Latin (oʻ, gʻ) and Cyrillic. */
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Wide geometric headings on the guest side. */
+  --font-brand: 'Unbounded Variable', 'Onest Variable', ui-sans-serif, sans-serif;
 
   --color-paper: #f5f3ee;
   --color-paper-2: #f0eee9;

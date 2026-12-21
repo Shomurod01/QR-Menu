@@ -149,7 +149,6 @@ export const uz = {
     },
     menu: {
       chooseCategory: 'Kategoriyani tanlang',
-      chooseCategoryHint: 'Bugun nima tanovul qilamiz?',
       allCategories: 'Barcha kategoriyalar',
       searchResults: 'Qidiruv natijalari',
       dishesCount: '{n} ta taom',
@@ -243,9 +242,7 @@ export const uz = {
       readyPickupText: 'Tayyor, olib ketishingiz mumkin!',
       doneText: 'Yoqimli ishtaha!',
     },
-    badge: 'Oldindan buyurtma',
     heroTitle: 'Kelishingiz bilan taom tayyor boʻladi',
-    heroText: 'Menyudan tanlang, kelish vaqtini koʻrsating — oshxona aynan shu vaqtga tayyorlaydi.',
     cartTitle: 'Oldindan buyurtma',
     continue: 'Davom etish',
     checkoutTitle: 'Kelish maʼlumotlari',

@@ -28,7 +28,7 @@ export function LandingPage() {
           <header className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <LogoMark className="size-10 rounded-[0.8rem] ring-2 ring-zar/70" />
-              <span className="truncate font-serif text-xl font-semibold">
+              <span className="truncate font-brand text-base font-semibold">
                 {restaurant?.name ?? ''}
               </span>
             </div>
@@ -39,7 +39,7 @@ export function LandingPage() {
             <p className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-zar ring-1 ring-zar/40">
               <QrCode className="size-3.5" /> {t('landing.kicker')}
             </p>
-            <h1 className="mt-5 font-serif text-[46px] leading-[1.02] font-semibold tracking-tight">
+            <h1 className="mt-5 font-brand text-[31px] leading-[1.15] font-semibold tracking-tight">
               {t('landing.title')}
             </h1>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/85">
@@ -61,7 +61,7 @@ export function LandingPage() {
       </section>
 
       <main className="mx-auto max-w-xl px-5 pt-10 pb-12">
-        <h2 className="font-serif text-[30px] leading-tight font-semibold tracking-tight">
+        <h2 className="font-brand text-[22px] leading-tight font-semibold tracking-tight">
           {t('landing.howTitle')}
         </h2>
         <ol className="mt-5 grid gap-3">
@@ -70,7 +70,7 @@ export function LandingPage() {
               key={k}
               className="flex items-center gap-3.5 rounded-3xl bg-surface p-4 shadow-card"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-serif text-base font-semibold text-white tabular">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-brand text-sm font-semibold text-white tabular">
                 {i + 1}
               </span>
               <span className="text-[15px] font-medium text-ink-2">{t(k)}</span>

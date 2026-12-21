@@ -147,7 +147,6 @@ export const ru: Dictionary = {
     },
     menu: {
       chooseCategory: 'Выберите категорию',
-      chooseCategoryHint: 'Что сегодня попробуем?',
       allCategories: 'Все категории',
       searchResults: 'Результаты поиска',
       dishesCount: 'Блюд: {n}',
@@ -241,9 +240,7 @@ export const ru: Dictionary = {
       readyPickupText: 'Готово, можно забирать!',
       doneText: 'Приятного аппетита!',
     },
-    badge: 'Предзаказ',
     heroTitle: 'Блюда будут готовы к вашему приходу',
-    heroText: 'Выберите блюда и время прихода — кухня приготовит всё точно к этому времени.',
     cartTitle: 'Предзаказ',
     continue: 'Продолжить',
     checkoutTitle: 'Детали визита',

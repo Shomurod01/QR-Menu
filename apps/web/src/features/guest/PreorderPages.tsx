@@ -59,20 +59,12 @@ export function PreorderPage() {
         </Link>
         <LanguageSwitcher />
       </header>
-      <div className="px-4 pt-4">
-        <div className="relative overflow-hidden rounded-[1.5rem] bg-mesh p-5 text-white shadow-float">
-          <div
-            className="absolute -top-10 -right-10 size-40 rounded-full bg-brand-500/30 blur-2xl"
-            aria-hidden
-          />
-          <Badge tone="brand" className="bg-white text-brand-700 ring-white">
-            <CalendarClock className="size-3" />
-            {t('preorder.badge')}
-          </Badge>
-          <h1 className="mt-3 font-display text-[26px] leading-tight font-bold tracking-tight">
-            {t('preorder.heroTitle')}
-          </h1>
-          <p className="mt-1.5 text-sm text-white/70">{t('preorder.heroText')}</p>
+      <div className="px-4 pt-3">
+        <div className="flex items-center gap-3 rounded-[1.25rem] bg-brand-grad px-3.5 py-3 text-white">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-zar ring-1 ring-zar/50">
+            <CalendarClock className="size-5" aria-hidden />
+          </span>
+          <p className="text-[15px] leading-snug font-bold">{t('preorder.heroTitle')}</p>
         </div>
       </div>
       <MenuBrowser cart={usePreorderCart} stickyTop={64} />
