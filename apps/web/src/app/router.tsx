@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate, useLocation } from 'react-router';
 import { PageLoader } from '@/components/ui/misc';
 import { STAFF_LOGIN, STAFF_LOGIN_RU } from '@/features/auth/auth';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -11,6 +11,7 @@ import { LandingPage } from '@/features/guest/LandingPage';
 import { PreorderPage, PreorderStatusPage } from '@/features/guest/PreorderPages';
 import { TableEntryPage } from '@/features/guest/TableEntryPage';
 import { NotFound } from './NotFound';
+import { PATHS, uzbekPath } from '@/lib/paths';
 
 // Staff areas are code-split so guests on mobile data only download the menu.
 const WaiterLayout = lazy(() =>
@@ -61,52 +62,58 @@ const SettingsPage = lazy(() =>
 
 const s = (node: ReactNode) => <Suspense fallback={<PageLoader />}>{node}</Suspense>;
 
+/** An earlier English address goes on to its Uzbek one; anything else is not found. */
+function OldAddress() {
+  const { pathname, search } = useLocation();
+  const to = uzbekPath(pathname);
+  return to ? <Navigate to={to + search} replace /> : <NotFound />;
+}
+
 export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
   { path: '/t/:code', element: <TableEntryPage /> },
   {
     element: <GuestLayout />,
     children: [
-      { path: '/menu', element: <GuestMenuPage /> },
-      { path: '/orders', element: <GuestOrdersPage /> },
+      { path: PATHS.menu, element: <GuestMenuPage /> },
+      { path: PATHS.myOrders, element: <GuestOrdersPage /> },
     ],
   },
-  { path: '/preorder', element: <PreorderPage /> },
-  { path: '/preorder/:code', element: <PreorderStatusPage /> },
+  { path: PATHS.preorder, element: <PreorderPage /> },
+  { path: `${PATHS.preorder}/:code`, element: <PreorderStatusPage /> },
   // Staff sign-in lives on its own page; nothing on the guest side links to it.
   { path: STAFF_LOGIN, element: <LoginPage /> },
   ...STAFF_LOGIN_RU.map((path) => ({ path, element: <LoginPage locale="ru" /> })),
   {
-    path: '/waiter',
+    path: PATHS.waiter,
     element: <RequireRole roles={['WAITER', 'ADMIN']}>{s(<WaiterLayout />)}</RequireRole>,
     children: [
       { index: true, element: s(<WaiterTablesPage />) },
-      { path: 'orders', element: s(<WaiterOrdersPage />) },
-      { path: 'tables/:id', element: s(<WaiterTablePage />) },
+      { path: PATHS.waiterOrders, element: s(<WaiterOrdersPage />) },
+      { path: `${PATHS.waiterTables}/:id`, element: s(<WaiterTablePage />) },
     ],
   },
   {
-    path: '/kitchen',
+    path: PATHS.kitchen,
     element: <RequireRole roles={['KITCHEN', 'ADMIN']}>{s(<KitchenPage />)}</RequireRole>,
   },
   {
-    path: '/admin/tables/print',
+    path: PATHS.adminTablesPrint,
     element: <RequireRole roles={['ADMIN']}>{s(<PrintQrPage />)}</RequireRole>,
   },
   {
-    path: '/admin',
+    path: PATHS.admin,
     element: <RequireRole roles={['ADMIN']}>{s(<AdminLayout />)}</RequireRole>,
     children: [
       { index: true, element: s(<DashboardPage />) },
-      { path: 'orders', element: s(<OrdersPage />) },
-      { path: 'preorders', element: s(<PreordersPage />) },
-      { path: 'reports', element: s(<ReportsPage />) },
-      { path: 'menu', element: s(<MenuPage />) },
-      { path: 'tables', element: s(<TablesPage />) },
-      { path: 'staff', element: s(<StaffPage />) },
-      { path: 'settings', element: s(<SettingsPage />) },
+      { path: PATHS.adminOrders, element: s(<OrdersPage />) },
+      { path: PATHS.adminPreorders, element: s(<PreordersPage />) },
+      { path: PATHS.adminReports, element: s(<ReportsPage />) },
+      { path: PATHS.adminMenu, element: s(<MenuPage />) },
+      { path: PATHS.adminTables, element: s(<TablesPage />) },
+      { path: PATHS.adminStaff, element: s(<StaffPage />) },
+      { path: PATHS.adminSettings, element: s(<SettingsPage />) },
     ],
   },
-  { path: '/home', element: <Navigate to="/" replace /> },
-  { path: '*', element: <NotFound /> },
+  { path: '*', element: <OldAddress /> },
 ]);

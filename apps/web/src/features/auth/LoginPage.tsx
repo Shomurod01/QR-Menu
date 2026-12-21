@@ -32,7 +32,10 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
   const [submitting, setSubmitting] = useState(false);
 
   if (isLoading) return <PageLoader />;
-  if (me) return <Navigate to={homeFor(me.role)} replace />;
+  // Back to the page the link pointed at (RequireRole sends the wrong role on to its own home).
+  const from = (location.state as { from?: string } | null)?.from;
+  const target = (user: MeDto) => (from && !isLoginPath(from) ? from : homeFor(user.role));
+  if (me) return <Navigate to={target(me)} replace />;
 
   const signIn = async (code: string) => {
     setSubmitting(true);
@@ -40,8 +43,7 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
     try {
       const user = await api.post<MeDto>('/auth/login', { pin: code });
       qc.setQueryData(['me'], user);
-      const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && !isLoginPath(from) ? from : homeFor(user.role), { replace: true });
+      navigate(target(user), { replace: true });
     } catch (err) {
       setPin('');
       const minutes = (err instanceof ApiError &&

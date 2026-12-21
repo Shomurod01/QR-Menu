@@ -12,6 +12,7 @@ import { CartBar, CartSheet } from './Cart';
 import { MenuBrowser } from './MenuBrowser';
 import { RecommendationsSheet, useCartSteps } from './Recommendations';
 import { useGuestStore, useTableCart } from './store';
+import { PATHS } from '@/lib/paths';
 
 export function GuestMenuPage() {
   const t = useT();
@@ -42,7 +43,7 @@ export function GuestMenuPage() {
       steps.finish();
       await qc.invalidateQueries({ queryKey: ['session'] });
       toast.success(t('guest.cart.sent', { n: order.number }));
-      navigate('/orders');
+      navigate(PATHS.myOrders);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'ITEM_UNAVAILABLE')
         await qc.invalidateQueries({ queryKey: ['menu'] });

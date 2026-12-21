@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { useGuestSession } from './api';
 import { useGuestOutlet } from './GuestLayout';
 import { formatTime } from '@/lib/dates';
+import { PATHS } from '@/lib/paths';
 
 const time = (iso: string) => formatTime(new Date(iso));
 
@@ -32,7 +33,7 @@ export function GuestOrdersPage() {
         title={t('guest.orders.empty')}
         description={t('guest.orders.emptyHint')}
         action={
-          <Link to="/menu">
+          <Link to={PATHS.menu}>
             <Button variant="brand">{t('guest.orders.openMenu')}</Button>
           </Link>
         }
@@ -73,7 +74,7 @@ export function GuestOrdersPage() {
           )}
         </dl>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <Link to="/menu">
+          <Link to={PATHS.menu}>
             <Button
               block
               className="border-0 bg-white/15 text-white backdrop-blur hover:bg-white/25"

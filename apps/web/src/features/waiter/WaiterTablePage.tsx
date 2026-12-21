@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { useMe } from '../auth/auth';
 import { useFloor, useOpenTable, useSessionDetail } from '../staff/api';
 import { SessionPanel } from '../staff/session/SessionPanel';
+import { PATHS } from '@/lib/paths';
 
 export function WaiterTablePage() {
   const { id } = useParams();
@@ -25,7 +26,7 @@ export function WaiterTablePage() {
   return (
     <div className="px-4 pt-4">
       <Link
-        to="/waiter"
+        to={PATHS.waiter}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted"
       >
         <ArrowLeft className="size-4" /> {t('waiter.nav.tables')}

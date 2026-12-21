@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useT } from '@/i18n';
 import { playTone, resumeAudio, unlockAudio, vibrate } from '@/lib/sound';
 import { useCallAlarm } from './CallAlarm';
+import { PATHS } from '@/lib/paths';
 
 /**
  * Turns realtime alerts into sound, vibration, an in-app toast and (when allowed)
@@ -73,7 +74,7 @@ export function useStaffAlerts() {
           key: `preorder-${Date.now()}`,
           title,
           bill: false,
-          href: '/admin/preorders',
+          href: PATHS.adminPreorders,
         });
       } else if (a.kind === 'CALL' || a.kind === 'SUMMON') {
         // Guest calls ring loudly and repeat until someone taps "seen" (see CallAlarm).

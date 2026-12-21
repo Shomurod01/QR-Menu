@@ -15,6 +15,7 @@ import { CallAlarm } from '../staff/CallAlarm';
 import { useActiveOrders } from '../staff/api';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { formatTime } from '@/lib/dates';
+import { PATHS } from '@/lib/paths';
 
 /** Waiter phone app shell (section 6): shift control, live connection, bottom navigation. */
 export function WaiterLayout() {
@@ -96,9 +97,9 @@ export function WaiterLayout() {
       <nav className="fixed inset-x-0 bottom-0 z-40 px-4 safe-bottom">
         <div className="mx-auto grid max-w-xs grid-cols-2 gap-1 rounded-[1.6rem] border border-line/70 p-1.5 shadow-float glass">
           {[
-            { to: '/waiter', end: true, icon: LayoutGrid, label: t('waiter.nav.tables') },
+            { to: PATHS.waiter, end: true, icon: LayoutGrid, label: t('waiter.nav.tables') },
             {
-              to: '/waiter/orders',
+              to: PATHS.waiterOrders,
               end: false,
               icon: ClipboardList,
               label: t('waiter.nav.orders'),

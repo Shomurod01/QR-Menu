@@ -5,6 +5,7 @@ import { LanguageSwitcher, LogoMark } from '@/components/domain';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { RestaurantInfo } from './RestaurantInfo';
+import { PATHS } from '@/lib/paths';
 
 const STEPS: TKey[] = [
   'landing.steps.s1',
@@ -47,7 +48,7 @@ export function LandingPage() {
               {t('landing.subtitle')}
             </p>
             <Link
-              to="/preorder"
+              to={PATHS.preorder}
               className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-white pr-2 pl-6 text-base font-bold text-night shadow-float"
             >
               <CalendarClock className="size-5 text-brand-600" />

@@ -13,6 +13,7 @@ import { useErrorMessage } from '@/lib/errors';
 import { useRealtime } from '@/lib/realtime';
 import { guestApi, useGuestSession } from './api';
 import { useGuestStore } from './store';
+import { PATHS } from '@/lib/paths';
 
 export interface GuestOutletContext {
   openService: () => void;
@@ -89,12 +90,12 @@ export function GuestLayout() {
       >
         <div className="mx-auto grid max-w-sm grid-cols-3 gap-1 rounded-[1.6rem] border border-line p-1.5 shadow-float glass">
           <TabLink
-            to="/menu"
+            to={PATHS.menu}
             icon={<UtensilsCrossed className="size-5" />}
             label={t('guest.nav.menu')}
           />
           <TabLink
-            to="/orders"
+            to={PATHS.myOrders}
             icon={<ReceiptText className="size-5" />}
             label={t('guest.nav.orders')}
             badge={activeOrders || undefined}

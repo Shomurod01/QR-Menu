@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { ApiError } from '@/lib/api';
 import { guestApi } from './api';
 import { useGuestStore, useTableCart } from './store';
+import { PATHS } from '@/lib/paths';
 
 /**
  * Landing point of the printed QR code (/t/:code). Joins (or opens) the table session —
@@ -34,7 +35,7 @@ export function TableEntryPage() {
         // Pre-orders placed from this phone are linked to the table automatically.
         for (const c of preorderCodes)
           await guestApi.linkPreorder(res.sessionToken, c).catch(() => undefined);
-        navigate('/menu', { replace: true });
+        navigate(PATHS.menu, { replace: true });
       } catch (e) {
         if (cancelled) return;
         if (e instanceof ApiError && e.code === 'TABLE_NOT_OPEN') {

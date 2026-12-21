@@ -7,12 +7,12 @@ service speed and revenue in real time.
 Built from the plan in _Restoran QR buyurtma tizimi_ (all 12 sections). Decisions on the plan's open questions are listed
 under [Product decisions](#product-decisions).
 
-| Who           | Where               | What they get                                                                                                                                                                        |
-| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Guest         | `/t/<table-code>`   | Photo menu with categories, search, filters, ingredients, portion and prep time, sold-out marks; cart with notes; live order tracking; call waiter / ask for the bill; pre-order.    |
-| Waiter        | `/waiter` (phone)   | Shift start/stop, own tables coloured by state, sound + vibration alerts, accept/edit/cancel orders, enter orders for guests, mark delivered, split the bill per guest, receipts.    |
-| Kitchen       | `/kitchen` (TV/tab) | Dark three-column board: queue → cooking → ready, with timers against each category's target time, scheduled pre-orders.                                                             |
-| Owner / admin | `/admin` (desktop)  | Live floor map (free / on time / waiting / late), alerts, service speed by stage and waiter, reports, menu & stop-list, tables & printable QR codes, staff, order history, settings. |
+| Who           | Where                | What they get                                                                                                                                                                        |
+| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Guest         | `/t/<table-code>`    | Photo menu with categories, search, filters, ingredients, portion and prep time, sold-out marks; cart with notes; live order tracking; call waiter / ask for the bill; pre-order.    |
+| Waiter        | `/ofitsiant` (phone) | Shift start/stop, own tables coloured by state, sound + vibration alerts, accept/edit/cancel orders, enter orders for guests, mark delivered, split the bill per guest, receipts.    |
+| Kitchen       | `/oshxona` (TV/tab)  | Dark three-column board: queue → cooking → ready, with timers against each category's target time, scheduled pre-orders.                                                             |
+| Owner / admin | `/admin` (desktop)   | Live floor map (free / on time / waiting / late), alerts, service speed by stage and waiter, reports, menu & stop-list, tables & printable QR codes, staff, order history, settings. |
 
 ## Design
 
@@ -109,7 +109,7 @@ Choices made where the plan left questions open (section 12). All are easy to ch
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Fake orders from a QR photo | Both protections from the plan, switchable in Settings: **Waiter confirms** (default — guest orders wait for the table's waiter) or **Waiter opens table** (QR only works once opened). |
 | Payment                     | Waiter closes the bill and records cash / card / online per guest. Online card payment (Payme, Click) is not built in; the payment model is ready for it.                               |
-| Kitchen screen              | Included (`/kitchen`). Without it the waiter app still works end to end.                                                                                                                |
+| Kitchen screen              | Included (`/oshxona`). Without it the waiter app still works end to end.                                                                                                                |
 | Pre-orders                  | From home with arrival time and party size; linked automatically when the table opens within ±3 hours, or by entering the pre-order code.                                               |
 | Bill split                  | Done by the waiter, per dish; a dish assigned to several guests is shared equally, service charge is split in proportion to each guest's share.                                         |
 | Languages                   | Uzbek (default), Russian, English for the UI and the menu.                                                                                                                              |

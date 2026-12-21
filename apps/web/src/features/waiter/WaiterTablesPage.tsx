@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useFloor } from '../staff/api';
 import { TableTile } from '../staff/TableTile';
+import { PATHS } from '@/lib/paths';
 
 /** "My tables" (section 6): colour-coded by state, calls pulse until handled. */
 export function WaiterTablesPage() {
@@ -95,7 +96,7 @@ export function WaiterTablesPage() {
                   key={tb.id}
                   table={tb}
                   variant="status"
-                  onClick={() => navigate(`/waiter/tables/${tb.id}`)}
+                  onClick={() => navigate(`${PATHS.waiterTables}/${tb.id}`)}
                 />
               ))}
           </div>

@@ -27,16 +27,17 @@ import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
 import { PinDialog } from './PinDialog';
+import { PATHS } from '@/lib/paths';
 
 const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean }[] = [
-  { to: '/admin', icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
-  { to: '/admin/orders', icon: ListOrdered, label: 'admin.nav.orders' },
-  { to: '/admin/preorders', icon: CalendarClock, label: 'admin.nav.preorders' },
-  { to: '/admin/reports', icon: BarChart3, label: 'admin.nav.reports' },
-  { to: '/admin/menu', icon: UtensilsCrossed, label: 'admin.nav.menu' },
-  { to: '/admin/tables', icon: QrCode, label: 'admin.nav.tables' },
-  { to: '/admin/staff', icon: UsersRound, label: 'admin.nav.staff' },
-  { to: '/admin/settings', icon: Settings, label: 'admin.nav.settings' },
+  { to: PATHS.admin, icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
+  { to: PATHS.adminOrders, icon: ListOrdered, label: 'admin.nav.orders' },
+  { to: PATHS.adminPreorders, icon: CalendarClock, label: 'admin.nav.preorders' },
+  { to: PATHS.adminReports, icon: BarChart3, label: 'admin.nav.reports' },
+  { to: PATHS.adminMenu, icon: UtensilsCrossed, label: 'admin.nav.menu' },
+  { to: PATHS.adminTables, icon: QrCode, label: 'admin.nav.tables' },
+  { to: PATHS.adminStaff, icon: UsersRound, label: 'admin.nav.staff' },
+  { to: PATHS.adminSettings, icon: Settings, label: 'admin.nav.settings' },
 ];
 
 /** Admin "control room" shell (section 7): sidebar on desktop, drawer on tablet/phone. */
@@ -80,7 +81,7 @@ export function AdminLayout() {
         </NavLink>
       ))}
       <a
-        href="/kitchen"
+        href={PATHS.kitchen}
         target="_blank"
         rel="noreferrer"
         className="mt-3 flex items-center gap-3 rounded-2xl border border-white/30 px-2.5 py-2 text-sm font-semibold text-white hover:bg-white/15"

@@ -33,6 +33,7 @@ import { MenuBrowser } from './MenuBrowser';
 import { RecommendationsSheet, useCartSteps } from './Recommendations';
 import { useGuestStore, usePreorderCart } from './store';
 import { formatTime, useFormatDate } from '@/lib/dates';
+import { PATHS } from '@/lib/paths';
 
 function defaultArrival(): string {
   const d = new Date(Date.now() + 60 * 60_000);
@@ -152,7 +153,7 @@ function CheckoutSheet({ open, onClose }: { open: boolean; onClose: () => void }
       remember(res.code);
       clear();
       onClose();
-      navigate(`/preorder/${res.code}`);
+      navigate(`${PATHS.preorder}/${res.code}`);
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -317,7 +318,7 @@ export function PreorderStatusPage() {
         icon="🔎"
         title={t('errors.PREORDER_NOT_FOUND')}
         action={
-          <Link to="/preorder">
+          <Link to={PATHS.preorder}>
             <Button>{t('preorder.new')}</Button>
           </Link>
         }

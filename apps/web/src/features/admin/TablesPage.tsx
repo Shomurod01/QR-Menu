@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { useFloor } from '../staff/api';
 import { PageHeader } from './AdminLayout';
 import { useAdminMutation, useSettings, useStaff, useZones } from './api';
+import { PATHS } from '@/lib/paths';
 
 /** Tables & QR codes (section 4): create tables, print codes, assign waiters per shift. */
 export function TablesPage() {
@@ -55,7 +56,7 @@ export function TablesPage() {
         subtitle={t('admin.tables.subtitle', { n: tables.length })}
         actions={
           <>
-            <Link to="/admin/tables/print" target="_blank">
+            <Link to={PATHS.adminTablesPrint} target="_blank">
               <Button variant="secondary" icon={<Printer className="size-4" />}>
                 {t('admin.tables.printAll')}
               </Button>

@@ -1,6 +1,7 @@
 import type { MeDto, Role } from '@qr-menu/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '@/lib/api';
+import { PATHS } from '@/lib/paths';
 
 export function useMe() {
   return useQuery({
@@ -28,7 +29,7 @@ export function isLoginPath(path: string | undefined): boolean {
 }
 
 export function homeFor(role: Role): string {
-  return role === 'ADMIN' ? '/admin' : role === 'KITCHEN' ? '/kitchen' : '/waiter';
+  return role === 'ADMIN' ? PATHS.admin : role === 'KITCHEN' ? PATHS.kitchen : PATHS.waiter;
 }
 
 export function useLogout() {

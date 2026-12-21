@@ -1,7 +1,7 @@
 {
   "name": "Menyu — Ofitsiant",
   "short_name": "Menyu",
-  "start_url": "/waiter",
+  "start_url": "/ofitsiant",
   "display": "standalone",
   "background_color": "#f1f7fd",
   "theme_color": "#0d4f92",
