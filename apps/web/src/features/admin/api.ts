@@ -1,4 +1,5 @@
 import type {
+  FloorStatsDto,
   CategoryDto,
   DailySummaryDto,
   ItemRankingDto,
@@ -15,6 +16,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api, qs } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
+
+/** Today's order count and service timings for the floor page (no money). */
+export const useFloorStats = () =>
+  useQuery({
+    queryKey: ['floor-stats'],
+    queryFn: () => api.get<FloorStatsDto>('/admin/floor-stats'),
+    refetchInterval: 30_000,
+  });
 
 export const useDailySummary = (date?: string) =>
   useQuery({

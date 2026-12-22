@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   KeyRound,
   LockKeyhole,
+  LockKeyholeOpen,
   ListOrdered,
   Menu as MenuIcon,
   QrCode,
@@ -17,7 +18,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useEffect } from 'react';
 import { LanguageSwitcher, Logo, LogoMark } from '@/components/domain';
-import { IconButton } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -177,6 +178,25 @@ export function AdminLayout() {
 
       <CallAlarm />
       {myPin && me && <PinDialog person={me} onClose={() => setMyPin(false)} />}
+      {vault?.open && (
+        // While the protected sections are open, say so on every page, with the lock at hand.
+        <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 border-b border-amber-200 bg-amber-50/95 backdrop-blur lg:top-0">
+          <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <LockKeyholeOpen className="size-5 shrink-0 text-amber-700" aria-hidden />
+            <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
+              {t('vault.openBar')}
+            </p>
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<LockKeyhole className="size-4" />}
+              onClick={() => void lockVault()}
+            >
+              {t('vault.lockNow')}
+            </Button>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>

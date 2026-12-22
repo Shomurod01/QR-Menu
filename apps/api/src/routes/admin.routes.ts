@@ -21,12 +21,12 @@ import {
   type StaffDto,
   type ZoneDto,
   loginSchema,
+  type FloorStatsDto,
 } from '@qr-menu/shared';
 import type { FastifyInstance } from 'fastify';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
-import { toLocalDateString } from '../lib/dates.js';
 import { prisma } from '../lib/prisma.js';
 import { shortCode } from '../lib/random.js';
 import { parse } from '../lib/validate.js';
@@ -58,17 +58,12 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 
 /** Management panel (section 7). Every route requires the ADMIN role. */
 /**
- * Admin routes behind the vault: reports (beyond today's figures on the floor page), staff, tables
+ * Admin routes behind the vault: reports and all money figures, staff, tables
  * and QR codes, settings and the reset. Calling a waiter to a table stays open.
  */
-function inVault(method: string, url: string, query: unknown): boolean {
+function inVault(method: string, url: string): boolean {
   const path = url.replace(/^\/api\/admin/, '');
   if (path === '/tables/:id/summon') return false;
-  if (path === '/analytics/daily') {
-    const day = (query as { from?: string; date?: string } | undefined) ?? {};
-    const asked = day.from ?? day.date;
-    return Boolean(asked) && asked !== toLocalDateString(new Date());
-  }
   return (
     /^\/(analytics|zones|tables|staff|settings|reset-activity)(\/|$)/.test(path) &&
     method !== 'HEAD'
@@ -80,7 +75,7 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
 
   // The vault: these sections need the second admin PIN as well (see vault.service).
   app.addHook('preHandler', async (req, reply) => {
-    if (!inVault(req.method, req.routeOptions.url ?? '', req.query)) return;
+    if (!inVault(req.method, req.routeOptions.url ?? '')) return;
     const actor = actorOf(req);
     if (!app.vaultOpenFor(req, actor.id, await vaultChangedAt())) throw vaultLocked();
     app.openVault(reply, actor.id); // still in use: keep it open a while longer
@@ -420,6 +415,11 @@ export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: strin
   );
 
   // ───────────── Analytics
+  app.get('/floor-stats', async (): Promise<FloorStatsDto> => {
+    const { ordersCount, service } = await dailySummary();
+    return { ordersCount, service };
+  });
+
   app.get('/analytics/daily', async (req) => {
     const { from } = parse(dateRangeQuerySchema, req.query);
     return dailySummary(from);

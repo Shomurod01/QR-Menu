@@ -7,8 +7,6 @@ import {
   CheckCircle2,
   Clock3,
   Contact,
-  Receipt,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -19,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState, PageLoader, Skeleton } from '@/components/ui/misc';
 import { Sheet } from '@/components/ui/Sheet';
-import { useMoney, useRestaurant } from '@/hooks/useRestaurant';
+import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { PATHS } from '@/lib/paths';
@@ -28,7 +26,7 @@ import { SessionPanel } from '../staff/session/SessionPanel';
 import { TableTile } from '../staff/TableTile';
 import { PageHeader } from './AdminLayout';
 import { useAlertFeed } from './alertsStore';
-import { useDailySummary } from './api';
+import { useFloorStats } from './api';
 import { formatTime, useFormatDate } from '@/lib/dates';
 
 const LEGEND: { key: keyof typeof DELAY_STYLE; label: TKey }[] = [
@@ -67,9 +65,9 @@ function MissingContacts() {
 export function DashboardPage() {
   const fmtDate = useFormatDate();
   const t = useT();
-  const money = useMoney();
   const { data: tables, isLoading } = useFloor('admin');
-  const { data: summary } = useDailySummary();
+  // Money stays in Reports, behind the vault PIN: the floor gets counts and timings only.
+  const { data: summary } = useFloorStats();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Always read the live table so the drawer updates when it is freed or changes state.
   const selected = tables?.find((tb) => tb.id === selectedId) ?? null;
@@ -84,25 +82,7 @@ export function DashboardPage() {
       <PageHeader title={t('admin.dashboard.title')} subtitle={fmtDate(new Date(), 'weekday')} />
       <MissingContacts />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi
-          hero
-          icon={<TrendingUp />}
-          label={t('admin.kpi.revenue')}
-          value={summary ? money(summary.revenue) : null}
-          hint={summary ? t('admin.kpi.tablesServed', { n: summary.sessionsCount }) : undefined}
-        />
-        <Kpi
-          tone="lapis"
-          icon={<Receipt />}
-          label={t('admin.kpi.avgCheck')}
-          value={summary ? money(summary.avgCheck) : null}
-          hint={
-            summary
-              ? t('admin.kpi.perGuest', { amount: money(summary.avgCheckPerGuest) })
-              : undefined
-          }
-        />
+      <div className="grid grid-cols-2 gap-3 lg:max-w-2xl">
         <Kpi
           icon={<Users />}
           label={t('admin.kpi.busyTables')}

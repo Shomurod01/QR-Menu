@@ -39,19 +39,23 @@ describe('admin vault (second PIN)', () => {
       '/api/admin/zones',
       '/api/admin/analytics/trend',
       '/api/admin/analytics/items',
+      '/api/admin/analytics/daily',
       '/api/admin/analytics/daily?from=2026-01-01',
     ]) {
       const res = await get(url, admin);
       expect([url, res.statusCode, code(res)]).toEqual([url, 403, 'VAULT_LOCKED']);
     }
-    // The floor page still works: today's figures, the map, calling a waiter, menu, orders.
+    // The floor page still works without it: the map, counts and timings, menu, orders.
     for (const url of [
-      '/api/admin/analytics/daily',
       '/api/admin/floor',
+      '/api/admin/floor-stats',
       '/api/admin/menu',
       '/api/admin/orders',
     ])
       expect([url, (await get(url, admin)).statusCode]).toEqual([url, 200]);
+
+    const stats = (await get('/api/admin/floor-stats', admin)).json() as Record<string, unknown>;
+    expect(Object.keys(stats).sort()).toEqual(['ordersCount', 'service']);
 
     const opened = await withVault(app, admin);
     for (const url of ['/api/admin/staff', '/api/admin/settings', '/api/admin/analytics/trend'])

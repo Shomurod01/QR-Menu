@@ -220,6 +220,12 @@ export interface ServiceStatsDto {
   onTimeRate: number | null;
 }
 
+/** What the floor page shows about today: counts and timings, never money. */
+export interface FloorStatsDto {
+  ordersCount: number;
+  service: ServiceStatsDto;
+}
+
 export interface DailySummaryDto {
   date: string;
   revenue: number;
