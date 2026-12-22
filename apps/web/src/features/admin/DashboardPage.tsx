@@ -82,7 +82,7 @@ export function DashboardPage() {
       <PageHeader title={t('admin.dashboard.title')} subtitle={fmtDate(new Date(), 'weekday')} />
       <MissingContacts />
 
-      <div className="grid grid-cols-2 gap-3 lg:max-w-2xl">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi
           icon={<Users />}
           label={t('admin.kpi.busyTables')}
@@ -97,9 +97,25 @@ export function DashboardPage() {
           hint={late > 0 ? t('admin.kpi.lateNow', { n: late }) : t('admin.kpi.noLate')}
           alert={late > 0}
         />
+        <AlertFeed />
+        {summary ? (
+          <Card className="col-span-2 h-full xl:col-span-1">
+            <CardHeader title={t('admin.service.title')} subtitle={t('admin.service.subtitle')} />
+            <dl className="grid grid-cols-3 gap-2 p-5 text-center">
+              <Stage label={t('admin.service.accept')} value={summary.service.avgAcceptMinutes} />
+              <Stage label={t('admin.service.kitchen')} value={summary.service.avgKitchenMinutes} />
+              <Stage
+                label={t('admin.service.delivery')}
+                value={summary.service.avgDeliveryMinutes}
+              />
+            </dl>
+          </Card>
+        ) : (
+          <Card className="col-span-2 h-full xl:col-span-1" />
+        )}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="mt-6">
         <Card>
           <CardHeader
             title={t('admin.floor.title')}
@@ -151,26 +167,6 @@ export function DashboardPage() {
             )}
           </div>
         </Card>
-
-        <div className="space-y-6">
-          <AlertFeed />
-          {summary && (
-            <Card>
-              <CardHeader title={t('admin.service.title')} subtitle={t('admin.service.subtitle')} />
-              <dl className="grid grid-cols-3 gap-2 p-5 text-center">
-                <Stage label={t('admin.service.accept')} value={summary.service.avgAcceptMinutes} />
-                <Stage
-                  label={t('admin.service.kitchen')}
-                  value={summary.service.avgKitchenMinutes}
-                />
-                <Stage
-                  label={t('admin.service.delivery')}
-                  value={summary.service.avgDeliveryMinutes}
-                />
-              </dl>
-            </Card>
-          )}
-        </div>
       </div>
 
       <TableDrawer table={selected} onClose={() => setSelectedId(null)} />
@@ -272,9 +268,9 @@ function AlertFeed() {
   const t = useT();
   const items = useAlertFeed((s) => s.items);
   return (
-    <Card>
+    <Card className="col-span-2 flex h-full max-h-56 flex-col xl:col-span-1">
       <CardHeader title={t('admin.alerts.title')} subtitle={t('admin.alerts.subtitle')} />
-      <ul className="max-h-80 space-y-1 overflow-y-auto p-3">
+      <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3 pt-0">
         {items.length === 0 ? (
           <li className="px-2 py-6 text-center text-sm text-muted">{t('admin.alerts.empty')}</li>
         ) : (

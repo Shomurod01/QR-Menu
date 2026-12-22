@@ -389,7 +389,6 @@ export const uz = {
     entered: '{n} ta raqam terildi',
     locked: 'Himoya PIN-kodi kerak',
     lockNow: 'Boʻlimlarni qulflash',
-    openBar: 'Himoyalangan boʻlimlar ochiq. Ketayotganda qulflang.',
     cardTitle: 'Admin himoya PIN-kodi',
     cardText:
       'Hisobotlar, Xodimlar, Stollar va QR va Sozlamalarni ochadi. 15 daqiqa ishlatilmasa, oʻzi yopiladi.',
@@ -412,7 +411,6 @@ export const uz = {
     pin: {
       button: 'PIN',
       title: 'PIN-kodni oʻzgartirish',
-      mine: 'Mening PIN-kodim',
       new: 'Yangi PIN-kod',
       repeat: 'Yana bir marta',
       mismatch: 'PIN-kodlar bir xil emas',

@@ -386,7 +386,6 @@ export const ru: Dictionary = {
     entered: 'Введено цифр: {n}',
     locked: 'Нужен защитный PIN',
     lockNow: 'Закрыть разделы',
-    openBar: 'Защищённые разделы открыты. Уходя, закройте их.',
     cardTitle: 'Защитный PIN админа',
     cardText:
       'Открывает Отчёты, Сотрудников, Столы и QR и Настройки. Через 15 минут без действий закрывается сам.',
@@ -409,7 +408,6 @@ export const ru: Dictionary = {
     pin: {
       button: 'PIN',
       title: 'Сменить PIN-код',
-      mine: 'Мой PIN-код',
       new: 'Новый PIN-код',
       repeat: 'Ещё раз',
       mismatch: 'PIN-коды не совпадают',

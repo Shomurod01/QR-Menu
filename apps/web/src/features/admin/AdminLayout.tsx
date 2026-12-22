@@ -3,9 +3,7 @@ import {
   CalendarClock,
   ChefHat,
   LayoutDashboard,
-  KeyRound,
   LockKeyhole,
-  LockKeyholeOpen,
   ListOrdered,
   Menu as MenuIcon,
   QrCode,
@@ -18,7 +16,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useEffect } from 'react';
 import { LanguageSwitcher, Logo, LogoMark } from '@/components/domain';
-import { Button, IconButton } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/Button';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useT, type TKey } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -28,7 +26,6 @@ import { useStaffAlerts } from '../staff/alerts';
 import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
-import { PinDialog } from './PinDialog';
 import { useVault, type VaultState } from './vault';
 import { api } from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
@@ -50,7 +47,6 @@ export function AdminLayout() {
   const t = useT();
   const location = useLocation();
   const { data: me } = useMe();
-  const [myPin, setMyPin] = useState(false);
   const qc = useQueryClient();
   const { data: vault } = useVault();
   const lockVault = async () => {
@@ -69,7 +65,10 @@ export function AdminLayout() {
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
   const nav = (
-    <nav className="flex flex-col gap-0.5" aria-label={t('admin.nav.label')}>
+    <nav
+      className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1 pb-4"
+      aria-label={t('admin.nav.label')}
+    >
       {NAV.map(({ to, icon: Icon, label, end, vault: inVault }) => (
         <NavLink
           key={to}
@@ -108,7 +107,7 @@ export function AdminLayout() {
   );
 
   const sidebarFooter = (
-    <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
+    <div className="shrink-0 space-y-3 border-t border-white/10 pt-4">
       <div className="flex items-center gap-3">
         <span className="flex size-9 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand-700">
           {me?.name.slice(0, 1)}
@@ -119,30 +118,23 @@ export function AdminLayout() {
         </div>
         <LogoutButton className="text-white hover:bg-white/15" />
       </div>
-      <button
-        type="button"
-        onClick={() => setMyPin(true)}
-        className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
-      >
-        <KeyRound className="size-4" aria-hidden /> {t('admin.pin.mine')}
-      </button>
-      {vault?.open && (
-        <button
-          type="button"
-          onClick={() => void lockVault()}
-          className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
-        >
-          <LockKeyhole className="size-4" aria-hidden /> {t('vault.lockNow')}
-        </button>
-      )}
-      <LanguageSwitcher tone="dark" />
+      <LanguageSwitcher tone="dark" className="w-full justify-center" />
     </div>
   );
 
   return (
     <div data-staff className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-11 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-12 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
+        {vault?.open && (
+          <button
+            type="button"
+            onClick={() => void lockVault()}
+            className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
+          >
+            <LockKeyhole className="size-4" aria-hidden /> {t('vault.lockNow')}
+          </button>
+        )}
         {nav}
         {sidebarFooter}
       </aside>
@@ -153,13 +145,18 @@ export function AdminLayout() {
         </IconButton>
         <Logo name={restaurant?.name} />
         <ConnectionDot connected={connected} className="ml-auto" />
+        {vault?.open && (
+          <IconButton label={t('vault.lockNow')} onClick={() => void lockVault()}>
+            <LockKeyhole className="size-5" />
+          </IconButton>
+        )}
         <NotificationToggle />
       </header>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-4 pb-11 text-white animate-fade-in">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-4 pb-12 text-white animate-fade-in">
             <div className="mb-6 flex items-center justify-between">
               <Logo name={restaurant?.name} className="text-white" />
               <IconButton
@@ -177,26 +174,6 @@ export function AdminLayout() {
       )}
 
       <CallAlarm />
-      {myPin && me && <PinDialog person={me} onClose={() => setMyPin(false)} />}
-      {vault?.open && (
-        // While the protected sections are open, say so on every page, with the lock at hand.
-        <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] z-20 border-b border-amber-200 bg-amber-50/95 backdrop-blur lg:top-0">
-          <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
-            <LockKeyholeOpen className="size-5 shrink-0 text-amber-700" aria-hidden />
-            <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
-              {t('vault.openBar')}
-            </p>
-            <Button
-              size="sm"
-              variant="primary"
-              icon={<LockKeyhole className="size-4" />}
-              onClick={() => void lockVault()}
-            >
-              {t('vault.lockNow')}
-            </Button>
-          </div>
-        </div>
-      )}
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>
