@@ -66,7 +66,7 @@ export function AdminLayout() {
 
   const nav = (
     <nav
-      className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1 pb-4"
+      className="scrollbar-none -mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1 pb-3"
       aria-label={t('admin.nav.label')}
     >
       {NAV.map(({ to, icon: Icon, label, end, vault: inVault }) => (
@@ -76,15 +76,15 @@ export function AdminLayout() {
           end={end}
           className={({ isActive }) =>
             cn(
-              'group flex items-center gap-3 rounded-2xl px-2.5 py-2 text-sm font-semibold transition-all',
+              'group flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold transition-all',
               isActive
                 ? 'bg-white text-brand-700 shadow-sm [&_.nav-ico]:bg-brand-600 [&_.nav-ico]:text-white'
                 : 'text-white hover:bg-white/15',
             )
           }
         >
-          <span className="nav-ico flex size-8 items-center justify-center rounded-xl bg-white/15 transition">
-            <Icon className="size-[17px]" />
+          <span className="nav-ico flex size-7 items-center justify-center rounded-lg bg-white/15 transition">
+            <Icon className="size-4" />
           </span>
           <span className="min-w-0 flex-1">{t(label)}</span>
           {inVault && !vault?.open && (
@@ -96,10 +96,10 @@ export function AdminLayout() {
         href={PATHS.kitchen}
         target="_blank"
         rel="noreferrer"
-        className="mt-3 flex items-center gap-3 rounded-2xl border border-white/30 px-2.5 py-2 text-sm font-semibold text-white hover:bg-white/15"
+        className="mt-2 flex items-center gap-2.5 rounded-xl border border-white/30 px-2 py-1.5 text-sm font-semibold text-white hover:bg-white/15"
       >
-        <span className="flex size-8 items-center justify-center rounded-xl bg-white/15">
-          <ChefHat className="size-[17px]" />
+        <span className="flex size-7 items-center justify-center rounded-lg bg-white/15">
+          <ChefHat className="size-4" />
         </span>
         {t('admin.nav.kitchen')}
       </a>
@@ -107,7 +107,7 @@ export function AdminLayout() {
   );
 
   const sidebarFooter = (
-    <div className="shrink-0 space-y-3 border-t border-white/10 pt-4">
+    <div className="shrink-0 space-y-2.5 border-t border-white/10 pt-3">
       <div className="flex items-center gap-3">
         <span className="flex size-9 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand-700">
           {me?.name.slice(0, 1)}
@@ -124,13 +124,13 @@ export function AdminLayout() {
 
   return (
     <div data-staff className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-4 pb-12 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar p-3.5 pb-10 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
         {vault?.open && (
           <button
             type="button"
             onClick={() => void lockVault()}
-            className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
+            className="mb-3 flex items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-1.5 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
           >
             <LockKeyhole className="size-4" aria-hidden /> {t('vault.lockNow')}
           </button>
@@ -203,8 +203,8 @@ export function PageHeader({
 
 function BrandMark({ name }: { name?: string }) {
   return (
-    <div className="mb-7 flex items-center gap-3 px-1">
-      <LogoMark className="size-11 rounded-[0.9rem] ring-2 ring-white/80" />
+    <div className="mb-4 flex items-center gap-3 px-1">
+      <LogoMark className="size-10 rounded-[0.8rem] ring-2 ring-white/80" />
       <div className="min-w-0">
         <p className="truncate font-display text-[17px] leading-tight font-bold tracking-tight">
           {name}
