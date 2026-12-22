@@ -99,9 +99,11 @@ export function DashboardPage() {
         />
         <AlertFeed />
         {summary ? (
-          <Card className="col-span-2 h-full xl:col-span-1">
-            <CardHeader title={t('admin.service.title')} subtitle={t('admin.service.subtitle')} />
-            <dl className="grid grid-cols-3 gap-2 p-5 text-center">
+          <Card className="col-span-2 h-full p-4 xl:col-span-1">
+            <h3 className="font-display text-base font-bold tracking-tight">
+              {t('admin.service.title')}
+            </h3>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
               <Stage label={t('admin.service.accept')} value={summary.service.avgAcceptMinutes} />
               <Stage label={t('admin.service.kitchen')} value={summary.service.avgKitchenMinutes} />
               <Stage
@@ -115,7 +117,7 @@ export function DashboardPage() {
         )}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <Card>
           <CardHeader
             title={t('admin.floor.title')}
@@ -201,7 +203,7 @@ function Kpi({
   return (
     <Card
       className={cn(
-        'relative overflow-hidden p-5',
+        'relative overflow-hidden p-4',
         hero && 'border-0 bg-mesh text-white shadow-float',
       )}
     >
@@ -213,7 +215,7 @@ function Kpi({
       >
         <span
           className={cn(
-            'flex size-9 items-center justify-center rounded-xl [&>svg]:size-[18px]',
+            'flex size-8 items-center justify-center rounded-lg [&>svg]:size-4',
             hero ? 'bg-white/15 text-white' : alert ? KPI_TONES.late : KPI_TONES[tone],
           )}
         >
@@ -222,16 +224,16 @@ function Kpi({
         {label}
       </div>
       {value === null ? (
-        <Skeleton className="mt-4 h-9 w-2/3" />
+        <Skeleton className="mt-3 h-7 w-2/3" />
       ) : (
-        <p className="mt-4 font-display text-[28px] leading-none font-extrabold tracking-tight tabular">
+        <p className="mt-3 font-display text-2xl leading-none font-extrabold tracking-tight tabular">
           {value}
         </p>
       )}
       {hint && (
         <p
           className={cn(
-            'mt-2 text-xs font-medium',
+            'mt-1.5 text-xs font-medium',
             hero ? 'text-white/60' : alert ? 'font-semibold text-rose-700' : 'text-muted',
           )}
         >
@@ -245,9 +247,9 @@ function Kpi({
 function Stage({ label, value }: { label: string; value: number | null }) {
   const t = useT();
   return (
-    <div className="rounded-2xl bg-paper p-3">
+    <div className="rounded-xl bg-paper px-1.5 py-2">
       <dt className="text-xs font-semibold text-muted">{label}</dt>
-      <dd className="mt-1 text-base font-extrabold whitespace-nowrap tabular xl:text-lg">
+      <dd className="mt-0.5 text-base font-extrabold whitespace-nowrap tabular">
         {value == null ? '—' : t('common.minutesShort', { n: value })}
       </dd>
     </div>
@@ -268,11 +270,13 @@ function AlertFeed() {
   const t = useT();
   const items = useAlertFeed((s) => s.items);
   return (
-    <Card className="col-span-2 flex h-full max-h-56 flex-col xl:col-span-1">
-      <CardHeader title={t('admin.alerts.title')} subtitle={t('admin.alerts.subtitle')} />
-      <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3 pt-0">
+    <Card className="col-span-2 flex h-full max-h-56 flex-col xl:col-span-1 xl:h-0 xl:max-h-none xl:min-h-full">
+      <h3 className="shrink-0 px-4 pt-4 pb-2 font-display text-base font-bold tracking-tight">
+        {t('admin.alerts.title')}
+      </h3>
+      <ul className="scrollbar-none min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
         {items.length === 0 ? (
-          <li className="px-2 py-6 text-center text-sm text-muted">{t('admin.alerts.empty')}</li>
+          <li className="px-2 py-3 text-center text-sm text-muted">{t('admin.alerts.empty')}</li>
         ) : (
           items.map((a) => {
             const Icon = ALERT_ICON[a.kind];
@@ -299,10 +303,13 @@ function AlertFeed() {
                           ? t('alerts.summon', { table })
                           : t('alerts.newOrder', { table });
             return (
-              <li key={a.id} className="flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-paper">
+              <li
+                key={a.id}
+                className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-paper"
+              >
                 <span
                   className={cn(
-                    'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
+                    'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
                     a.kind === 'DELAY'
                       ? a.level === 'LATE'
                         ? 'bg-late-soft text-rose-700'
