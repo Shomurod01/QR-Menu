@@ -76,7 +76,7 @@ export function AdminLayout() {
           end={end}
           className={({ isActive }) =>
             cn(
-              'group flex items-center gap-3 rounded-xl px-2.5 py-[clamp(4px,calc(3vh-16px),18px)] text-sm font-semibold transition-all',
+              'group flex items-center gap-3 rounded-xl px-2.5 py-[clamp(3px,calc(3vh-16px),18px)] text-sm font-semibold transition-all',
               isActive
                 ? 'bg-white text-brand-700 shadow-sm [&_.nav-ico]:bg-brand-600 [&_.nav-ico]:text-white'
                 : 'text-white hover:bg-white/15',
@@ -96,7 +96,7 @@ export function AdminLayout() {
         href={PATHS.kitchen}
         target="_blank"
         rel="noreferrer"
-        className="mt-[clamp(6px,1.5vh,16px)] flex items-center gap-3 rounded-xl border border-white/30 px-2.5 py-[clamp(4px,calc(3vh-16px),18px)] text-sm font-semibold text-white hover:bg-white/15"
+        className="mt-[clamp(4px,calc(2vh-8px),16px)] flex items-center gap-3 rounded-xl border border-white/30 px-2.5 py-[clamp(3px,calc(3vh-16px),18px)] text-sm font-semibold text-white hover:bg-white/15"
       >
         <span className="flex size-8 items-center justify-center rounded-lg bg-white/15">
           <ChefHat className="size-4" />
@@ -107,7 +107,7 @@ export function AdminLayout() {
   );
 
   const sidebarFooter = (
-    <div className="shrink-0 border-t border-white/15 pt-4">
+    <div className="shrink-0 space-y-3 border-t border-white/15 pt-4">
       <div className="flex items-center gap-3">
         <span className="flex size-9 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand-700">
           {me?.name.slice(0, 1)}
@@ -118,18 +118,19 @@ export function AdminLayout() {
         </div>
         <LogoutButton className="text-white hover:bg-white/15" />
       </div>
+      <LanguageSwitcher tone="dark" className="w-full justify-center" />
     </div>
   );
 
   return (
     <div data-staff className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar px-4 pt-[clamp(16px,3vh,28px)] pb-10 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-sidebar px-4 pt-[clamp(16px,3vh,28px)] pb-14 text-white lg:flex">
         <BrandMark name={restaurant?.name} />
         {vault?.open && (
           <button
             type="button"
             onClick={() => void lockVault()}
-            className="mb-[clamp(10px,2vh,20px)] flex items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
+            className="mb-[clamp(6px,calc(2.5vh-8px),20px)] flex items-center justify-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
           >
             <LockKeyhole className="size-4" aria-hidden /> {t('vault.lockNow')}
           </button>
@@ -158,7 +159,6 @@ export function AdminLayout() {
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-4 pb-12 text-white animate-fade-in">
             <div className="mb-6 flex items-center gap-2">
               <Logo name={restaurant?.name} className="min-w-0 text-white" />
-              <LanguageSwitcher tone="dark" className="ml-auto shrink-0" />
               <IconButton
                 label={t('common.close')}
                 className="text-white hover:bg-white/10"
@@ -203,12 +203,11 @@ export function PageHeader({
 
 function BrandMark({ name }: { name?: string }) {
   return (
-    <div className="mb-[clamp(14px,3vh,28px)] flex items-center gap-2.5 px-1">
+    <div className="mb-[clamp(8px,calc(4vh-14px),28px)] flex items-center gap-2.5 px-1">
       <LogoMark className="size-10 shrink-0 rounded-[0.8rem] ring-2 ring-white/80" />
       <p className="min-w-0 flex-1 truncate font-display text-[16px] leading-tight font-bold tracking-tight">
         {name}
       </p>
-      <LanguageSwitcher tone="dark" className="shrink-0" />
     </div>
   );
 }
