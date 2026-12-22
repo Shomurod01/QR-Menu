@@ -795,6 +795,70 @@ function StaffEditor({ member, onClose }: { member: StaffDto | null; onClose: ()
 }
 
 // ───────────────────────── Settings ─────────────────────────
+/** Settings card for the second admin PIN that guards reports, staff, tables and settings. */
+function VaultPinCard() {
+  const t = useT();
+  const [pin, setPin] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const save = useAdminMutation(
+    (value: string) => api.put('/admin/vault/pin', { pin: value }),
+    ['vault'],
+    t('vault.changed'),
+  );
+  const digits = (v: string) => v.replace(/\D/g, '').slice(0, 4);
+  const ready = pin.length === 4 && pin === repeat;
+  return (
+    <Card>
+      <CardHeader title={t('vault.cardTitle')} subtitle={t('vault.cardText')} />
+      <div className="grid items-end gap-4 p-5 sm:grid-cols-[1fr_1fr_auto]">
+        <Field label={t('vault.newPin')}>
+          {(id) => (
+            <Input
+              id={id}
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              value={pin}
+              onChange={(e) => setPin(digits(e.target.value))}
+            />
+          )}
+        </Field>
+        <Field
+          label={t('admin.pin.repeat')}
+          error={repeat.length === 4 && repeat !== pin ? t('admin.pin.mismatch') : undefined}
+        >
+          {(id) => (
+            <Input
+              id={id}
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              value={repeat}
+              onChange={(e) => setRepeat(digits(e.target.value))}
+            />
+          )}
+        </Field>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={!ready}
+          loading={save.isPending}
+          onClick={() =>
+            save.mutate(pin, {
+              onSuccess: () => {
+                setPin('');
+                setRepeat('');
+              },
+            })
+          }
+        >
+          {t('vault.change')}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 export function SettingsPage() {
   const t = useT();
   const qc = useQueryClient();
@@ -950,6 +1014,8 @@ export function SettingsPage() {
             </Field>
           </div>
         </Card>
+
+        <VaultPinCard />
 
         <Card>
           <CardHeader

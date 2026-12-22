@@ -4,6 +4,7 @@ import {
   ChefHat,
   LayoutDashboard,
   KeyRound,
+  LockKeyhole,
   ListOrdered,
   Menu as MenuIcon,
   QrCode,
@@ -27,17 +28,20 @@ import { CallAlarm } from '../staff/CallAlarm';
 import { ConnectionDot, LogoutButton, NotificationToggle } from '../staff/StaffChrome';
 import { useAlertFeed } from './alertsStore';
 import { PinDialog } from './PinDialog';
+import { useVault, type VaultState } from './vault';
+import { api } from '@/lib/api';
+import { useQueryClient } from '@tanstack/react-query';
 import { PATHS } from '@/lib/paths';
 
-const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean }[] = [
+const NAV: { to: string; icon: typeof BarChart3; label: TKey; end?: boolean; vault?: true }[] = [
   { to: PATHS.admin, icon: LayoutDashboard, label: 'admin.nav.dashboard', end: true },
   { to: PATHS.adminOrders, icon: ListOrdered, label: 'admin.nav.orders' },
   { to: PATHS.adminPreorders, icon: CalendarClock, label: 'admin.nav.preorders' },
-  { to: PATHS.adminReports, icon: BarChart3, label: 'admin.nav.reports' },
+  { to: PATHS.adminReports, icon: BarChart3, label: 'admin.nav.reports', vault: true },
   { to: PATHS.adminMenu, icon: UtensilsCrossed, label: 'admin.nav.menu' },
-  { to: PATHS.adminTables, icon: QrCode, label: 'admin.nav.tables' },
-  { to: PATHS.adminStaff, icon: UsersRound, label: 'admin.nav.staff' },
-  { to: PATHS.adminSettings, icon: Settings, label: 'admin.nav.settings' },
+  { to: PATHS.adminTables, icon: QrCode, label: 'admin.nav.tables', vault: true },
+  { to: PATHS.adminStaff, icon: UsersRound, label: 'admin.nav.staff', vault: true },
+  { to: PATHS.adminSettings, icon: Settings, label: 'admin.nav.settings', vault: true },
 ];
 
 /** Admin "control room" shell (section 7): sidebar on desktop, drawer on tablet/phone. */
@@ -46,6 +50,11 @@ export function AdminLayout() {
   const location = useLocation();
   const { data: me } = useMe();
   const [myPin, setMyPin] = useState(false);
+  const qc = useQueryClient();
+  const { data: vault } = useVault();
+  const lockVault = async () => {
+    qc.setQueryData(['vault'], await api.post<VaultState>('/admin/vault/lock'));
+  };
   const { data: restaurant } = useRestaurant();
   const notify = useStaffAlerts();
   const push = useAlertFeed((s) => s.push);
@@ -60,7 +69,7 @@ export function AdminLayout() {
 
   const nav = (
     <nav className="flex flex-col gap-0.5" aria-label={t('admin.nav.label')}>
-      {NAV.map(({ to, icon: Icon, label, end }) => (
+      {NAV.map(({ to, icon: Icon, label, end, vault: inVault }) => (
         <NavLink
           key={to}
           to={to}
@@ -77,7 +86,10 @@ export function AdminLayout() {
           <span className="nav-ico flex size-8 items-center justify-center rounded-xl bg-white/15 transition">
             <Icon className="size-[17px]" />
           </span>
-          {t(label)}
+          <span className="min-w-0 flex-1">{t(label)}</span>
+          {inVault && !vault?.open && (
+            <LockKeyhole className="size-3.5 shrink-0 opacity-70" aria-label={t('vault.locked')} />
+          )}
         </NavLink>
       ))}
       <a
@@ -113,6 +125,15 @@ export function AdminLayout() {
       >
         <KeyRound className="size-4" aria-hidden /> {t('admin.pin.mine')}
       </button>
+      {vault?.open && (
+        <button
+          type="button"
+          onClick={() => void lockVault()}
+          className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+        >
+          <LockKeyhole className="size-4" aria-hidden /> {t('vault.lockNow')}
+        </button>
+      )}
       <LanguageSwitcher tone="dark" />
     </div>
   );

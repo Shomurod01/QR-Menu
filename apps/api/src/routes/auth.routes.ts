@@ -73,6 +73,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   app.post('/logout', async (_req, reply) => {
     reply.clearCookie(AUTH_COOKIE, { path: '/' });
+    app.closeVault(reply);
     return { ok: true };
   });
 

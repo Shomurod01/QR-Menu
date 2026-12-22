@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { prisma } from '../src/lib/prisma.js';
+import { withVault } from './vault-helper.js';
 
 let app: FastifyInstance;
 
@@ -25,7 +26,7 @@ describe('reset reports to zero', () => {
       payload: { pin: '1111' },
     });
     const cookie = res.cookies.find((c) => c.name === 'qr_staff')!;
-    const headers = { cookie: `qr_staff=${cookie.value}` };
+    const headers = { cookie: await withVault(app, `qr_staff=${cookie.value}`) };
     const waiter = await app.inject({
       method: 'POST',
       url: '/api/auth/login',

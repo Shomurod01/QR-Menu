@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { prisma } from '../src/lib/prisma.js';
+import { withVault } from './vault-helper.js';
 
 let app: FastifyInstance;
 
@@ -16,6 +17,12 @@ async function login(pin: string) {
     name: (res.json() as { name?: string }).name,
     headers: { cookie: `qr_staff=${cookie?.value}` },
   };
+}
+
+/** The admin, signed in with the vault open (changing PINs lives behind it). */
+async function adminWithVault() {
+  const admin = await login('1111');
+  return { ...admin, headers: { cookie: await withVault(app, admin.headers.cookie) } };
 }
 
 const resetPause = () =>
@@ -54,7 +61,7 @@ describe('staff PIN sign-in', () => {
   );
 
   it('refuses a PIN that another active staff member already has', async () => {
-    const admin = await login('1111');
+    const admin = await adminWithVault();
     const vali = await prisma.user.findUniqueOrThrow({ where: { username: 'vali' } });
     const res = await app.inject({
       method: 'PUT',
@@ -67,7 +74,7 @@ describe('staff PIN sign-in', () => {
   });
 
   it('ends sessions opened before the PIN was changed', async () => {
-    const admin = await login('1111');
+    const admin = await adminWithVault();
     const waiter = await login('3333');
     expect(waiter.status).toBe(200);
     const me = () => app.inject({ url: '/api/auth/me', headers: waiter.headers });
@@ -94,7 +101,7 @@ describe('staff PIN sign-in', () => {
   });
 
   it('keeps admins signed in when they change their own PIN', async () => {
-    const admin = await login('1111');
+    const admin = await adminWithVault();
     const self = await prisma.user.findUniqueOrThrow({ where: { username: 'admin' } });
     await new Promise((r) => setTimeout(r, 1100));
     const put = await app.inject({
@@ -106,7 +113,8 @@ describe('staff PIN sign-in', () => {
     expect(put.statusCode).toBe(200);
     const cookie = put.cookies.find((c) => c.name === 'qr_staff');
     expect(cookie).toBeDefined();
-    const headers = { cookie: `qr_staff=${cookie!.value}` };
+    const vault = admin.headers.cookie.split('; ').find((c) => c.startsWith('qr_vault='));
+    const headers = { cookie: `qr_staff=${cookie!.value}; ${vault}` };
     expect((await app.inject({ url: '/api/auth/me', headers })).statusCode).toBe(200);
     expect((await app.inject({ url: '/api/auth/me', headers: admin.headers })).statusCode).toBe(
       401,

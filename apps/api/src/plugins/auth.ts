@@ -8,6 +8,9 @@ import { prisma } from '../lib/prisma.js';
 import type { Actor } from '../services/access.js';
 
 export const AUTH_COOKIE = 'qr_staff';
+export const VAULT_COOKIE = 'qr_vault';
+/** An opened vault stays open this long after the last protected request. */
+const VAULT_TTL_SECONDS = 15 * 60;
 const TOKEN_TTL_SECONDS = 60 * 60 * 14; // one long shift
 
 interface JwtPayload {
@@ -15,6 +18,8 @@ interface JwtPayload {
   role: Role;
   /** Issued at, in seconds (set by the JWT library). */
   iat?: number;
+  /** Set only on vault tokens, which never work as a staff sign-in. */
+  vault?: true;
 }
 
 declare module '@fastify/jwt' {
@@ -32,6 +37,9 @@ declare module 'fastify' {
     issueSession(reply: FastifyReply, user: { id: string; role: Role }): Promise<void>;
     requireRole(...roles: Role[]): (req: FastifyRequest) => Promise<void>;
     verifyStaffCookie(cookieHeader: string | undefined): Promise<{ id: string; role: Role } | null>;
+    openVault(reply: FastifyReply, userId: string): void;
+    closeVault(reply: FastifyReply): void;
+    vaultOpenFor(req: FastifyRequest, userId: string, changedAt: Date | null): boolean;
   }
 }
 
@@ -47,6 +55,7 @@ async function loadActor(payload: JwtPayload): Promise<Actor | null> {
   });
   if (!user?.active) return null;
   // iat has whole seconds: allow the second in which the password was changed.
+  if (payload.vault) return null;
   if ((payload.iat ?? 0) < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null;
   return { id: user.id, role: user.role, name: user.name };
 }
@@ -73,6 +82,34 @@ export default fp(async function authPlugin(
       path: '/',
       maxAge: TOKEN_TTL_SECONDS,
     });
+  });
+
+  const vaultCookie = {
+    httpOnly: true,
+    sameSite: 'strict' as const,
+    secure: opts.secure,
+    path: '/api',
+  };
+  app.decorate('openVault', (reply: FastifyReply, userId: string) => {
+    const token = app.jwt.sign(
+      { sub: userId, role: 'ADMIN', vault: true },
+      { expiresIn: VAULT_TTL_SECONDS },
+    );
+    reply.setCookie(VAULT_COOKIE, token, { ...vaultCookie, maxAge: VAULT_TTL_SECONDS });
+  });
+  app.decorate('closeVault', (reply: FastifyReply) => {
+    reply.clearCookie(VAULT_COOKIE, vaultCookie);
+  });
+  app.decorate('vaultOpenFor', (req: FastifyRequest, userId: string, changedAt: Date | null) => {
+    const token = req.cookies[VAULT_COOKIE];
+    if (!token) return false;
+    try {
+      const p = app.jwt.verify<JwtPayload>(token);
+      const fresh = !changedAt || (p.iat ?? 0) >= Math.floor(changedAt.getTime() / 1000);
+      return p.vault === true && p.sub === userId && fresh;
+    } catch {
+      return false;
+    }
   });
 
   app.decorate('requireRole', (...roles: Role[]) => async (req: FastifyRequest) => {

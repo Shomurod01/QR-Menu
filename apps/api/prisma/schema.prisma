@@ -88,6 +88,11 @@ model Settings {
   /// Wrong staff PINs in a row (any account), and until when PIN sign-in is refused.
   pinFailures          Int            @default(0)
   pinLockedUntil       DateTime?
+  /// Second admin PIN for reports, staff, tables and QR, settings (bcrypt), and its wrong-try pause.
+  vaultPinHash         String?
+  vaultChangedAt       DateTime?
+  vaultFailures        Int            @default(0)
+  vaultLockedUntil     DateTime?
   updatedAt            DateTime       @updatedAt
 }
 

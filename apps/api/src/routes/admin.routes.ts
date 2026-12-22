@@ -20,11 +20,13 @@ import {
   zoneSchema,
   type StaffDto,
   type ZoneDto,
+  loginSchema,
 } from '@qr-menu/shared';
 import type { FastifyInstance } from 'fastify';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
+import { toLocalDateString } from '../lib/dates.js';
 import { prisma } from '../lib/prisma.js';
 import { shortCode } from '../lib/random.js';
 import { parse } from '../lib/validate.js';
@@ -38,6 +40,13 @@ import { listOrders } from '../services/order.service.js';
 import { listPreOrders, updatePreOrder } from '../services/preorder.service.js';
 import { toCategoryDto, toMenuItemDto } from '../services/serializers.js';
 import { getSettings, updateSettings } from '../services/settings.service.js';
+import {
+  checkVaultPin,
+  setVaultPin,
+  vaultChangedAt,
+  vaultIsSet,
+  vaultLocked,
+} from '../services/vault.service.js';
 
 type IdParams = { Params: { id: string } };
 
@@ -48,8 +57,63 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 };
 
 /** Management panel (section 7). Every route requires the ADMIN role. */
+/**
+ * Admin routes behind the vault: reports (beyond today's figures on the floor page), staff, tables
+ * and QR codes, settings and the reset. Calling a waiter to a table stays open.
+ */
+function inVault(method: string, url: string, query: unknown): boolean {
+  const path = url.replace(/^\/api\/admin/, '');
+  if (path === '/tables/:id/summon') return false;
+  if (path === '/analytics/daily') {
+    const day = (query as { from?: string; date?: string } | undefined) ?? {};
+    const asked = day.from ?? day.date;
+    return Boolean(asked) && asked !== toLocalDateString(new Date());
+  }
+  return (
+    /^\/(analytics|zones|tables|staff|settings|reset-activity)(\/|$)/.test(path) &&
+    method !== 'HEAD'
+  );
+}
+
 export async function adminRoutes(app: FastifyInstance, opts: { uploadDir: string }) {
   app.addHook('preHandler', app.requireRole('ADMIN'));
+
+  // The vault: these sections need the second admin PIN as well (see vault.service).
+  app.addHook('preHandler', async (req, reply) => {
+    if (!inVault(req.method, req.routeOptions.url ?? '', req.query)) return;
+    const actor = actorOf(req);
+    if (!app.vaultOpenFor(req, actor.id, await vaultChangedAt())) throw vaultLocked();
+    app.openVault(reply, actor.id); // still in use: keep it open a while longer
+  });
+
+  app.get('/vault', async (req) => {
+    const set = await vaultIsSet();
+    return { set, open: set && app.vaultOpenFor(req, actorOf(req).id, await vaultChangedAt()) };
+  });
+  app.post(
+    '/vault/unlock',
+    { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      await checkVaultPin(parse(loginSchema, req.body).pin);
+      app.openVault(reply, actorOf(req).id);
+      return { set: true, open: true };
+    },
+  );
+  app.post('/vault/lock', async (_req, reply) => {
+    app.closeVault(reply);
+    return { set: await vaultIsSet(), open: false };
+  });
+  /** First time: any admin sets it. Afterwards: only with the vault open. */
+  app.put('/vault/pin', async (req, reply) => {
+    const actor = actorOf(req);
+    const { pin } = parse(loginSchema, req.body);
+    if ((await vaultIsSet()) && !app.vaultOpenFor(req, actor.id, await vaultChangedAt())) {
+      throw vaultLocked();
+    }
+    await setVaultPin(pin, actor.id);
+    app.openVault(reply, actor.id);
+    return { set: true, open: true };
+  });
 
   // ───────────── Live floor
   app.get('/floor', async () => getFloor());

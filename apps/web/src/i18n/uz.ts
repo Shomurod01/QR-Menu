@@ -64,6 +64,8 @@ export const uz = {
   payment: { CASH: 'Naqd', CARD: 'Karta', ONLINE: 'Onlayn' },
   roles: { ADMIN: 'Admin', WAITER: 'Ofitsiant', KITCHEN: 'Oshxona' },
   errors: {
+    VAULT_LOCKED: 'Bu boʻlim yopiq. Admin himoya PIN-kodini kiriting.',
+    VAULT_PIN_IS_LOGIN_PIN: 'Himoya PIN-kodi kirish PIN-kodingizdan boshqacha boʻlishi kerak.',
     generic: 'Nimadir xato ketdi. Qayta urinib koʻring.',
     network: 'Internet aloqasini tekshiring.',
     loadFailed: 'Maʼlumotni yuklab boʻlmadi',
@@ -375,6 +377,24 @@ export const uz = {
     readyNow: 'Darhol tayyor',
     waitingPickup: 'Ofitsiant olib ketishini kutmoqda',
     fullscreen: 'Toʻliq ekran',
+  },
+  vault: {
+    title: 'Himoyalangan boʻlim',
+    text: 'Admin himoya PIN-kodini kiriting.',
+    createTitle: 'Himoya PIN-kodini yarating',
+    createText: 'Hisobotlar, Xodimlar, Stollar va QR, Sozlamalar shu kod bilan ochiladi.',
+    createNote: 'Kirish PIN-kodingizdan boshqa 4 xonali kod tanlang. Uni hech kimga aytmang.',
+    repeat: 'Yana bir marta kiriting',
+    mismatch: 'Kodlar bir xil emas. Qaytadan boshlang.',
+    entered: '{n} ta raqam terildi',
+    locked: 'Himoya PIN-kodi kerak',
+    lockNow: 'Boʻlimlarni qulflash',
+    cardTitle: 'Admin himoya PIN-kodi',
+    cardText:
+      'Hisobotlar, Xodimlar, Stollar va QR va Sozlamalarni ochadi. 15 daqiqa ishlatilmasa, oʻzi yopiladi.',
+    newPin: 'Yangi himoya PIN-kodi',
+    change: 'Almashtirish',
+    changed: 'Himoya PIN-kodi almashtirildi',
   },
   admin: {
     reset: {

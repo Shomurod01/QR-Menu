@@ -60,6 +60,10 @@ const SettingsPage = lazy(() =>
   import('@/features/admin/OtherPages').then((m) => ({ default: m.SettingsPage })),
 );
 
+const VaultGate = lazy(() =>
+  import('@/features/admin/vault').then((m) => ({ default: m.VaultGate })),
+);
+
 const s = (node: ReactNode) => <Suspense fallback={<PageLoader />}>{node}</Suspense>;
 
 /** An earlier English address goes on to its Uzbek one; anything else is not found. */
@@ -99,7 +103,15 @@ export const router = createBrowserRouter([
   },
   {
     path: PATHS.adminTablesPrint,
-    element: <RequireRole roles={['ADMIN']}>{s(<PrintQrPage />)}</RequireRole>,
+    element: (
+      <RequireRole roles={['ADMIN']}>
+        {s(
+          <VaultGate>
+            <PrintQrPage />
+          </VaultGate>,
+        )}
+      </RequireRole>
+    ),
   },
   {
     path: PATHS.admin,
@@ -108,11 +120,39 @@ export const router = createBrowserRouter([
       { index: true, element: s(<DashboardPage />) },
       { path: PATHS.adminOrders, element: s(<OrdersPage />) },
       { path: PATHS.adminPreorders, element: s(<PreordersPage />) },
-      { path: PATHS.adminReports, element: s(<ReportsPage />) },
+      {
+        path: PATHS.adminReports,
+        element: s(
+          <VaultGate>
+            <ReportsPage />
+          </VaultGate>,
+        ),
+      },
       { path: PATHS.adminMenu, element: s(<MenuPage />) },
-      { path: PATHS.adminTables, element: s(<TablesPage />) },
-      { path: PATHS.adminStaff, element: s(<StaffPage />) },
-      { path: PATHS.adminSettings, element: s(<SettingsPage />) },
+      {
+        path: PATHS.adminTables,
+        element: s(
+          <VaultGate>
+            <TablesPage />
+          </VaultGate>,
+        ),
+      },
+      {
+        path: PATHS.adminStaff,
+        element: s(
+          <VaultGate>
+            <StaffPage />
+          </VaultGate>,
+        ),
+      },
+      {
+        path: PATHS.adminSettings,
+        element: s(
+          <VaultGate>
+            <SettingsPage />
+          </VaultGate>,
+        ),
+      },
     ],
   },
   { path: '*', element: <OldAddress /> },

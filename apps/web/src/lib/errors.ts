@@ -27,6 +27,8 @@ const KNOWN = [
   'UNSUPPORTED_FILE_TYPE',
   'FILE_TOO_LARGE',
   'RATE_LIMITED',
+  'VAULT_LOCKED',
+  'VAULT_PIN_IS_LOGIN_PIN',
 ] as const;
 
 /** Maps API error codes to translated, human-friendly messages. */
