@@ -1,3 +1,5 @@
+import { signedOutElsewhere } from './signedOut';
+
 /**
  * Minimal typed fetch wrapper. Staff requests are authenticated by an httpOnly cookie;
  * guest requests carry the table-session token in a header.
@@ -43,6 +45,7 @@ async function request<T>(
   if (!res.ok) {
     const err = data?.error ?? {};
     // The admin vault shut on the server (see features/admin/vault): show its PIN pad again.
+    if (err.code === 'SESSION_REPLACED') signedOutElsewhere();
     if (err.code === 'VAULT_LOCKED') window.dispatchEvent(new Event('qr-vault-locked'));
     throw new ApiError(
       res.status,

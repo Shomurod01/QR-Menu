@@ -13,6 +13,7 @@ import { cn } from '@/lib/cn';
 import { useErrorMessage } from '@/lib/errors';
 import { unlockAudio } from '@/lib/sound';
 import { homeFor, isLoginPath, useMe } from './auth';
+import { takeSignedOutElsewhere } from '@/lib/signedOut';
 
 /** `locale` switches the screen's language, for the Russian address. */
 export function LoginPage({ locale }: { locale?: Locale } = {}) {
@@ -29,6 +30,7 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
   const { data: restaurant } = useRestaurant();
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [replaced] = useState(takeSignedOutElsewhere);
   const [submitting, setSubmitting] = useState(false);
 
   if (isLoading) return <PageLoader />;
@@ -128,6 +130,14 @@ export function LoginPage({ locale }: { locale?: Locale } = {}) {
                   />
                 ))}
               </div>
+              {replaced && !error && (
+                <p
+                  role="status"
+                  className="mt-4 rounded-xl bg-warn-soft px-3.5 py-2.5 text-center text-sm font-medium text-amber-900"
+                >
+                  {t('login.replaced')}
+                </p>
+              )}
               {error && (
                 <p
                   role="alert"

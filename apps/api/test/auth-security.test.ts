@@ -113,8 +113,8 @@ describe('staff PIN sign-in', () => {
     expect(put.statusCode).toBe(200);
     const cookie = put.cookies.find((c) => c.name === 'qr_staff');
     expect(cookie).toBeDefined();
-    const vault = admin.headers.cookie.split('; ').find((c) => c.startsWith('qr_vault='));
-    const headers = { cookie: `qr_staff=${cookie!.value}; ${vault}` };
+    // A new sign-in (here: after the PIN change) also closes the vault opened before it.
+    const headers = { cookie: await withVault(app, `qr_staff=${cookie!.value}`) };
     expect((await app.inject({ url: '/api/auth/me', headers })).statusCode).toBe(200);
     expect((await app.inject({ url: '/api/auth/me', headers: admin.headers })).statusCode).toBe(
       401,
@@ -125,5 +125,25 @@ describe('staff PIN sign-in', () => {
       headers,
       payload: { pin: '1111' },
     });
+  });
+
+  it('keeps one device per account: a new sign-in or signing out ends the old one', async () => {
+    const first = await login('3333');
+    expect((await app.inject({ url: '/api/auth/me', headers: first.headers })).statusCode).toBe(
+      200,
+    );
+    const second = await login('3333');
+    const old = await app.inject({ url: '/api/auth/me', headers: first.headers });
+    expect([old.statusCode, (old.json() as { error: { code: string } }).error.code]).toEqual([
+      401,
+      'SESSION_REPLACED',
+    ]);
+    expect((await app.inject({ url: '/api/auth/me', headers: second.headers })).statusCode).toBe(
+      200,
+    );
+    await app.inject({ method: 'POST', url: '/api/auth/logout', headers: second.headers });
+    expect((await app.inject({ url: '/api/auth/me', headers: second.headers })).statusCode).toBe(
+      401,
+    );
   });
 });

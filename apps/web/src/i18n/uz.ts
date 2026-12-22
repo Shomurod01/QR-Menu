@@ -123,6 +123,8 @@ export const uz = {
     enterPin: '4 xonali PIN-kodingizni kiriting',
     erase: 'Oʻchirish',
     locked: 'Juda koʻp notoʻgʻri PIN terildi. {n} daqiqadan keyin qayta urining.',
+    replaced:
+      'Bu hisobga boshqa qurilmadan kirildi, shuning uchun bu yerda chiqib ketdingiz. Siz boʻlmasangiz, PIN-kodni almashtiring.',
     submit: 'Kirish',
     sideTitle: 'Butun restoran — bitta oqimda.',
     sideText: 'Buyurtma olish, oshxona, yetkazish va hisob-kitob real vaqtda bogʻlangan.',

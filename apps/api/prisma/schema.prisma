@@ -104,6 +104,8 @@ model User {
   passwordHash String
   /// Staff sessions issued before this moment are no longer accepted.
   passwordChangedAt DateTime @default(now())
+  /// The one signed-in device: a new sign-in replaces it, signing out clears it.
+  sessionId    String?
   role         Role
   phone        String?
   active       Boolean  @default(true)

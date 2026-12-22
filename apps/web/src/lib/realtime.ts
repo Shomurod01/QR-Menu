@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { useLatest } from './hooks';
+import { signedOutElsewhere } from './signedOut';
 
 type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -50,6 +51,7 @@ export function useRealtime({ sessionToken, enabled = true, onAlert }: Options =
     socket.on('menu:changed', () => invalidate('menu'));
     socket.on('preorder:changed', () => invalidate('preorders', 'kitchen'));
     socket.on('alert', (a) => onAlertRef.current?.(a));
+    socket.on('staff:replaced', signedOutElsewhere);
 
     return () => {
       socket.disconnect();

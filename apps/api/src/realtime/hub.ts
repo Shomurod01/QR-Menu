@@ -13,7 +13,10 @@ type IO = Server<ClientToServerEvents, ServerToClientEvents>;
 export interface StaffIdentity {
   id: string;
   role: 'ADMIN' | 'WAITER' | 'KITCHEN';
+  sid: string | null;
 }
+
+const staffRoom = (id: string) => `staff:${id}`;
 
 export interface HubAuth {
   verifyStaffCookie(cookieHeader: string | undefined): Promise<StaffIdentity | null>;
@@ -45,6 +48,8 @@ export class RealtimeHub {
       } else {
         const staff = await auth.verifyStaffCookie(socket.handshake.headers.cookie);
         if (staff) {
+          socket.data.sid = staff.sid;
+          await socket.join(staffRoom(staff.id));
           if (staff.role === 'ADMIN') await socket.join(ROOMS.admins);
           if (staff.role === 'KITCHEN') await socket.join(ROOMS.kitchen);
           if (staff.role === 'WAITER') {
@@ -63,6 +68,22 @@ export class RealtimeHub {
   async close(): Promise<void> {
     await this.io?.close();
     this.io = null;
+  }
+
+  /** A staff member signed in on a new device: the screens still open elsewhere are signed out. */
+  staffSignedIn(userId: string, sid: string): void {
+    const io = this.io;
+    if (!io) return;
+    void io
+      .in(staffRoom(userId))
+      .fetchSockets()
+      .then((sockets) => {
+        for (const s of sockets) {
+          if (s.data.sid === sid) continue;
+          s.emit('staff:replaced');
+          s.disconnect(true);
+        }
+      });
   }
 
   /** Waiter room for a table, or every waiter when the table has nobody assigned. */

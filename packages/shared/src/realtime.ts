@@ -32,6 +32,8 @@ export interface ServerToClientEvents {
   'menu:changed': () => void;
   'preorder:changed': (p: { preOrderId: string }) => void;
   alert: (p: AlertPayload) => void;
+  /** This account just signed in on another device; this one is signed out. */
+  'staff:replaced': () => void;
 }
 
 export interface ClientToServerEvents {

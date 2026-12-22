@@ -1,10 +1,12 @@
 import fastifyCookie from '@fastify/cookie';
+import { randomUUID } from 'node:crypto';
 import fastifyJwt from '@fastify/jwt';
 import type { Role } from '@qr-menu/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 import { forbidden, unauthorized } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
+import { hub } from '../realtime/hub.js';
 import type { Actor } from '../services/access.js';
 
 export const AUTH_COOKIE = 'qr_staff';
@@ -20,6 +22,8 @@ interface JwtPayload {
   iat?: number;
   /** Set only on vault tokens, which never work as a staff sign-in. */
   vault?: true;
+  /** Which sign-in this token belongs to; only the account's latest one is accepted. */
+  sid?: string;
 }
 
 declare module '@fastify/jwt' {
@@ -32,11 +36,16 @@ declare module '@fastify/jwt' {
 declare module 'fastify' {
   interface FastifyRequest {
     actor: Actor | null;
+    /** The sign-in the request came with (see JwtPayload.sid). */
+    staffSid: string | null;
   }
   interface FastifyInstance {
     issueSession(reply: FastifyReply, user: { id: string; role: Role }): Promise<void>;
     requireRole(...roles: Role[]): (req: FastifyRequest) => Promise<void>;
-    verifyStaffCookie(cookieHeader: string | undefined): Promise<{ id: string; role: Role } | null>;
+    verifyStaffCookie(
+      cookieHeader: string | undefined,
+    ): Promise<{ id: string; role: Role; sid: string | null } | null>;
+    endSession(cookieHeader: string | undefined): Promise<void>;
     openVault(reply: FastifyReply, userId: string): void;
     closeVault(reply: FastifyReply): void;
     vaultOpenFor(req: FastifyRequest, userId: string, changedAt: Date | null): boolean;
@@ -48,12 +57,21 @@ declare module 'fastify' {
  * refuses sessions signed before the user's last password change (a leaked password stops working
  * everywhere once it is changed).
  */
-async function loadActor(payload: JwtPayload): Promise<Actor | null> {
+async function loadActor(payload: JwtPayload): Promise<Actor | 'replaced' | null> {
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
-    select: { id: true, role: true, name: true, active: true, passwordChangedAt: true },
+    select: {
+      id: true,
+      role: true,
+      name: true,
+      active: true,
+      passwordChangedAt: true,
+      sessionId: true,
+    },
   });
   if (!user?.active) return null;
+  // One device per account: a newer sign-in (or signing out) ends this one.
+  if (user.sessionId !== (payload.sid ?? null)) return 'replaced';
   // iat has whole seconds: allow the second in which the password was changed.
   if (payload.vault) return null;
   if ((payload.iat ?? 0) < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null;
@@ -72,9 +90,13 @@ export default fp(async function authPlugin(
   });
 
   app.decorateRequest('actor', null);
+  app.decorateRequest('staffSid', null);
 
   app.decorate('issueSession', async (reply: FastifyReply, user: { id: string; role: Role }) => {
-    const token = await reply.jwtSign({ sub: user.id, role: user.role });
+    const sid = randomUUID();
+    await prisma.user.update({ where: { id: user.id }, data: { sessionId: sid } });
+    const token = await reply.jwtSign({ sub: user.id, role: user.role, sid });
+    hub.staffSignedIn(user.id, sid);
     reply.setCookie(AUTH_COOKIE, token, {
       httpOnly: true,
       sameSite: 'lax',
@@ -92,7 +114,7 @@ export default fp(async function authPlugin(
   };
   app.decorate('openVault', (reply: FastifyReply, userId: string) => {
     const token = app.jwt.sign(
-      { sub: userId, role: 'ADMIN', vault: true },
+      { sub: userId, role: 'ADMIN', vault: true, sid: reply.request.staffSid ?? undefined },
       { expiresIn: VAULT_TTL_SECONDS },
     );
     reply.setCookie(VAULT_COOKIE, token, { ...vaultCookie, maxAge: VAULT_TTL_SECONDS });
@@ -106,7 +128,9 @@ export default fp(async function authPlugin(
     try {
       const p = app.jwt.verify<JwtPayload>(token);
       const fresh = !changedAt || (p.iat ?? 0) >= Math.floor(changedAt.getTime() / 1000);
-      return p.vault === true && p.sub === userId && fresh;
+      // Bound to this sign-in, so it ends with it.
+      const sameSignIn = (p.sid ?? null) === req.staffSid;
+      return p.vault === true && p.sub === userId && fresh && sameSignIn;
     } catch {
       return false;
     }
@@ -120,9 +144,27 @@ export default fp(async function authPlugin(
       throw unauthorized();
     }
     const actor = await loadActor(payload);
+    if (actor === 'replaced') throw unauthorized('SESSION_REPLACED');
     if (!actor) throw unauthorized();
     if (roles.length > 0 && !roles.includes(actor.role)) throw forbidden();
     req.actor = actor;
+    req.staffSid = payload.sid ?? null;
+  });
+
+  // Signing out ends the sign-in on the server too, so a copied cookie stops working.
+  app.decorate('endSession', async (cookieHeader: string | undefined) => {
+    const token = cookieHeader ? app.parseCookie(cookieHeader)[AUTH_COOKIE] : undefined;
+    if (!token) return;
+    try {
+      const p = app.jwt.verify<JwtPayload>(token);
+      if (p.vault) return;
+      await prisma.user.updateMany({
+        where: { id: p.sub, sessionId: p.sid ?? null },
+        data: { sessionId: randomUUID() },
+      });
+    } catch {
+      // An expired or foreign token has nothing left to end.
+    }
   });
 
   app.decorate('verifyStaffCookie', async (cookieHeader: string | undefined) => {
@@ -132,7 +174,9 @@ export default fp(async function authPlugin(
     try {
       const payload = app.jwt.verify<JwtPayload>(token);
       const actor = await loadActor(payload);
-      return actor ? { id: actor.id, role: actor.role } : null;
+      return actor && actor !== 'replaced'
+        ? { id: actor.id, role: actor.role, sid: payload.sid ?? null }
+        : null;
     } catch {
       return null;
     }
